@@ -102,7 +102,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
    <template v-if="isList">
     <section class="list-toolbar" :aria-label="t('meaning')">
      <label class="toolbar-search"><FontAwesomeIcon :icon="icons.faMagnifyingGlass" aria-hidden="true" /><input v-model="query" type="search" :aria-label="t('search_'+page)" :placeholder="t('search_'+page)" /></label>
-     <div class="toolbar-actions"><IconButton label="筛选与批量管理" icon="faSliders" @activate="show('listTools')"/><IconButton v-if="page!=='archives'" label="add" icon="faPlus" :disabled="disabled" @activate="add" /><IconButton :label="single?'gridMode':'listMode'" :icon="single?'faGrip':'faTableList'" @activate="single=!single" /></div>
+     <div class="toolbar-actions"><IconButton v-if="page!=='subs'" label="筛选与批量管理" icon="faSliders" @activate="show('listTools')"/><IconButton v-if="page!=='archives'" label="add" icon="faPlus" :disabled="disabled" @activate="add" /><IconButton :label="single?'gridMode':'listMode'" :icon="single?'faGrip':'faTableList'" @activate="single=!single" /></div>
     </section>
     <input ref="importInput" aria-label="选择要导入的 JSON 配置文件" type="file" accept="application/json,.json" class="sr-only" tabindex="-1" @change="importResources"/>
 
@@ -168,7 +168,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
   <ResourcePreview v-else-if="dialogKind==='preview'" :item="activeItem" :kind="page==='subs'?'sub':'file'" @notice="notify" @open-logs="show('logs')" @refresh="notify('演示：处理结果使用示例数据')" />
   <LogsPanel v-else-if="dialogKind==='logs'" @notice="notify" />
   <template v-else-if="dialogKind==='delete'"><p class="dialog-copy">{{ t('deleteBody') }}</p><footer class="dialog-actions"><button class="button" @click="close">{{ t('cancel') }}</button><button class="button" @click="remove(true)">{{ t('archive') }}</button><button class="button danger-button" @click="remove(false)">{{ t('permanentlyDelete') }}</button></footer></template>
-  <ResourceEditor v-else-if="['sub','editor','sync','share'].includes(dialogKind)" :key="dialogKind+'-'+(activeItem?.id||'new')" :kind="dialogKind" :item="activeItem?{...activeItem,name:t(activeItem.name)}:null" :sources="allSources" @save="saveResource" @cancel="close" @logs="childPanel('logs',$event)" @preview="childPanel('preview',$event)" />
+  <ResourceEditor v-else-if="['sub','editor','sync','share'].includes(dialogKind)" :key="dialogKind+'-'+(activeItem?.id||'new')" :kind="dialogKind" :item="activeItem?{...activeItem,name:t(activeItem.name)}:null" :sources="allSources" @save="saveResource" @cancel="close" @delete="dialogKind='delete'" @logs="childPanel('logs',$event)" @preview="childPanel('preview',$event)" />
   <p v-else class="field-note">后端连接请到设置中的后端管理修改。</p>
  </dialog>
 </template>

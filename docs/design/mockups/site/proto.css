@@ -33,3 +33,4 @@
 .card[data-edit]{position:relative;cursor:pointer}
 .card[data-edit] .name-button::after{content:'';position:absolute;inset:0;border-radius:inherit}
 .card[data-edit] :is(.card-actions,.file-symbol,.card-link){position:relative;z-index:1}
+.dialog-actions .editor-delete{margin-right:auto}
