@@ -128,7 +128,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
         <IconButton label="shareSource" icon="faLink" :disabled="disabled" @activate="perform('shareSource',item)" /><IconButton label="shareCopy" icon="faClone" :disabled="disabled" @activate="perform('shareCopy',item)" /><IconButton label="shareEdit" icon="faPenNib" :disabled="disabled" @activate="perform('shareEdit',item)" /><IconButton label="shareDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('shareDelete',item)" />
        </div>
        <div class="card-actions" v-else-if="page==='subs'">
-        <IconButton label="subRefresh" icon="faArrowsRotate" :disabled="disabled" @activate="notify('演示：未请求远端订阅更新')" />
+        <IconButton label="subRefresh" icon="faArrowsRotate" :disabled="disabled" @activate="notify('演示：未请求远端订阅更新')" /><IconButton label="subShare" icon="faShareNodes" :disabled="disabled" @activate="perform('subShare',item)" />
        </div>
        <div class="card-actions" v-else-if="page==='sync'">
         <label class="item-selection"><input type="checkbox" v-model="item.upload" aria-label="启用此同步产物"/></label><IconButton label="下载远端同步产物" icon="faDownload" @activate="notify('演示：未请求远端下载')"/><IconButton label="预览产物" icon="faEye" @activate="show('preview',item)"/>
