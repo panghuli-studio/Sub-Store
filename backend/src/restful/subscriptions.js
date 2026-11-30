@@ -22,6 +22,12 @@ import {
     parseFlowHeaders,
     getRmainingDays,
 } from '@/utils/flow';
+import {
+    getSubscriptionQuota,
+    normalizeQuota,
+    previewSubscriptionFlow,
+    stampQuota,
+} from '@/utils/quota';
 import { archiveSubscription } from '@/utils/archive';
 import { success, failed } from './response';
 import $ from '@/core/app';
@@ -33,6 +39,7 @@ if (!$.read(SUBS_KEY)) $.write({}, SUBS_KEY);
 
 export default function register($app) {
     $app.get('/api/sub/flow/:name', getFlowInfo);
+    $app.post('/api/subs/flow-preview', previewFlow);
 
     $app.route('/api/sub/:name')
         .get(getSubscription)
@@ -46,6 +53,35 @@ export default function register($app) {
 }
 
 // subscriptions API
+async function previewFlow(req, res) {
+    try {
+        success(res, await previewSubscriptionFlow(req.body || {}));
+    } catch (e) {
+        $.error(`Failed to preview flow info: ${e.message ?? e}`);
+        failed(
+            res,
+            new RequestInvalidError('NO_FLOW_INFO', 'Failed to preview flow'),
+            400,
+        );
+    }
+}
+
+// Applies the incoming `quota` field of a create or update request.
+function applyQuotaConfig(sub, previous) {
+    if (!('quota' in sub)) return;
+    if (sub.quota == null) {
+        delete sub.quota;
+        return;
+    }
+    let quota;
+    try {
+        quota = normalizeQuota(sub.quota);
+    } catch (e) {
+        throw new RequestInvalidError('INVALID_QUOTA', e.message);
+    }
+    sub.quota = stampQuota(quota, previous || quota);
+}
+
 async function getFlowInfo(req, res) {
     let { name } = req.params;
     let { url } = req.query;
@@ -74,6 +110,30 @@ async function getFlowInfo(req, res) {
                 `Subscription ${name}: noFlow`,
             ),
             400,
+        );
+        return;
+    }
+    if (sub.quota) {
+        try {
+            const { info, missing } = await getSubscriptionQuota(sub, { url });
+            if (!missing) {
+                success(res, info);
+                return;
+            }
+        } catch (e) {
+            $.error(
+                `Failed to apply quota of subscription ${name}: ${
+                    e.message ?? e
+                }`,
+            );
+        }
+        failed(
+            res,
+            new RequestInvalidError(
+                'NO_FLOW_INFO',
+                'N/A',
+                `Subscription ${name} has no total or used traffic`,
+            ),
         );
         return;
     }
@@ -307,6 +367,15 @@ function updateSubscription(req, res) {
         };
         normalizeAgePublicKeyConfig(newSub);
         normalizeEditorLanguageConfig(newSub);
+        if ('quota' in sub) {
+            try {
+                newSub.quota = sub.quota;
+                applyQuotaConfig(newSub, oldSub.quota || {});
+            } catch (error) {
+                failed(res, error, 400);
+                return;
+            }
+        }
         $.info(`正在更新订阅： ${name}`);
         // allow users to update the subscription name
         if (name !== sub.name) {
@@ -398,6 +467,7 @@ function createSubscriptionItem(rawSub) {
     };
     normalizeAgePublicKeyConfig(sub);
     normalizeEditorLanguageConfig(sub);
+    applyQuotaConfig(sub);
     delete sub.subscriptions;
     $.info(`正在创建订阅： ${sub.name}`);
     if (/\//.test(sub.name)) {

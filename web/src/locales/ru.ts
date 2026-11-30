@@ -324,6 +324,7 @@ export default {
         "actions": "Действия",
         "sync": "Синхронизация",
         "expiration": "Срок",
+        "quota": "Квота",
         "display": "Отображение"
       },
       "sourceNameInputLabel": "Введите/выберите имя подписки",

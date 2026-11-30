@@ -50,6 +50,7 @@
     </div>
     <div class="studio-toolbar-actions">
       <UiIconButton
+        v-if="activePath !== '/subs'"
         :label="t('studio.manage')"
         icon="sliders"
         @activate="studio.managementOpen = true"

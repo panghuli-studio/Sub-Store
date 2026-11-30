@@ -28,3 +28,9 @@
 .share-details{display:grid;gap:16px;justify-items:start}.share-details input{width:100%}.share-details label{width:100%}
 .hide-resource-icons .file-symbol{display:none}.simple-cards .card-main{min-height:64px}.simple-cards .item-type{display:none}.simple-cards .card{padding-top:16px}.preview-narrow #main{max-width:1080px}
 .list-management .list-extras{margin:0 0 20px}.management-item{padding:16px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.management-item .item-selection{color:var(--text);font-size:14px;flex:1;min-width:160px}.management-item .item-selection small{display:block;color:var(--muted);font-size:12px}.management-item .card-actions{margin-left:auto}.management-results{max-height:50dvh;overflow:auto}.list-toolbar:has(+input+.file-filters)~.cards-grid{margin-top:24px}
+
+/* 订阅卡片整张可点开编辑：名称按钮的伪元素铺满卡片，其余可交互元素叠在它上面。 */
+.card[data-edit]{position:relative;cursor:pointer}
+.card[data-edit] .name-button::after{content:'';position:absolute;inset:0;border-radius:inherit}
+.card[data-edit] :is(.card-actions,.file-symbol,.card-link){position:relative;z-index:1}
+.dialog-actions .editor-delete{margin-right:auto}

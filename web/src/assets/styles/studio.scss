@@ -1169,7 +1169,14 @@ body {
 }
 .studio-route-dialog .bottom-btn-wrapper {
   justify-content: flex-end !important;
+  flex-wrap: wrap;
   gap: 8px;
+}
+.studio-route-dialog .bottom-btn-wrapper .delete-btn {
+  margin-right: auto;
+  background: var(--danger) !important;
+  border-color: var(--danger) !important;
+  color: var(--on-danger) !important;
 }
 
 .studio-actions-compact .studio-card-actions {

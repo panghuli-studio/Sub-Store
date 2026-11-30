@@ -21,7 +21,7 @@ test.describe("isolated real backend", () => {
       .filter({
         has: page.getByRole("heading", { name: "JMS · 示例订阅", exact: true }),
       });
-    await card.getByRole("button", { name: "编辑", exact: true }).click();
+    await card.getByRole("button", { name: "JMS · 示例订阅", exact: true }).click();
     const popup = page.locator(".studio-route-dialog");
     await expect(popup.locator("textarea:visible")).toHaveCount(1);
     await popup
@@ -50,6 +50,45 @@ test.describe("isolated real backend", () => {
     expect((await (await patched).json()).status).toBe("success");
     const settings = await (await request.get("/api/settings")).json();
     expect(Number(settings.data.defaultTimeout)).toBe(12345);
+  });
+  test("quota saves on the real backend and the editor deletes a subscription", async ({
+    page,
+    request,
+  }) => {
+    const name = "ui-quota-check";
+    await request.post("/api/subs", {
+      data: { name, displayName: name, source: "local", content: "", process: [] },
+    });
+    await page.addInitScript(() => localStorage.setItem("locale", "zh"));
+    await page.goto("/subs");
+    const card = page
+      .locator(".studio-card")
+      .filter({ has: page.getByRole("heading", { name, exact: true }) });
+    const open = () => card.getByRole("button", { name, exact: true }).click();
+    const popup = page.locator(".studio-route-dialog");
+    await open();
+    await popup.getByRole("tab", { name: "额度", exact: true }).click();
+    await popup.getByRole("spinbutton", { name: "总流量（GB）" }).fill("10");
+    await popup.getByRole("spinbutton", { name: "已用流量（GB）" }).fill("4");
+    await popup.getByRole("spinbutton", { name: "每月几号重置" }).fill("11");
+    await popup.getByLabel("到期日").fill("2030-01-15");
+    await popup.locator(".submit-btn").click();
+    await expect(popup).toBeHidden();
+    const flow = await (await request.get(`/api/sub/flow/${name}`)).json();
+    expect(flow.data).toMatchObject({
+      total: 10 * 1024 ** 3,
+      quota: { plan: "cycle", totalSource: "manual", usedSource: "manual", resetSource: "manual", expireSource: "manual", usedStale: false },
+    });
+    expect(flow.data.quota.usedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    await expect(card).toContainText("4 GB / 10 GB");
+
+    await open();
+    await popup.getByRole("button", { name: "删除订阅", exact: true }).click();
+    await page.locator(".nut-dialog__footer-cancel").filter({ hasText: "归档" }).click();
+    await expect(card).toHaveCount(0);
+    expect((await request.get(`/api/sub/flow/${name}`)).status()).toBe(404);
+    const archives = await (await request.get("/api/archives")).json();
+    expect(archives.data.some((entry: any) => entry.name === name && entry.snapshot.quota.total === 10)).toBe(true);
   });
   test("file categories keep all resources reachable", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("locale", "zh"));

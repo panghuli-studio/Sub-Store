@@ -100,7 +100,7 @@ service.interceptors.response.use(
       return Promise.reject(e);
 
     // 流量信息接口的报错,不通知，直接返回
-    if (requestUrl.startsWith('/api/sub/flow') || requestUrl.startsWith('https://api.github.com/'))
+    if (requestUrl.startsWith('/api/sub/flow') || requestUrl === '/api/subs/flow-preview' || requestUrl.startsWith('https://api.github.com/'))
       return Promise.resolve(e.response);
 
     if (!appNotifyStore)

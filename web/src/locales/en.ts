@@ -336,6 +336,7 @@ export default {
         sync: "Sync",
         expiration: "Expiration",
         display: "Display",
+        quota: "Quota",
       },
       sourceNameInputLabel: "Enter/select subscription name",
       pop: {

@@ -1,5 +1,6 @@
 <template>
   <article
+    @click="onCardClick"
     class="studio-card studio-card-sub"
     :class="{
       'studio-simple': appearanceSetting.isSimpleMode,
@@ -49,7 +50,7 @@
       </div>
       <div class="studio-card-content">
         <h2>
-          <UiButton class="studio-card-title" @click.stop="compareSub">{{
+          <UiButton class="studio-card-title" :disabled="props.disabled" @click="onClickEdit">{{
             displayName
           }}</UiButton>
         </h2>
@@ -78,21 +79,11 @@
             props.type === 'sub' ? onClickRefresh() : refreshCollection()
           "
         /><UiIconButton
-          :label="t('studio.share')"
+          :label="t('studio.shareSub')"
           icon="share-nodes"
           :disabled="props.disabled"
           v-if="shareBtnVisible"
           @activate="onClickShareLink"
-        /><UiIconButton
-          :label="t('studio.copy')"
-          icon="clone"
-          :disabled="props.disabled"
-          @activate="onClickCopyLink"
-        /><UiIconButton
-          :label="t('studio.edit')"
-          icon="pen-nib"
-          :disabled="props.disabled"
-          @activate="onClickEdit"
         />
       </div>
     </div>
@@ -109,11 +100,6 @@
 </template>
 <script lang="ts" setup>
 import service from "@/api";
-import {
-  watchEffect as studioEffect,
-  onBeforeUnmount as studioUnmounted,
-} from "vue";
-import { useStudioStore } from "@/store/studio";
 import { Dialog, Toast } from "@nutui/nutui";
 import dayjs from "dayjs";
 import { storeToRefs } from "pinia";
@@ -297,7 +283,8 @@ const flow = computed(() => {
     const localOnly =
       props.sub.source === "local" &&
       !["localFirst", "remoteFirst"].includes(props.sub.mergeSources);
-    if (localOnly && !props.sub.subUserinfo) return t("subPage.subItem.local");
+    if (localOnly && !props.sub.subUserinfo && !props.sub.quota)
+      return t("subPage.subItem.local");
     if (isFlowFetching.value && !urlList.includes(props.sub.url))
       return t("subPage.subItem.loading");
 
@@ -321,6 +308,15 @@ const flow = computed(() => {
       return {
         firstLine: t("subPage.subItem.noFlow"),
         secondLine: ``,
+      };
+    } else if (target.status === "success" && target.data?.quota?.plan === "unlimited") {
+      return {
+        firstLine: t("studio.unlimited"),
+        secondLine: target.data.expires
+          ? `${t("subPage.subItem.expires")}: ${dayjs.unix(target.data.expires).format("YYYY-MM-DD HH:mm")}`
+          : props.sub.quota?.expiry === "forever"
+            ? t("studio.longTerm")
+            : t("subPage.subItem.noExpiresInfo"),
       };
     } else if (target.status === "success" && target.data?.usage) {
       let {
@@ -373,7 +369,9 @@ const flow = computed(() => {
             )}`
           : "";
         let expiresInfo = !expires
-          ? t("subPage.subItem.noExpiresInfo")
+          ? props.sub.quota?.expiry === "forever"
+            ? t("studio.longTerm")
+            : t("subPage.subItem.noExpiresInfo")
           : `${t("subPage.subItem.expires")}: ${dayjs
               .unix(expires)
               .format("YYYY-MM-DD HH:mm")}`;
@@ -782,6 +780,18 @@ const onClickExport = async () => {
   }
 };
 
+// The whole card opens the editor; the title button is the keyboard path.
+const onCardClick = (event: MouseEvent) => {
+  const target = event.target as HTMLElement;
+  if (
+    props.disabled ||
+    target.closest("button, a, .studio-card-actions") ||
+    window.getSelection()?.toString()
+  )
+    return;
+  onClickEdit();
+};
+
 const onClickEdit = () => {
   router.push(`/edit/${props.type}s/${encodeURIComponent(name)}`);
 };
@@ -860,78 +870,6 @@ const refreshSubFlowsIfNeeded = async () => {
   }
 };
 
-function showFlow() {
-  const current = flow.value;
-  Dialog({
-    title: t("studio.flow"),
-    content:
-      typeof current === "string"
-        ? current
-        : [current?.planName, current?.firstLine, current?.secondLine]
-            .filter(Boolean)
-            .join(" · "),
-    noCancelBtn: true,
-    popClass: "auto-dialog",
-    lockScroll: false,
-  });
-}
-const studio = useStudioStore();
-const studioKey = props.type + ":" + name;
-studioEffect(() => {
-  studio.resources[studioKey] = {
-    tags: tag || [],
-    name: String(displayName),
-    actions: [
-      {
-        label: t("studio.preview"),
-        icon: "eye",
-        run: compareSub,
-        danger: false,
-      },
-      {
-        label: t("studio.duplicate"),
-        icon: "paste",
-        run: onClickCopyConfig,
-        danger: false,
-      },
-      {
-        label: t("studio.export"),
-        icon: "file-export",
-        run: onClickExport,
-        danger: false,
-      },
-      {
-        label: t("studio.delete"),
-        icon: "trash-can",
-        run: onClickDelete,
-        danger: true,
-      },
-      {
-        label: t("studio.outputs"),
-        icon: "sliders",
-        run: openPreviewPanel,
-        danger: false,
-      },
-      {
-        label: t("studio.flow"),
-        icon: "circle-info",
-        run: showFlow,
-        danger: false,
-      },
-      ...(appOpenBtnVisible.value &&
-      !appearanceSetting.value.hidePublicLinkActionButton
-        ? [
-            {
-              label: t("studio.open"),
-              icon: "arrow-up-right-from-square",
-              run: openAppUrl,
-            },
-          ]
-        : []),
-    ],
-  };
-});
-studioUnmounted(() => delete studio.resources[studioKey]);
 </script>
 
 <style lang="scss" scoped>

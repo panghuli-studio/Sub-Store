@@ -30,7 +30,21 @@ interface Process {
   disabled?: boolean;
 }
 
+interface SubQuota {
+  plan: 'cycle' | 'pack' | 'unlimited';
+  total?: number;
+  used?: number;
+  usedAt?: string;
+  reset?: 'monthly' | 'days';
+  resetDay?: number;
+  startDate?: string;
+  cycleDays?: number;
+  expiry?: 'date' | 'forever';
+  expire?: string;
+}
+
 interface Sub {
+  quota?: SubQuota;
   name: string;
   content?: string;
   displayName?: string;
@@ -86,6 +100,8 @@ interface Flow {
   showRemaining?: boolean;
   hideExpire?: boolean;
   data: {
+    // Present for subscriptions with structured quota; unlimited has no total or usage.
+    quota?: { plan: SubQuota['plan'] };
     planName?: string;
     appUrl?: string;
     remainingDays?: number;

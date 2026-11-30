@@ -69,14 +69,6 @@ test("language preference remains reachable from settings", async ({ page }) => 
   await expect(page.locator(".studio-settings")).toContainText("Language");
 });
 
-test("resource tags remain readable in management", async ({ page }) => {
-  const { db } = await installBackend(page);
-  db.subs[0].tag = ["旅行"];
-  await page.goto("/subs");
-  await page.getByRole("button", { name: "筛选与批量管理", exact: true }).click();
-  await expect(page.locator(".studio-management-item").filter({ hasText: "JMS · 示例订阅" }).locator(".studio-resource-tags")).toHaveText("旅行");
-});
-
 for (const simple of [false, true]) {
   test(`archive context and remarks remain visible (simple=${simple})`, async ({ page }) => {
     const { db } = await installBackend(page);
