@@ -43,6 +43,13 @@ export function useSubsApi() {
         signal,
       });
     },
+    previewFlow: (data: Partial<Sub>): AxiosPromise<MyAxiosRes> => {
+      return request({
+        url: `/api/subs/flow-preview`,
+        method: 'post',
+        data,
+      });
+    },
     getSubInfo: (data: NodeInfo): AxiosPromise<MyAxiosRes> => {
       return request({
         url: `/api/utils/node-info`,

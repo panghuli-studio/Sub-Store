@@ -147,6 +147,9 @@
         </nut-form-item>
         <ImageFitPicker v-model="form.iconFit" :fallback-value="appearanceSetting.iconFit" />
         </div>
+        <div v-if="editType === 'subs' && form.quota" v-show="!editorTabsEnabled || activeEditorTab === 'quota'" class="editor-tab-content">
+          <QuotaFields :quota="form.quota" :returned="returned" :errors="quotaErrors" :loading="previewLoading" />
+        </div>
         <div v-show="!editorTabsEnabled || ['content','request'].includes(activeEditorTab)" class="editor-tab-content">
         <template v-if="editType === 'subs'">
           <!-- source -->
@@ -274,23 +277,6 @@
             </div>
           </nut-form-item>
 
-          <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'"
-            :label="$t(`editorPage.subConfig.basic.subUserinfo.label`)"
-            prop="subUserinfo"
-          >
-            <nut-input
-              :border="false"
-              class="nut-input-text"
-              v-model.trim="form.subUserinfo"
-              :placeholder="
-                $t(`editorPage.subConfig.basic.subUserinfo.placeholder`)
-              "
-              type="text"
-              input-align="right"
-              left-icon="tips"
-              @click-left-icon="subUserinfoTips"
-            />
-          </nut-form-item>
 
           <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'"
             :label="$t(`editorPage.subConfig.basic.proxy.label`)"
@@ -442,23 +428,6 @@
               </div>
             </nut-form-item>
             <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'"
-              :label="$t(`editorPage.subConfig.basic.subUserinfo.label`)"
-              prop="subUserinfo"
-            >
-              <nut-input
-                :border="false"
-                class="nut-input-text"
-                v-model.trim="form.subUserinfo"
-                :placeholder="
-                  $t(`editorPage.subConfig.basic.subUserinfo.placeholder`)
-                "
-                type="text"
-                input-align="right"
-                left-icon="tips"
-                @click-left-icon="subUserinfoTips"
-              />
-            </nut-form-item>
-            <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'"
               prop="firstSubFlow"
               class="ignore-failed-wrapper"
             >
@@ -559,6 +528,10 @@
   </div>
 
   <div class="bottom-btn-wrapper">
+    <nut-button v-if="isEditMode" v-ui-action v-tooltip="{content: $t('studio.deleteSub')}" :aria-label="$t('studio.deleteSub')" @click="confirmDelete" class="delete-btn btn" type="danger" shape="square">
+      <font-awesome-icon icon="fa-solid fa-trash-can" aria-hidden="true" />
+      {{ $t("studio.deleteSub") }}
+    </nut-button>
     <nut-button v-ui-action v-tooltip="{content: $t('studio.preview')}" :aria-label="$t('studio.preview')" @click="compare" class="compare-btn btn" plain shape="square">
       <font-awesome-icon v-tooltip="{content: $t('studio.preview')}" icon="fa-solid fa-eye" />
       {{ $t("editorPage.subConfig.btn.compare") }}
@@ -605,6 +578,16 @@
 <script lang="ts" setup>
 import { useArtifactsStore } from "@/store/artifacts";
 import { useSubsApi } from "@/api/subs";
+import QuotaFields from "@/components/studio/QuotaFields.vue";
+import { useBackend } from "@/hooks/useBackend";
+import { openManagedDeleteDialog } from "@/utils/archive";
+import {
+  getQuotaErrors,
+  toQuota,
+  toQuotaForm,
+  toReturnedValues,
+  type FlowPreview,
+} from "@/utils/quota";
 import logoIcon from "@/assets/icons/logo.png";
 import logoRedIcon from "@/assets/icons/logo-red.png";
 import { usePopupRoute } from "@/hooks/usePopupRoute";
@@ -706,8 +689,11 @@ const editorTabsEnabled = computed(() => {
   if (editorGroupingMode.value === "always") return true;
   return isEditMode.value;
 });
-const SUB_EDITOR_TABS = ["content", "display", "request", "actions"] as const;
-type SubEditorTab = (typeof SUB_EDITOR_TABS)[number];
+type SubEditorTab = "content" | "display" | "quota" | "request" | "actions";
+const SUB_EDITOR_TABS: readonly SubEditorTab[] =
+  editType === "subs"
+    ? ["content", "display", "quota", "request", "actions"]
+    : ["content", "display", "request", "actions"];
 const SUB_EDITOR_PROP_TO_TAB: Partial<Record<string, SubEditorTab>> = {
   name: "display",
   displayName: "display",
@@ -723,7 +709,6 @@ const SUB_EDITOR_PROP_TO_TAB: Partial<Record<string, SubEditorTab>> = {
   ua: "request",
   noCache: "request",
   noFlow: "request",
-  subUserinfo: "request",
   proxy: "request",
   mergeSources: "request",
   subscriptionTags: "content",
@@ -734,7 +719,7 @@ const SUB_EDITOR_PROP_TO_TAB: Partial<Record<string, SubEditorTab>> = {
 const availableEditorTabs = computed(() => [...SUB_EDITOR_TABS]);
 const getSubEditorActiveTab = (
   path: string,
-  tabs: readonly (typeof SUB_EDITOR_TABS)[number][],
+  tabs: readonly SubEditorTab[],
 ) => {
   const defaultTab = tabs[0] || "display";
 
@@ -751,7 +736,7 @@ const getSubEditorActiveTab = (
 };
 const activeEditorTab = ref(getSubEditorActiveTab(route.path, availableEditorTabs.value));
 const isSubFormTabActive = computed(() => {
-  return !editorTabsEnabled.value || ["display", "content", "request"].includes(activeEditorTab.value);
+  return !editorTabsEnabled.value || ["display", "content", "quota", "request"].includes(activeEditorTab.value);
 });
 watch(
   [() => route.path, availableEditorTabs, isEditMode],
@@ -1008,6 +993,7 @@ watchEffect(() => {
         form.content = "";
         form.ua = "";
         form.noCache = false;
+        form.quota = toQuotaForm();
         cmStore.setEditCode('SubEditer', "");
         break;
     }
@@ -1067,6 +1053,7 @@ watchEffect(() => {
       cmStore.setEditCode('SubEditer', sourceData.content);
       form.ua = sourceData.ua;
       form.noCache = sourceData.noCache === true;
+      form.quota = toQuotaForm(sourceData.quota);
       form._savedUA = sourceData._savedUA;
       if(form.passThroughUA && form.ua){
         showNotify({
@@ -1127,6 +1114,78 @@ watchEffect(() => {
   isInit.value = true;
   return;
 });
+
+const preview = ref<FlowPreview>({});
+const previewLoading = ref(false);
+const showQuotaErrors = ref(false);
+let previewKey = "";
+let previewRequest: Promise<void> = Promise.resolve();
+const returned = computed(() => toReturnedValues(preview.value));
+const quotaErrors = computed(() =>
+  showQuotaErrors.value && form.quota
+    ? getQuotaErrors(form.quota, returned.value, form.noFlow)
+    : {},
+);
+// What the subscription itself reports; the quota tab offers it behind blank inputs.
+const loadPreview = () => {
+  const data = {
+    name: form.name,
+    source: form.source,
+    url: form.url,
+    mergeSources: form.mergeSources,
+    subUserinfo: form.subUserinfo,
+    proxy: form.proxy,
+    ua: form.ua,
+    noFlow: form.noFlow,
+  };
+  const key = JSON.stringify(data);
+  if (key !== previewKey) {
+    previewKey = key;
+    previewLoading.value = true;
+    previewRequest = subsApi
+      .previewFlow(data)
+      .then((res) => {
+        if (key !== previewKey) return;
+        preview.value = (res?.data?.status === "success" && res.data.data) || {};
+      })
+      .catch(() => {
+        if (key === previewKey) preview.value = {};
+      })
+      .finally(() => {
+        if (key === previewKey) previewLoading.value = false;
+      });
+  }
+  return previewRequest;
+};
+watch(
+  [activeEditorTab, editorTabsEnabled, isInit],
+  ([tab, tabs, ready]) => {
+    if (editType === "subs" && ready && (!tabs || tab === "quota")) loadPreview();
+  },
+  { immediate: true },
+);
+
+const { env } = useBackend();
+const confirmDelete = () => {
+  const displayName = form.displayName || configName;
+  const onDelete = async (mode: DeleteMode) => {
+    const type = editType === "collections" ? "collection" : "sub";
+    if (await subsStore.deleteSub(type, configName, mode)) router.replace("/subs");
+  };
+  openManagedDeleteDialog({
+    enabled: Boolean(env.value?.feature?.archive),
+    managedTitle: t("archivePage.liveDelete.title"),
+    managedContent: t("archivePage.liveDelete.desc", { displayName }),
+    managedCancelText: t("archivePage.liveDelete.btn.archive"),
+    managedOkText: t("archivePage.liveDelete.btn.permanent"),
+    legacyTitle: t("subPage.deleteSub.title"),
+    legacyContent: t("subPage.deleteSub.desc", { displayName }),
+    legacyCancelText: t("subPage.deleteSub.btn.cancel"),
+    legacyOkText: t("subPage.deleteSub.btn.confirm"),
+    onArchive: () => onDelete("archive"),
+    onPermanent: () => onDelete("permanent"),
+  });
+};
 
 const addAction = (val) => {
   addItem(form, actionsList, actionsChecked, val, t);
@@ -1194,6 +1253,7 @@ const fetchCompareData = async () => {
           .filter((item: string) => item.length)
       ),
     ];
+    delete data.quota;
     actionsChecked.forEach((item) => {
       if (!item[1]) {
         const index = data.process.findIndex((i) => i.id === item[0]);
@@ -1304,6 +1364,24 @@ const submit = () => {
       });
       return;
     }
+    if (editType === "subs") {
+      await loadPreview();
+      if (Object.keys(getQuotaErrors(form.quota, returned.value, form.noFlow)).length) {
+        isget.value = false;
+        showQuotaErrors.value = true;
+        setActiveSubEditorTab("quota");
+        Dialog({
+          title: t(`editorPage.subConfig.pop.errorTitle`),
+          content: t("studio.quotaIncomplete"),
+          popClass: "auto-dialog",
+          noCancelBtn: true,
+          okText: t(`editorPage.subConfig.pop.errorBtn`),
+          // @ts-ignore
+          closeOnClickOverlay: true,
+        });
+        return;
+      }
+    }
     Toast.loading("拉取订阅中...", {
       id: "submits",
       cover: true,
@@ -1344,6 +1422,12 @@ const submit = () => {
       ),
     ];
     data["display-name"] = data.displayName;
+    // A subscription with flow reporting off keeps no quota unless it already had one.
+    if (editType === "subs" && (!form.noFlow || sub.value?.quota)) {
+      data.quota = toQuota(form.quota);
+    } else {
+      delete data.quota;
+    }
     data.process = actionsToProcess(data.process, actionsList, ignoreList);
     if (data.ignoreFailedRemoteSub === "disabled"){
       data.ignoreFailedRemoteSub = false;
@@ -1382,6 +1466,7 @@ const submit = () => {
 
     if (res?.data?.status === "success") {
       router.replace("/").then(() => {
+        if (editType === "subs") subsStore.fetchFlows([data]);
         if (res)
           showNotify({
             type: "success",
@@ -1459,17 +1544,6 @@ const urlValidator = (val: string): Promise<boolean> => {
     Dialog({
         title: '默认使用配置中的全局 UA',
         content: '可尝试设置为 clash-verge/v2.4.6, v2rayNG 等客户端的 User-Agent 让机场后端下发更多协议(可根据实际情况改成最新版本号)',
-        popClass: 'auto-dialog',
-        okText: 'OK',
-        noCancelBtn: true,
-        closeOnPopstate: true,
-        lockScroll: false,
-      });
-  };
-  const subUserinfoTips = () => {
-    Dialog({
-        title: '手动设置订阅流量信息',
-        content: '若填写链接, 则使用链接的响应体内容/响应头 subscription-userinfo 作为值. 链接支持 headers/noCache/headersCacheTtl 等参数.\n\n此项值的格式为:\n\nupload=1024; download=10240; total=102400; expire=4115721600; reset_day=14; plan_name=VIP1; app_url=http://a.com\n\n1. app_url, 订阅将有一个可点击跳转的按钮\n\n2. plan_name, hover 时将显示套餐名称\n\n3. reset_day, 流量重置剩余天数(若要设置周期性重置, 可查看订阅链接中的参数说明)\n\n⚠️ 注意: 手动设置的订阅流量信息会附加到订阅自己的流量信息之前. 若包含不合法的内容, 订阅将无法正常使用\n\n例如: http://官网.com 应编码为 http%3A%2F%2F%E5%AE%98%E7%BD%91.com',
         popClass: 'auto-dialog',
         okText: 'OK',
         noCancelBtn: true,

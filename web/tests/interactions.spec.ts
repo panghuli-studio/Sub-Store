@@ -11,47 +11,27 @@ test("search and management preserve the approved default card layout", async ({
   await expect(cards).toHaveCount(3);
   await expect(
     cards.first().locator(".studio-card-actions button"),
-  ).toHaveCount(4);
+  ).toHaveCount(2);
   await expect(cards.first().getByRole("checkbox")).toHaveCount(0);
   await page.getByRole("searchbox").fill("ByWave");
   await expect(cards).toHaveCount(1);
   await page.getByRole("searchbox").fill("");
   await expect(cards).toHaveCount(3);
-  const manage = page.getByRole("button", {
-    name: "筛选与批量管理",
-    exact: true,
-  });
-  await manage.focus();
-  await manage.press("Enter");
-  const popup = page.locator(".studio-management");
-  await expect(popup).toBeVisible();
   await expect(
-    popup.getByRole("button", { name: "导入配置", exact: true }),
-  ).toBeVisible();
-  await expect(
-    popup.getByRole("button", { name: "创建副本", exact: true }),
-  ).toHaveCount(3);
-  await popup.getByText("本地订阅", { exact: true }).click();
-  await expect(cards).toHaveCount(1);
-  await popup
-    .getByRole("button", { name: "展开或收起 · 订阅", exact: true })
-    .click();
-  await expect(cards).toHaveCount(0);
-  await popup
-    .getByRole("button", { name: "展开或收起 · 订阅", exact: true })
-    .click();
-  await expect(cards).toHaveCount(1);
+    page.getByRole("button", { name: "筛选与批量管理", exact: true }),
+  ).toHaveCount(0);
 });
 
 test("subscription editor retains URL, request fields, processing and saving", async ({
   page,
 }) => {
-  const { requests } = await installBackend(page);
+  const { db, requests } = await installBackend(page);
   await page.goto("/subs");
+  db.subs[0].quota = { plan: "unlimited", expiry: "forever" };
   await page
     .locator(".studio-card")
     .first()
-    .getByRole("button", { name: "编辑", exact: true })
+    .getByRole("button", { name: "JMS · 示例订阅", exact: true })
     .click();
   const popup = page.locator(".studio-route-dialog");
   await expect(popup).toBeVisible();

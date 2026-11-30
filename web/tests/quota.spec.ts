@@ -1,0 +1,193 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { installBackend } from "./fixtures";
+
+const GiB = 1024 ** 3;
+const card = (page: Page, name: string) =>
+  page.locator(".studio-card").filter({ has: page.getByRole("heading", { name, exact: true }) });
+const editor = (page: Page) => page.locator(".studio-route-dialog");
+const quota = (page: Page) => editor(page).locator(".quota-fields");
+const patched = (requests: any[], path = "/api/sub/JMS-demo") =>
+  requests.find((r) => r.method === "PATCH" && r.path === path)?.payload;
+async function choose(page: Page, label: string, option: string) {
+  await quota(page).getByRole("combobox", { name: label, exact: true }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+}
+async function openQuota(page: Page, name: string) {
+  await card(page, name).getByRole("button", { name, exact: true }).click();
+  await editor(page).getByRole("tab", { name: "额度", exact: true }).click();
+}
+
+test("subscription cards keep refresh and share, and open the editor elsewhere", async ({ page }) => {
+  await installBackend(page);
+  await page.goto("/subs");
+  for (const name of ["JMS · 示例订阅", "全部来源 · 示例组合"]) {
+    const buttons = card(page, name).locator(".studio-card-actions button");
+    await expect(buttons).toHaveCount(2);
+    await expect(buttons.nth(0)).toHaveAccessibleName("更新订阅");
+    await expect(buttons.nth(1)).toHaveAccessibleName("创建订阅分享");
+  }
+  await card(page, "JMS · 示例订阅").getByRole("button", { name: "创建订阅分享", exact: true }).click();
+  await expect(page).toHaveURL(/\/edit\/shares|\/share/);
+  await expect(page).not.toHaveURL(/\/edit\/subs/);
+
+  await page.goto("/subs");
+  await card(page, "JMS · 示例订阅").getByRole("button", { name: "更新订阅" }).click();
+  await expect(page).toHaveURL(/\/subs$/);
+
+  // locator.click waits for the card to stop moving; raw mouse coordinates do not.
+  const target = card(page, "ByWave · 示例订阅");
+  await expect(page.locator("main.studio-page")).toHaveAttribute("aria-busy", "false");
+  await target.click({ position: { x: (await target.boundingBox())!.width - 20, y: 40 } });
+  await expect(page).toHaveURL(/\/edit\/subs\/ByWave-demo$/);
+
+  await page.goto("/subs");
+  const title = card(page, "全部来源 · 示例组合").getByRole("button", { name: "全部来源 · 示例组合", exact: true });
+  await title.focus();
+  await title.press("Enter");
+  await expect(page).toHaveURL(/\/edit\/collections\/all$/);
+});
+
+test("quota tab exists only for single subscriptions and replaces the free-text field", async ({ page }) => {
+  await installBackend(page);
+  await page.goto("/edit/collections/all");
+  await expect(editor(page).getByRole("tab", { name: "请求与输出", exact: true })).toBeVisible();
+  await expect(editor(page).getByRole("tab", { name: "额度", exact: true })).toHaveCount(0);
+  await expect(page.getByText("自定义流量信息")).toHaveCount(0);
+  await page.goto("/edit/subs/JMS-demo");
+  await expect(editor(page).getByRole("tab", { name: "额度", exact: true })).toBeVisible();
+  await expect(page.getByText("自定义流量信息")).toHaveCount(0);
+});
+
+test("values the subscription returns may stay blank; the rest block saving", async ({ page }) => {
+  const { db, requests } = await installBackend(page);
+  db.subs[0].noFlow = false;
+  db.subs[0].subUserinfo = "plan_name=Legacy";
+  db.preview = { total: 100 * GiB, used: 12.5 * GiB, expires: 1893456000 };
+  await page.goto("/subs");
+  await card(page, "JMS · 示例订阅").getByRole("button", { name: "JMS · 示例订阅", exact: true }).click();
+  await editor(page).locator(".submit-btn").click();
+
+  const dialog = page.getByText("请补全额度与重置信息").last();
+  await expect(dialog).toBeVisible();
+  await expect(editor(page).getByRole("tab", { name: "额度", exact: true })).toHaveAttribute("aria-selected", "true");
+  expect(patched(requests)).toBeUndefined();
+  await page.locator(".nut-dialog__footer-ok").filter({ hasText: "去修改" }).click();
+
+  await expect(quota(page).getByRole("spinbutton", { name: "总流量（GB）" })).toHaveAttribute("placeholder", "订阅返回 100 GB");
+  await expect(quota(page).getByRole("spinbutton", { name: "已用流量（GB）" })).toHaveAttribute("placeholder", "订阅返回 12.5 GB");
+  await expect(quota(page)).toContainText("订阅返回 2030-01-01");
+  const resetDay = quota(page).getByRole("spinbutton", { name: "每月几号重置" });
+  await expect(resetDay).toHaveAttribute("aria-invalid", "true");
+  await resetDay.fill("11");
+  await editor(page).locator(".submit-btn").click();
+  await expect.poll(() => patched(requests)?.quota).toEqual({ plan: "cycle", reset: "monthly", resetDay: 11, expiry: "date" });
+  expect(patched(requests).subUserinfo).toBe("plan_name=Legacy");
+});
+
+test("a local subscription saves an unlimited plan that never expires", async ({ page }) => {
+  const { db, requests } = await installBackend(page);
+  db.subs[1].noFlow = false;
+  await page.goto("/subs");
+  await openQuota(page, "ByWave · 示例订阅");
+  await choose(page, "计费方式", "不限量");
+  await choose(page, "有效期", "长期有效");
+  await expect(quota(page).getByRole("spinbutton")).toHaveCount(0);
+  await editor(page).locator(".submit-btn").click();
+  await expect.poll(() => patched(requests, "/api/sub/ByWave-demo")?.quota).toEqual({ plan: "unlimited", expiry: "forever" });
+});
+
+test("a day-count cycle and a re-entered used value are saved as filled", async ({ page }) => {
+  const { db, requests } = await installBackend(page);
+  db.subs[0].noFlow = false;
+  db.subs[0].quota = { plan: "cycle", total: 100, used: 5, usedAt: "2026-01-02", reset: "monthly", resetDay: 3, expiry: "date", expire: "2027-01-15" };
+  await page.goto("/subs");
+  await openQuota(page, "JMS · 示例订阅");
+  const used = quota(page).getByRole("spinbutton", { name: "已用流量（GB）" });
+  await expect(used).toHaveValue("5");
+  await used.fill("6");
+  await used.fill("5");
+  await choose(page, "重置方式", "每隔固定天数");
+  await quota(page).getByLabel("任一次重置日期").fill("2026-11-05");
+  await quota(page).getByRole("spinbutton", { name: "周期天数" }).fill("30");
+  await editor(page).locator(".submit-btn").click();
+  await expect.poll(() => patched(requests)?.quota).toEqual({ plan: "cycle", total: 100, used: 5, reset: "days", startDate: "2026-11-05", cycleDays: 30, expiry: "date", expire: "2027-01-15" });
+});
+
+test("cards describe unlimited and never-expiring plans", async ({ page }) => {
+  const { db } = await installBackend(page);
+  db.subs[0].noFlow = false;
+  db.subs[1].noFlow = false;
+  db.subs[0].quota = { plan: "unlimited", expiry: "forever" };
+  db.subs[1].quota = { plan: "pack", total: 10, used: 4, expiry: "forever" };
+  db.flow = {
+    "JMS-demo": { plan: "unlimited", sources: {} },
+    "ByWave-demo": { plan: "pack", total: 10 * GiB, usage: { upload: 0, download: 4 * GiB }, sources: { used: "manual" } },
+  };
+  await page.goto("/subs");
+  await expect(card(page, "JMS · 示例订阅")).toContainText("不限量 · 长期有效");
+  await expect(card(page, "ByWave · 示例订阅")).toContainText("4 GB / 10 GB · 长期有效");
+});
+
+for (const [kind, name, path, display] of [
+  ["subscription", "JMS-demo", "/api/sub/JMS-demo", "JMS · 示例订阅"],
+  ["collection", "all", "/api/collection/all", "全部来源 · 示例组合"],
+]) {
+  test(`a ${kind} is deleted from the bottom of its editor`, async ({ page }) => {
+    const { requests } = await installBackend(page);
+    await page.goto("/subs");
+    await card(page, display).getByRole("button", { name: display, exact: true }).click();
+    await editor(page).getByRole("button", { name: "删除订阅", exact: true }).click();
+    await expect(page.getByText("归档", { exact: true }).last()).toBeVisible();
+    await page.locator(".nut-dialog__footer-ok").filter({ hasText: "彻底删除" }).click();
+    await expect.poll(() => requests.some((r) => r.method === "DELETE" && r.path === path)).toBe(true);
+    await expect(page).toHaveURL(/\/subs$/);
+    await expect(card(page, display)).toHaveCount(0);
+  });
+}
+
+test("a new subscription has no delete action", async ({ page }) => {
+  await installBackend(page);
+  await page.goto("/edit/subs/UNTITLED");
+  await expect(editor(page).locator(".submit-btn")).toBeVisible();
+  await expect(editor(page).getByRole("button", { name: "删除订阅" })).toHaveCount(0);
+});
+
+for (const width of [375, 1280]) {
+  test(`editor actions stay inside the dialog at ${width}`, async ({ page }) => {
+    await installBackend(page);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/edit/subs/JMS-demo");
+    await expect(editor(page).getByRole("button", { name: "删除订阅", exact: true })).toBeVisible();
+    await expect
+      .poll(() =>
+        editor(page).evaluate((dialog) => {
+          const outer = dialog.getBoundingClientRect();
+          const buttons = [...dialog.querySelectorAll(".bottom-btn-wrapper .nut-button")];
+          return buttons.length === 3 && buttons.every((button) => {
+            const r = button.getBoundingClientRect();
+            return r.left >= outer.left && r.right <= outer.right && r.height >= 44;
+          });
+        }),
+      )
+      .toBe(true);
+  });
+}
+
+for (const theme of ["dark", "light"]) {
+  test(`quota fields and editor actions pass axe, with errors shown (${theme})`, async ({ page }) => {
+    const { db } = await installBackend(page, theme);
+    db.subs[1].noFlow = false;
+    await page.goto("/edit/subs/ByWave-demo");
+    await editor(page).locator(".submit-btn").click();
+    await page.locator(".nut-dialog__footer-ok").filter({ hasText: "去修改" }).click();
+    await expect(page.locator(".nut-dialog")).toBeHidden();
+    await expect(quota(page).getByRole("spinbutton", { name: "总流量（GB）" })).toHaveAttribute("aria-invalid", "true");
+    const result = await new AxeBuilder({ page })
+      .include(".quota-fields")
+      .include(".bottom-btn-wrapper")
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(result.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) }))).toEqual([]);
+  });
+}

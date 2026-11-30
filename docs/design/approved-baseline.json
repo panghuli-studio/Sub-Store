@@ -1,9 +1,11 @@
 {
-  "designCommit": "cac2e970",
+  "designCommit": "336b38fc",
   "files": {
-    "DESIGN.md": "6b6b9df48155a6bd6738ebb3e8941255619445c7095add7ed7828fe357deb78b",
-    "docs/design/mockups/DESIGN-COMMENTS.md": "a9c736fe3d51e5ff93a8c2176fd90ad008aa141ab439c1c16b530c7b5ca4cb7a",
-    "docs/design/mockups/site/App.vue": "fb74b42cb77d636e83b3f6b7339c9eaabcf0718e813ed64907549a96a35b590f",
-    "docs/design/mockups/site/proto.css": "ff620998786c55fb8380bf1d3a39d5abc65c6fd9064a1d6019d9474739528f79"
+    "DESIGN.md": "ae2cd46c04a2966247836134aea9fce6bf19eba13154b537b8fc747601531333",
+    "docs/design/mockups/DESIGN-COMMENTS.md": "cc5fe0caf8b6a1ff8a3662f91f3b1ce646b392ab18032ffdd6f6bc58ee0caded",
+    "docs/design/mockups/site/App.vue": "62a32404657c6e5535da0dd874d8c952ef54ce5735861d43b3a08ba4306d174d",
+    "docs/design/mockups/site/proto.css": "c75fa2bd8c2385b0ab524aa99a8a5b77ad990c048b351f25201b1864e06161f6",
+    "docs/design/mockups/site/QuotaFields.vue": "2e8a80eed747b76e4307e7a8ad6d5df3ac8db58572bdd926cd92fcbdc1750b24",
+    "docs/design/mockups/site/ResourceEditor.vue": "50355e126ccff87a3b7a83129dc219dc0674af2b06fa0661762250e2fb389587"
   }
 }

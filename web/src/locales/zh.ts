@@ -330,6 +330,7 @@ export default {
         sync: '同步',
         expiration: '有效期',
         display: '显示',
+        quota: '额度',
       },
       sourceNameInputLabel: '输入/选择订阅名称',
       pop: {
