@@ -114,10 +114,10 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
      <button v-if="!(page==='archives'&&state==='empty')" class="button primary" @click="state==='empty'?add():state==='disconnected'?show('connection'):refresh()">{{ t(state==='empty'?'emptyAdd':state==='error'?'retry':'connect') }}</button>
     </section>
     <section v-else-if="rows.length" class="cards-grid" :class="{'single-column':single}" :aria-label="title">
-     <article v-for="item in rows" :key="item.id" class="card" draggable="true" @dragstart="dragIndex=currentSource.indexOf(item)" @dragover.prevent @drop.prevent="reorder(dragIndex,currentSource.indexOf(item))" :class="{'card-disabled':disabled}">
+     <article v-for="item in rows" :key="item.id" class="card" :data-edit="page==='subs'||null" draggable="true" @dragstart="dragIndex=currentSource.indexOf(item)" @dragover.prevent @drop.prevent="reorder(dragIndex,currentSource.indexOf(item))" :class="{'card-disabled':disabled}">
       <div class="card-main">
        <div class="file-symbol" :class="'type-'+item.type"><IconButton :label="labelForIcon(item.type)" :icon="item.type==='collection'?'faLayerGroup':item.type==='remote'?'faGlobe':'faFileLines'" read-only /></div>
-       <div class="card-content"><h2><button class="name-button" :disabled="disabled" @click="page==='shares'?shareDetails(item):show('preview',item)">{{ item.displayName||t(item.name) }}</button></h2><p class="item-type">{{ kindName(item.type) }}</p><p v-if="!fullAppearance.isSimpleMode||fullAppearance.isSimpleShowRemark" class="item-detail">{{ item.remark||t(item.detail) }}</p><a v-if="item.website" :href="item.website" class="card-link" target="_blank" rel="noopener">官网 ↗</a><p v-if="item.archivedAt" class="field-note">归档于 {{new Date(item.archivedAt).toLocaleString()}}</p></div>
+       <div class="card-content"><h2><button class="name-button" :disabled="disabled" @click="page==='shares'?shareDetails(item):page==='subs'?perform('subEdit',item):show('preview',item)">{{ item.displayName||t(item.name) }}</button></h2><p class="item-type">{{ kindName(item.type) }}</p><p v-if="!fullAppearance.isSimpleMode||fullAppearance.isSimpleShowRemark" class="item-detail">{{ item.remark||t(item.detail) }}</p><a v-if="item.website" :href="item.website" class="card-link" target="_blank" rel="noopener">官网 ↗</a><p v-if="item.archivedAt" class="field-note">归档于 {{new Date(item.archivedAt).toLocaleString()}}</p></div>
       </div>
       <div class="card-footer">
        <span class="card-kind">{{ t(page==='files'?(item.type==='nodes'?'nodes':item.type==='config'?'config':'local'):page) }}</span>
@@ -128,7 +128,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
         <IconButton label="shareSource" icon="faLink" :disabled="disabled" @activate="perform('shareSource',item)" /><IconButton label="shareCopy" icon="faClone" :disabled="disabled" @activate="perform('shareCopy',item)" /><IconButton label="shareEdit" icon="faPenNib" :disabled="disabled" @activate="perform('shareEdit',item)" /><IconButton label="shareDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('shareDelete',item)" />
        </div>
        <div class="card-actions" v-else-if="page==='subs'">
-        <IconButton label="subRefresh" icon="faArrowsRotate" :disabled="disabled" @activate="notify('演示：未请求远端订阅更新')" /><IconButton label="subShare" icon="faShareNodes" :disabled="disabled" @activate="perform('subShare',item)" /><IconButton label="subCopy" icon="faClone" :disabled="disabled" @activate="perform('subCopy',item)" /><IconButton label="subEdit" icon="faPenNib" :disabled="disabled" @activate="perform('subEdit',item)" />
+        <IconButton label="subRefresh" icon="faArrowsRotate" :disabled="disabled" @activate="notify('演示：未请求远端订阅更新')" /><IconButton label="subShare" icon="faShareNodes" :disabled="disabled" @activate="perform('subShare',item)" /><IconButton label="subCopy" icon="faClone" :disabled="disabled" @activate="perform('subCopy',item)" />
        </div>
        <div class="card-actions" v-else-if="page==='sync'">
         <label class="item-selection"><input type="checkbox" v-model="item.upload" aria-label="启用此同步产物"/></label><IconButton label="下载远端同步产物" icon="faDownload" @activate="notify('演示：未请求远端下载')"/><IconButton label="预览产物" icon="faEye" @activate="show('preview',item)"/>
