@@ -168,6 +168,28 @@ describe('flow headers requests', function () {
         );
     });
 
+    it('reads a JSON traffic counter through field paths given on the flow URL', async function () {
+        openApi.HTTP = () => ({
+            get: async () => ({
+                body: '{"plan":{"limit":1000,"used":250,"day":11}}',
+                headers: {},
+                statusCode: 200,
+            }),
+        });
+
+        const flow = await getFlowHeaders(
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            'https://example.com/counter#jsonTotal=plan.limit&jsonDownload=plan.used&jsonResetDayOfMonth=plan.day',
+        );
+
+        expect(flow).to.match(
+            /^upload=0; download=250; total=1000; reset_day=\d+$/,
+        );
+    });
+
     it('limits concurrent outbound flow requests by backend setting', async function () {
         state[SETTINGS_KEY].backendRequestConcurrency = 2;
         requestDelay = 5;

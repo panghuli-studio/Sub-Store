@@ -2,6 +2,7 @@ import { getPlatformFromHeaders } from '@/utils/user-agent';
 import { COLLECTIONS_KEY, SUBS_KEY } from '@/constants';
 import { findByName } from '@/utils/database';
 import { getFlowHeaders, normalizeFlowHeader } from '@/utils/flow';
+import { getSubscriptionQuota } from '@/utils/quota';
 import $ from '@/core/app';
 import { failed } from '@/restful/response';
 import {
@@ -320,6 +321,8 @@ async function downloadSubscription(req, res) {
                 opt.subscription = fakeSub;
             }
             const output = await produceArtifact(opt);
+            // `url` is rewritten below; quota needs the override as requested.
+            const urlOverride = url;
             let flowInfo;
             if (
                 sub.source !== 'local' ||
@@ -434,6 +437,25 @@ async function downloadSubscription(req, res) {
                 }
                 if (headers?.['plan-name']) {
                     res.set('plan-name', headers['plan-name']);
+                }
+            }
+
+            if (!noFlow && sub.quota) {
+                // Replaces what was forwarded above: quota can also remove values.
+                const { header } = await getSubscriptionQuota(sub, {
+                    url: urlOverride,
+                    proxy,
+                });
+                const headers = header
+                    ? normalizeFlowHeader(header, true)
+                    : {};
+                if (headers['subscription-userinfo']) {
+                    res.set(
+                        'subscription-userinfo',
+                        headers['subscription-userinfo'],
+                    );
+                } else {
+                    res.removeHeader('subscription-userinfo');
                 }
             }
 
@@ -744,6 +766,12 @@ async function downloadCollection(req, res) {
                         subUserInfoOfSub = [subUserInfo, subUserInfoOfSub]
                             .filter((i) => i)
                             .join('; ');
+                    }
+                    if (!sub.noFlow && sub.quota) {
+                        ({ header: subUserInfoOfSub } =
+                            await getSubscriptionQuota(sub, {
+                                proxy: proxy || sub.proxy || collection.proxy,
+                            }));
                     }
                 }
 

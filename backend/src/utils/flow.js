@@ -3,6 +3,7 @@ import { HTTP, ENV } from '@/vendor/open-api';
 import { hex_md5 } from '@/vendor/md5';
 import { getPolicyDescriptor } from '@/utils';
 import $ from '@/core/app';
+import lodash from 'lodash';
 import headersResourceCache from '@/utils/headers-resource-cache';
 import { runBackendRequestTask } from '@/utils/request-concurrency';
 
@@ -26,6 +27,26 @@ export function getFlowField(headers) {
         webPage ? `; app_url=${encodeURIComponent(webPage)}` : ''
     }${planName ? `; plan_name=${encodeURIComponent(planName)}` : ''}`;
 }
+// For providers whose traffic counter is a JSON document: the flow URL names the fields,
+// e.g. `#jsonTotal=a.limit&jsonDownload=a.used&jsonResetDayOfMonth=a.day`.
+function fromJsonCounter(body, args) {
+    if (!args?.jsonDownload) return;
+    const data = typeof body === 'string' ? JSON.parse(body) : body;
+    const read = (path) => (path ? Number(lodash.get(data, path)) : undefined);
+    const resetDay = read(args.jsonResetDayOfMonth);
+    return Object.entries({
+        upload: read(args.jsonUpload) ?? 0,
+        download: read(args.jsonDownload),
+        total: read(args.jsonTotal),
+        expire: read(args.jsonExpire),
+        // `reset_day` in subscription-userinfo means days left, not a calendar day.
+        reset_day: resetDay ? getRmainingDays({ resetDay }) : undefined,
+    })
+        .filter(([, value]) => Number.isFinite(value))
+        .map(([key, value]) => `${key}=${value}`)
+        .join('; ');
+}
+
 export async function getFlowHeaders(
     rawUrl,
     ua,
@@ -146,13 +167,14 @@ export async function getFlowHeaders(
                     throw new Error(`statusCode: ${statusCode}`);
                 }
                 flowUrlHeaders = headers;
-                const parsed = parseFlowHeaders(body);
+                const flowBody = fromJsonCounter(body, $arguments) ?? body;
+                const parsed = parseFlowHeaders(flowBody);
                 if (
                     Number.isFinite(parsed?.total) &&
                     Number.isFinite(parsed?.usage?.download) &&
                     Number.isFinite(parsed?.usage?.upload)
                 ) {
-                    flowInfo = body;
+                    flowInfo = flowBody;
                 } else {
                     throw new Error('响应体中未包含合法的流量信息');
                 }
@@ -385,6 +407,7 @@ export function validCheck(flow) {
 export function getRmainingDays(opt = {}) {
     try {
         let { resetDay, startDate, cycleDays } = opt;
+        const now = opt.now ? new Date(opt.now) : new Date();
         if (['string', 'number'].includes(typeof opt)) {
             resetDay = opt;
         }
@@ -397,7 +420,7 @@ export function getRmainingDays(opt = {}) {
                 throw new Error('开始日期不合法');
 
             const start = new Date(startDate);
-            const today = new Date();
+            const today = new Date(now);
             start.setHours(0, 0, 0, 0);
             today.setHours(0, 0, 0, 0);
             if (start.getTime() > today.getTime())
@@ -420,7 +443,6 @@ export function getRmainingDays(opt = {}) {
             resetDay = parseInt(resetDay);
             if (isNaN(resetDay) || resetDay <= 0 || resetDay > 31)
                 throw new Error('月重置日应为 1-31 之间的整数');
-            let now = new Date();
             let today = now.getDate();
             let month = now.getMonth();
             let year = now.getFullYear();

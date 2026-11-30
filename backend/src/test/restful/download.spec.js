@@ -31,6 +31,10 @@ function createRouteApp() {
             handlers.set(`GET ${pattern}`, handler);
             return this;
         },
+        post(pattern, handler) {
+            handlers.set(`POST ${pattern}`, handler);
+            return this;
+        },
         route(pattern) {
             const chain = {
                 get(handler) {
@@ -69,6 +73,12 @@ function getSubscriptionHandler(pattern) {
     const app = createRouteApp();
     registerSubscriptionRoutes(app);
     return app.handlers.get(`GET ${pattern}`);
+}
+
+function getSubscriptionRoute(key) {
+    const app = createRouteApp();
+    registerSubscriptionRoutes(app);
+    return app.handlers.get(key);
 }
 
 function createResponse(routePath) {
@@ -275,6 +285,92 @@ describe('download routes', function () {
         $.warn = () => {};
         $.error = () => {};
         $.notify = () => {};
+    });
+
+    it('serves structured quota from the flow endpoint and download headers', async function () {
+        state[SUBS_KEY][0].quota = {
+            plan: 'pack',
+            total: 10,
+            used: 4,
+            usedAt: '2026-01-01',
+            expiry: 'forever',
+        };
+
+        const flow = await requestSubscriptionFlow({});
+        expect(flow.statusCode).to.equal(200);
+        expect(flow.sent.data).to.include({
+            plan: 'pack',
+            total: 10 * 1024 ** 3,
+            usedAt: '2026-01-01',
+        });
+        expect(flow.sent.data.sources.used).to.equal('manual');
+
+        const download = await requestDownloadSubscription({ target: 'JSON' });
+        expect(download.headers['subscription-userinfo']).to.contain(
+            `download=${4 * 1024 ** 3}`,
+        );
+    });
+
+    it('keeps legacy subUserinfo as the fallback under structured quota', async function () {
+        state[SUBS_KEY][0].subUserinfo =
+            'upload=1; download=2; total=3; expire=4115721600';
+        state[SUBS_KEY][0].quota = { plan: 'unlimited', expiry: 'date' };
+
+        const flow = await requestSubscriptionFlow({});
+        expect(flow.sent.data.plan).to.equal('unlimited');
+        expect(flow.sent.data.expires).to.equal(4115721600);
+        expect(flow.sent.data).to.not.have.property('total');
+
+        const download = await requestDownloadSubscription({ target: 'JSON' });
+        expect(download.headers['subscription-userinfo']).to.equal(
+            'expire=4115721600',
+        );
+    });
+
+    it('still reports NO_FLOW_INFO when quota leaves values blank', async function () {
+        state[SUBS_KEY][0].quota = { plan: 'pack', expiry: 'forever' };
+
+        const flow = await requestSubscriptionFlow({});
+        expect(flow.sent.error.code).to.equal('NO_FLOW_INFO');
+    });
+
+    it('stamps and validates quota when a subscription is updated', async function () {
+        const patch = getSubscriptionRoute('PATCH /api/sub/:name');
+        const send = async (body) => {
+            const res = createResponse('/api/sub/:name');
+            await patch({ params: { name: 'local-vless' }, body }, res);
+            return res;
+        };
+
+        await send({ quota: { plan: 'pack', total: 10, used: 4 } });
+        expect(state[SUBS_KEY][0].quota.usedAt).to.match(/^\d{4}-\d{2}-\d{2}$/);
+
+        const rejected = await send({ quota: { plan: 'nope' } });
+        expect(rejected.sent.error.code).to.equal('INVALID_QUOTA');
+        expect(state[SUBS_KEY][0].quota.plan).to.equal('pack');
+
+        await send({ displayName: 'renamed' });
+        expect(state[SUBS_KEY][0].quota.total).to.equal(10);
+    });
+
+    it('previews the values a draft subscription would report', async function () {
+        const preview = getSubscriptionRoute('POST /api/subs/flow-preview');
+        const res = createResponse('/api/subs/flow-preview');
+        await preview(
+            {
+                body: {
+                    source: 'local',
+                    subUserinfo: 'upload=1; download=2; total=3',
+                    quota: { plan: 'unlimited' },
+                },
+            },
+            res,
+        );
+
+        expect(res.sent.data).to.deep.equal({
+            total: 3,
+            used: 3,
+        });
     });
 
     it('uses truthiness for subscription noFlow query values', async function () {
