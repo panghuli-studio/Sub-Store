@@ -68,6 +68,6 @@ UI_BACKEND_DATA="$(mktemp -d)" UI_BACKEND_PORT=4323 sh tests/check-live.sh
 
 单订阅可带结构化字段 `quota`（`plan`、`total`、`used`（GB，1024³ 字节）、`usedAt`、`reset`、`resetDay`、`startDate`、`cycleDays`、`expiry`、`expire`）。填写的值覆盖订阅返回值，留空回退到 `subUserinfo` 与订阅响应头。没有 `quota` 的订阅走原有逻辑，上游版本读取同一份数据时忽略该字段。
 
-- `GET /api/sub/flow/:name` 对带 `quota` 的订阅额外返回 `plan`、`sources`（每项为 `manual` 或 `subscription`）、`resetAt`；已用量为手填时返回 `usedAt`，填写后已经过重置日则 `usedStale` 为真。`unlimited` 不返回 `total` 和 `usage`。
+- `GET /api/sub/flow/:name` 对带 `quota` 的订阅额外返回 `resetAt` 和一个键齐全的 `quota` 对象：`plan`、`totalSource`／`usedSource`／`resetSource`／`expireSource`（`manual`、`subscription` 或空串）、`usedAt`（仅手填已用量）、`usedStale`（填写后已经过重置日）。`unlimited` 不返回 `total` 和 `usage`。
 - `POST /api/subs/flow-preview` 返回一份订阅草稿自身能提供的值，供编辑页占位和必填判断，不保存任何内容。
 - 流量接口返回 JSON 时，可在自定义流量链接的 `#` 参数里指定字段路径：`jsonDownload`（必填）、`jsonTotal`、`jsonUpload`、`jsonExpire`、`jsonResetDayOfMonth`。

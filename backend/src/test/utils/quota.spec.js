@@ -32,11 +32,14 @@ describe('structured subscription quota', function () {
         expect(info.remainingDays).to.equal(21);
         expect(info.resetAt).to.equal(unix(2026, 12, 11));
         expect(info.planName).to.equal('Basic');
-        expect(info.sources).to.deep.equal({
-            total: 'manual',
-            used: 'subscription',
-            reset: 'manual',
-            expire: 'subscription',
+        expect(info.quota).to.deep.equal({
+            plan: 'cycle',
+            totalSource: 'manual',
+            usedSource: 'subscription',
+            resetSource: 'manual',
+            expireSource: 'subscription',
+            usedAt: '',
+            usedStale: false,
         });
         expect(header).to.contain(`total=${500 * GiB}`);
         expect(header).to.contain('reset_day=21');
@@ -65,9 +68,9 @@ describe('structured subscription quota', function () {
         expect(info.resetAt).to.equal(unix(2026, 12, 5));
         expect(info.remainingDays).to.equal(15);
         expect(info.expires).to.equal(unix(2027, 1, 15, 23, 59, 59));
-        expect(info.sources.used).to.equal('manual');
-        expect(info.usedAt).to.equal('2026-11-15');
-        expect(info.usedStale).to.equal(false);
+        expect(info.quota.usedSource).to.equal('manual');
+        expect(info.quota.usedAt).to.equal('2026-11-15');
+        expect(info.quota.usedStale).to.equal(false);
     });
 
     it('marks a filled used value stale once a reset happened after it was filled', function () {
@@ -80,9 +83,9 @@ describe('structured subscription quota', function () {
             resetDay: 11,
             expiry: 'forever',
         };
-        expect(applyQuota(quota, [], NOW).info.usedStale).to.equal(true);
+        expect(applyQuota(quota, [], NOW).info.quota.usedStale).to.equal(true);
         expect(
-            applyQuota({ ...quota, usedAt: '2026-11-11' }, [], NOW).info
+            applyQuota({ ...quota, usedAt: '2026-11-11' }, [], NOW).info.quota
                 .usedStale,
         ).to.equal(false);
     });
@@ -112,7 +115,16 @@ describe('structured subscription quota', function () {
         );
 
         expect(missing).to.equal(false);
-        expect(info.plan).to.equal('unlimited');
+        // Every key is present so metric collectors never hit a missing field.
+        expect(info.quota).to.deep.equal({
+            plan: 'unlimited',
+            totalSource: '',
+            usedSource: '',
+            resetSource: '',
+            expireSource: 'manual',
+            usedAt: '',
+            usedStale: false,
+        });
         expect(info).to.not.have.property('total');
         expect(info).to.not.have.property('usage');
         expect(header).to.equal(`expire=${unix(2027, 1, 15, 23, 59, 59)}`);
@@ -142,8 +154,8 @@ describe('structured subscription quota', function () {
         );
 
         expect(info.total).to.equal(50);
-        expect(info.sources.total).to.equal('manual');
-        expect(info.sources.reset).to.equal('subscription');
+        expect(info.quota.totalSource).to.equal('manual');
+        expect(info.quota.resetSource).to.equal('subscription');
         expect(info.resetAt).to.equal(unix(2026, 11, 24));
     });
 

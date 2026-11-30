@@ -121,8 +121,8 @@ test("cards describe unlimited and never-expiring plans", async ({ page }) => {
   db.subs[0].quota = { plan: "unlimited", expiry: "forever" };
   db.subs[1].quota = { plan: "pack", total: 10, used: 4, expiry: "forever" };
   db.flow = {
-    "JMS-demo": { plan: "unlimited", sources: {} },
-    "ByWave-demo": { plan: "pack", total: 10 * GiB, usage: { upload: 0, download: 4 * GiB }, sources: { used: "manual" } },
+    "JMS-demo": { quota: { plan: "unlimited" } },
+    "ByWave-demo": { total: 10 * GiB, usage: { upload: 0, download: 4 * GiB }, quota: { plan: "pack" } },
   };
   await page.goto("/subs");
   await expect(card(page, "JMS · 示例订阅")).toContainText("不限量 · 长期有效");

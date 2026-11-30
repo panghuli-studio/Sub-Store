@@ -309,7 +309,7 @@ const flow = computed(() => {
         firstLine: t("subPage.subItem.noFlow"),
         secondLine: ``,
       };
-    } else if (target.status === "success" && target.data?.plan === "unlimited") {
+    } else if (target.status === "success" && target.data?.quota?.plan === "unlimited") {
       return {
         firstLine: t("studio.unlimited"),
         secondLine: target.data.expires

@@ -298,12 +298,12 @@ describe('download routes', function () {
 
         const flow = await requestSubscriptionFlow({});
         expect(flow.statusCode).to.equal(200);
-        expect(flow.sent.data).to.include({
+        expect(flow.sent.data.total).to.equal(10 * 1024 ** 3);
+        expect(flow.sent.data.quota).to.include({
             plan: 'pack',
-            total: 10 * 1024 ** 3,
+            usedSource: 'manual',
             usedAt: '2026-01-01',
         });
-        expect(flow.sent.data.sources.used).to.equal('manual');
 
         const download = await requestDownloadSubscription({ target: 'JSON' });
         expect(download.headers['subscription-userinfo']).to.contain(
@@ -317,7 +317,7 @@ describe('download routes', function () {
         state[SUBS_KEY][0].quota = { plan: 'unlimited', expiry: 'date' };
 
         const flow = await requestSubscriptionFlow({});
-        expect(flow.sent.data.plan).to.equal('unlimited');
+        expect(flow.sent.data.quota.plan).to.equal('unlimited');
         expect(flow.sent.data.expires).to.equal(4115721600);
         expect(flow.sent.data).to.not.have.property('total');
 

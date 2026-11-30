@@ -101,7 +101,7 @@ interface Flow {
   hideExpire?: boolean;
   data: {
     // Present for subscriptions with structured quota; unlimited has no total or usage.
-    plan?: SubQuota['plan'];
+    quota?: { plan: SubQuota['plan'] };
     planName?: string;
     appUrl?: string;
     remainingDays?: number;

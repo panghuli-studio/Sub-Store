@@ -175,15 +175,19 @@ export function applyQuota(quota, fallbacks, now = new Date()) {
         }
     }
 
-    const info = { plan: quota.plan, sources: {} };
-    for (const [name, key] of [
-        ['total', 'total'],
-        ['used', 'download'],
-        ['reset', 'reset_day'],
-        ['expire', 'expire'],
-    ]) {
-        if (values[key] !== undefined) info.sources[name] = sources[key];
-    }
+    const sourceOf = (key) => (values[key] === undefined ? '' : sources[key]);
+    // `quota` carries every key even when empty, so collectors never miss a field.
+    const info = {
+        quota: {
+            plan: quota.plan,
+            totalSource: sourceOf('total'),
+            usedSource: sourceOf('download'),
+            resetSource: sourceOf('reset_day'),
+            expireSource: sourceOf('expire'),
+            usedAt: '',
+            usedStale: false,
+        },
+    };
     if (values.total !== undefined) info.total = values.total;
     if (values.download !== undefined) {
         info.usage = {
@@ -200,9 +204,9 @@ export function applyQuota(quota, fallbacks, now = new Date()) {
     }
     if (values.app_url) info.appUrl = decodeURIComponent(values.app_url);
     if (values.plan_name) info.planName = decodeURIComponent(values.plan_name);
-    if (info.sources.used === 'manual' && quota.used !== undefined) {
-        info.usedAt = quota.usedAt;
-        info.usedStale = Boolean(
+    if (info.quota.usedSource === 'manual' && quota.used !== undefined) {
+        info.quota.usedAt = quota.usedAt || '';
+        info.quota.usedStale = Boolean(
             reset && quota.usedAt && quota.usedAt < formatDate(reset.last),
         );
     }

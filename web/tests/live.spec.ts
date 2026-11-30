@@ -76,12 +76,10 @@ test.describe("isolated real backend", () => {
     await expect(popup).toBeHidden();
     const flow = await (await request.get(`/api/sub/flow/${name}`)).json();
     expect(flow.data).toMatchObject({
-      plan: "cycle",
       total: 10 * 1024 ** 3,
-      sources: { total: "manual", used: "manual", reset: "manual", expire: "manual" },
-      usedStale: false,
+      quota: { plan: "cycle", totalSource: "manual", usedSource: "manual", resetSource: "manual", expireSource: "manual", usedStale: false },
     });
-    expect(flow.data.usedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(flow.data.quota.usedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     await expect(card).toContainText("4 GB / 10 GB");
 
     await open();
