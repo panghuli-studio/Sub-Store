@@ -22,7 +22,7 @@ const state=ref(params.get('state')||'ready');
 const query=ref('');const filter=ref(page.value==='files'?'config':'all');const single=ref(fullAppearance.value.listPageViewMode==='single-column');
 const subscriptions=ref(lists.subs.map(item=>({...item})));
 const otherLists=ref(JSON.parse(JSON.stringify(lists)));otherLists.value.archives=otherLists.value.archives.map(item=>({...item,archivedAt:'2026-11-26T12:00:00Z'}));const selectedIds=ref([]);const typeFilter=ref('');const tagFilter=ref('');const globalCron=ref(localStorage.getItem('sub-store-design-cron')||'');watch(globalCron,value=>localStorage.setItem('sub-store-design-cron',value));const importInput=ref();const dragIndex=ref(null);
-const storageKey='sub-store-design-resources-v3';
+const storageKey='sub-store-design-resources-v4';
 try{const saved=JSON.parse(localStorage.getItem(storageKey));if(saved){subscriptions.value=saved.subs;otherLists.value=saved.others}}catch{}
 const items=ref([...fileFixtures]);
 try{const saved=JSON.parse(localStorage.getItem(storageKey));if(saved)items.value=saved.files}catch{}
@@ -124,11 +124,11 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
     <section v-else-if="rows.length" class="cards-grid" :class="{'single-column':single}" :aria-label="title">
      <article v-for="item in rows" :key="item.id" class="card" :data-edit="page==='subs'||null" draggable="true" @dragstart="dragIndex=currentSource.indexOf(item)" @dragover.prevent @drop.prevent="reorder(dragIndex,currentSource.indexOf(item))" :class="{'card-disabled':disabled}">
       <div class="card-main">
-       <div class="file-symbol" :class="'type-'+item.type"><IconButton :label="labelForIcon(item.type)" :icon="item.type==='collection'?'faLayerGroup':item.type==='remote'?'faGlobe':'faFileLines'" read-only /></div>
-       <div class="card-content"><h2><button class="name-button" :disabled="disabled" @click="page==='shares'?shareDetails(item):page==='subs'?perform('subEdit',item):show('preview',item)">{{ item.displayName||t(item.name) }}</button></h2><p class="item-type">{{ kindName(item.type) }}</p><p v-if="page==='subs'&&manual(item)" class="item-update">仅手动 · {{ updatedText(item.updatedAt) }}</p><p v-if="!fullAppearance.isSimpleMode||fullAppearance.isSimpleShowRemark" class="item-detail">{{ item.remark||t(item.detail) }}</p><a v-if="item.website" :href="item.website" class="card-link" target="_blank" rel="noopener">官网 ↗</a><p v-if="item.archivedAt" class="field-note">归档于 {{new Date(item.archivedAt).toLocaleString()}}</p></div>
+       <div class="file-symbol" :class="['shares','archives','sync'].includes(page)?'':'type-'+item.type"><IconButton :label="labelForIcon(item.type)" :icon="page==='shares'?'faLink':page==='archives'?'faBoxArchive':page==='sync'?'faGlobe':item.type==='collection'?'faLayerGroup':item.type==='remote'?'faGlobe':'faFileLines'" read-only /></div>
+       <div class="card-content"><h2><button class="name-button" :disabled="disabled" @click="page==='shares'?shareDetails(item):page==='subs'?perform('subEdit',item):show('preview',item)">{{ item.displayName||t(item.name) }}</button></h2><p class="item-type">{{ item.platform||kindName(item.type) }}</p><p v-if="page==='subs'&&manual(item)" class="item-update">仅手动 · {{ updatedText(item.updatedAt) }}</p><p v-if="!fullAppearance.isSimpleMode||fullAppearance.isSimpleShowRemark" class="item-detail">{{ item.remark||(item.type==='collection'&&item.subscriptions?'手动选择的订阅: '+item.subscriptions.join(', '):t(item.detail)) }}</p><a v-if="item.website" :href="item.website" class="card-link" target="_blank" rel="noopener">官网 ↗</a></div>
       </div>
       <div class="card-footer">
-       <span class="card-kind">{{ t(page==='files'?(item.type==='nodes'?'nodes':item.type==='config'?'config':'local'):page) }}</span>
+       <span class="card-kind">{{ item.platform||t(page==='files'?(item.type==='nodes'?'nodes':item.type==='config'?'config':'local'):page) }}</span>
        <div class="card-actions" v-if="page==='files'">
         <IconButton label="fileShare" icon="faShareNodes" :disabled="disabled" @activate="perform('fileShare',item)" /><IconButton label="fileCopy" icon="faClone" :disabled="disabled" @activate="perform('fileCopy',item)" /><IconButton label="fileEdit" icon="faPenNib" :disabled="disabled" @activate="perform('fileEdit',item)" />
        </div>
@@ -175,7 +175,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
   <section v-else-if="dialogKind==='flow'" class="form-stack"><p class="field-note">以下为示例流量，未请求机场订阅。</p><dl><dt>已上传</dt><dd>1.2 GB</dd><dt>已下载</dt><dd>12.8 GB</dd><dt>总额度</dt><dd>100 GB</dd><dt>到期时间</dt><dd>2026-12-31</dd></dl><a class="card-link" href="https://example.invalid" target="_blank" rel="noopener">订阅官网 ↗</a></section>
   <ResourcePreview v-else-if="dialogKind==='preview'" :item="activeItem" :kind="page==='subs'?'sub':'file'" @notice="notify" @open-logs="show('logs')" @refresh="notify('演示：处理结果使用示例数据')" />
   <LogsPanel v-else-if="dialogKind==='logs'" @notice="notify" />
-  <template v-else-if="dialogKind==='delete'"><p class="dialog-copy">{{ t('deleteBody') }}</p><footer class="dialog-actions"><button class="button" @click="close">{{ t('cancel') }}</button><button class="button" @click="remove(true)">{{ t('archive') }}</button><button class="button danger-button" @click="remove(false)">{{ t('permanentlyDelete') }}</button></footer></template>
+  <template v-else-if="dialogKind==='delete'"><p class="dialog-copy">是否继续处理 {{ activeItem ? t(activeItem.name) : '所选条目' }}?</p><footer class="dialog-actions"><button class="button" @click="remove(true)">归档</button><button class="button primary" @click="remove(false)">彻底删除</button></footer></template>
   <ResourceEditor v-else-if="['sub','editor','sync','share'].includes(dialogKind)" :key="dialogKind+'-'+(activeItem?.id||'new')" :kind="dialogKind" :item="activeItem?{...activeItem,name:t(activeItem.name)}:null" :sources="allSources" @save="saveResource" @cancel="close" @delete="dialogKind='delete'" @logs="childPanel('logs',$event)" @preview="childPanel('preview',$event)" />
   <p v-else class="field-note">后端连接请到设置中的后端管理修改。</p>
  </dialog>
