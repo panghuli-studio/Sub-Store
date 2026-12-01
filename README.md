@@ -1,3 +1,23 @@
+<!-- studio-header:start -->
+<div align="center">
+
+<a href="https://github.com/panghuli-studio"><img src="https://avatars.githubusercontent.com/u/314172019?v=4" alt="Sub-Store" width="88" height="88"></a>
+
+# Sub-Store
+
+**Panghuli Studio 派生仓库 · sub-store-org/Sub-Store**
+
+<a href="#overview">项目介绍</a> · <a href="https://github.com/panghuli-studio/Sub-Store/issues">问题反馈</a> · <a href="#support">赞助</a>
+
+<a href="https://github.com/sub-store-org/Sub-Store"><img src="https://img.shields.io/badge/upstream-sub--store--org%2FSub--Store-8b5cf6?style=flat-square" alt="Upstream"></a>
+
+</div>
+<!-- studio-header:end -->
+
+<a id="overview"></a>
+
+## 上游项目
+
 <p align="center">
 <img src="https://raw.githubusercontent.com/cc63/ICON/main/Sub-Store.png" alt="Sub-Store" width="100">
 </p>
@@ -204,3 +224,18 @@ This project is under the AGPL-3.0 LICENSE.
 ## 致谢
 
 感谢赞助商 [ForZTN](https://sponsorship.forztn.com/github/sub-store-org/Sub-Store) 对项目服务器的支持，感谢。
+
+<a id="support"></a>
+
+## 支持 Panghuli Studio 维护
+
+<!-- studio-support:start -->
+<div align="center">
+
+<a href="https://github.com/sponsors/panghuli-studio"><img src="https://img.shields.io/badge/GitHub-Sponsors-30363d?style=for-the-badge&amp;logo=githubsponsors&amp;logoColor=EA4AAA" alt="GitHub Sponsors" height="28"></a>
+<a href="https://paypal.me/phenix3443"><img src="https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&amp;logo=paypal&amp;logoColor=white" alt="PayPal" height="28"></a>
+<a href="https://panghuli-studio.github.io/.github/sponsor/?open=wechat"><img src="https://img.shields.io/badge/WeChat-07C160?style=for-the-badge&amp;logo=wechat&amp;logoColor=white" alt="WeChat Pay" height="28"></a>
+<a href="https://panghuli-studio.github.io/.github/sponsor/?open=alipay"><img src="https://img.shields.io/badge/Alipay-1677FF?style=for-the-badge&amp;logo=alipay&amp;logoColor=white" alt="Alipay" height="28"></a>
+
+</div>
+<!-- studio-support:end -->
