@@ -24,7 +24,28 @@ Navigations go to the network first and fall back to the precached shell only wh
 
 When an open page's API request fails without a response, `src/utils/loginRedirect.ts` probes the same-origin API with `redirect: "manual"`. A redirect reloads the page once; it does not retry until the API has answered again. Custom remote backends and editor routes (which may hold unsaved input) are never reloaded.
 
-Browsers still running a worker from an earlier build need one page load while signed in (or a hard reload) to pick this up.
+Browsers still running an earlier worker can keep serving its cached application shell after the authentication session expires. The old application cannot execute the new login recovery code, and fetching the replacement worker or assets also requires a valid session. Deploying a new image alone does not migrate these clients.
+
+### Recovering a cached client after session expiry
+
+Check the failed environment request before changing backend configuration. A redirect from the same-origin `/api/utils/env` to the authentication provider, followed by a browser CORS error, indicates a login problem. It does not indicate a missing backend address.
+
+If the client still runs an older worker, run the following in that application's browser console. It removes only the application's static asset caches and service worker registrations. It preserves local storage, saved backend preferences and server data.
+
+```js
+(async () => {
+  for (const name of await caches.keys()) {
+    if (name.startsWith('workbox-precache-') || ['js-cache', 'asset-cache'].includes(name)) {
+      await caches.delete(name);
+    }
+  }
+  const registrations = await navigator.serviceWorker.getRegistrations();
+  await Promise.all(registrations.map(registration => registration.unregister()));
+  location.reload();
+})();
+```
+
+Complete authentication when redirected, then reopen the application. Verify that `/api/utils/env` returns successful JSON and that the loaded application chunk contains `loginRedirectReloaded`. A cached shell displaying successfully is not proof of a valid authentication session. If the browser reports a different API origin, check the saved backend selection separately.
 
 `registerType: autoUpdate` activates updated workers without waiting for old tabs to close. The application does not force-reload open editors; the next page load uses the updated cached assets. Backend settings and saved backend preferences are not removed.
 
