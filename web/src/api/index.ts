@@ -2,6 +2,7 @@ import { useAppNotifyStore } from '@/store/appNotify';
 import axios, { AxiosError, AxiosPromise, AxiosResponse } from 'axios';
 import { getHostAPIUrl } from '@/hooks/useHostAPI';
 import { getApiRequestTimeout } from '@/utils/requestTimeout';
+import { clearLoginReload, reloadForLogin } from '@/utils/loginRedirect';
 
 let appNotifyStore = null;
 
@@ -90,14 +91,19 @@ const service = axios.create({
 service.interceptors.response.use(
   (response: AxiosResponse<SucceedResponse>): AxiosPromise<SucceedResponse> => {
     // console.log('ddddddddd', response.data);
+    clearLoginReload(response.config.baseURL);
     return Promise.resolve(response);
   },
-  (e: AxiosError<ErrorResponse>): AxiosPromise<ErrorResponse | undefined> => {
+  async (e: AxiosError<ErrorResponse>): Promise<AxiosResponse<ErrorResponse> | undefined> => {
     // console.log(e.config.url);
     const requestUrl = e.config?.url || '';
 
     if (isCanceledRequestError(e))
       return Promise.reject(e);
+
+    // Never settles: the page is being replaced, so no error UI should appear.
+    if (!e.response?.status && await reloadForLogin(e.config?.baseURL))
+      return new Promise(() => {});
 
     // 流量信息接口的报错,不通知，直接返回
     if (requestUrl.startsWith('/api/sub/flow') || requestUrl === '/api/subs/flow-preview' || requestUrl.startsWith('/api/sub/update/') || requestUrl.startsWith('https://api.github.com/'))
