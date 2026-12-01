@@ -20,8 +20,14 @@ Update the vendored source and lockfile together with `FRONTEND_VERSION`. The sh
 
 The generated service worker excludes `/cdn-cgi/` from the application-shell navigation fallback. Authentication callbacks must reach the authentication provider's network handler, not the Vue router. API, download and share exclusions remain in place.
 
+Navigations go to the network first and fall back to the precached shell only when the request fails (offline). An authentication proxy in front of the app can therefore redirect an expired session to its login page. A server error page is shown as it is.
+
+When an open page's API request fails without a response, `src/utils/loginRedirect.ts` probes the same-origin API with `redirect: "manual"`. A redirect reloads the page once; it does not retry until the API has answered again. Custom remote backends and editor routes (which may hold unsaved input) are never reloaded.
+
+Browsers still running a worker from an earlier build need one page load while signed in (or a hard reload) to pick this up.
+
 `registerType: autoUpdate` activates updated workers without waiting for old tabs to close. The application does not force-reload open editors; the next page load uses the updated cached assets. Backend settings and saved backend preferences are not removed.
 
-`tests/pwa.spec.ts` serves the production build and uses native service workers to check authentication callback routing, activation with an existing client, and offline application navigation. It does not stub browser cache APIs or intercept page requests. Run it after `pnpm build`.
+`tests/pwa.spec.ts` serves the production build and uses native service workers to check authentication callback routing, activation with an existing client, and offline application navigation. `tests/login-expiry.spec.ts` does the same for expired sessions. Neither stubs browser cache APIs or intercepts page requests. Run them after `pnpm build`.
 
 References: [Workbox navigation routing](https://developer.chrome.com/docs/workbox/modules/workbox-routing), [Vite PWA update behavior](https://vite-pwa-org.netlify.app/guide/auto-update).

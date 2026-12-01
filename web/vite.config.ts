@@ -111,12 +111,24 @@ const viteConfig = defineConfig((mode: ConfigEnv) => {
         },
         workbox: {
           globPatterns: ["**/*.{js,css,html,ico,png,svg,webmanifest,json}"],
-          navigateFallback: "/index.html",
-          navigateFallbackDenylist: [
-            /^\/cdn-cgi(?:\/|$)/,
-            /(^|\/.+)\/(api|download|share)\/.+/,
-          ],
+          // Navigations must reach the network so that an authentication proxy can
+          // redirect to its login page. Both must stay null: each default answers
+          // from the precached shell instead.
+          navigateFallback: null,
+          directoryIndex: null,
           runtimeCaching: [
+            {
+              // NetworkOnly, not NetworkFirst: the latter also caches status 0
+              // responses, which includes the redirect to a login page.
+              urlPattern: ({ url, request }) =>
+                request.mode === "navigate" &&
+                !/^\/cdn-cgi(?:\/|$)/.test(url.pathname) &&
+                !/(^|\/.+)\/(api|download|share)\/.+/.test(url.pathname + url.search),
+              handler: "NetworkOnly",
+              options: {
+                precacheFallback: { fallbackURL: "/index.html" },
+              },
+            },
             {
               urlPattern: ({ url, request }) => request.destination === "script" && url.origin === self.location.origin,
               handler: "StaleWhileRevalidate",
