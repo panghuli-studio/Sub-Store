@@ -8,6 +8,9 @@ let server: Server;
 let origin: string;
 let version: number;
 let callbackHits: number;
+// context.setOffline does not reach service worker requests in Firefox, so the
+// server drops connections instead.
+let offline = false;
 const dist = resolve("dist");
 const mime: Record<string, string> = {
   ".html": "text/html",
@@ -24,6 +27,7 @@ test.beforeAll(async () => {
   version = 1;
   callbackHits = 0;
   server = createServer(async (req, res) => {
+    if (offline) return void req.socket.destroy();
     const path = new URL(req.url!, "http://localhost").pathname;
     res.setHeader("Cache-Control", "no-store");
     if (path.startsWith("/cdn-cgi/")) {
@@ -120,10 +124,9 @@ test("an updated worker activates while an existing page remains open", async ({
 
 test("normal application navigation remains available offline", async ({
   page,
-  context,
 }) => {
   await activate(page);
-  await context.setOffline(true);
+  offline = true;
   const response = await page.goto(origin + "/subs");
   expect(response?.status()).toBe(200);
   expect(await response!.text()).toContain('<div id="app">');

@@ -12,6 +12,9 @@ let origin: string;
 let loginOrigin: string;
 let expired: "no" | "everywhere" | "api-only";
 let apiStatus: number;
+// context.setOffline does not reach service worker requests in Firefox, so the
+// server drops connections instead.
+let offline: boolean;
 const dist = resolve("dist");
 const mime: Record<string, string> = {
   ".html": "text/html",
@@ -36,6 +39,7 @@ test.beforeAll(async () => {
   });
   loginOrigin = await listen(login);
   app = createServer(async (req, res) => {
+    if (offline) return void req.socket.destroy();
     const path = new URL(req.url!, "http://localhost").pathname;
     const isApi = path.startsWith("/api/");
     res.setHeader("Cache-Control", "no-store");
@@ -86,6 +90,7 @@ test.afterAll(async () => {
 test.beforeEach(() => {
   expired = "no";
   apiStatus = 200;
+  offline = false;
 });
 
 const dialog = (page: Page) => page.locator(".magic-path-container");
@@ -134,13 +139,13 @@ test("a session expiring while the app is open reaches the login page", async ({
 
 test("the application shell is still served offline after a login redirect", async ({
   page,
-  context,
 }) => {
   await openApp(page);
   expired = "everywhere";
   await page.goto(origin + "/subs");
   await expect(page).toHaveURL(loginOrigin + "/login");
-  await context.setOffline(true);
+  expired = "no";
+  offline = true;
   const response = await page.goto(origin + "/subs");
   expect(response?.status()).toBe(200);
   expect(await response!.text()).toContain('<div id="app">');
