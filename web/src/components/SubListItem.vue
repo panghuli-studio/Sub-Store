@@ -94,6 +94,12 @@
                   : refreshCollection()
             " /></span
         ><UiIconButton
+          v-if="props.type === 'sub'"
+          :label="t(props.sub.source === 'local' ? 'studio.nodeQr' : 'studio.subQr')"
+          icon="qrcode"
+          :disabled="props.disabled"
+          @activate="qrIsVisible = true"
+        /><UiIconButton
           :label="t('studio.shareSub')"
           icon="share-nodes"
           :disabled="props.disabled"
@@ -103,6 +109,14 @@
       </div>
     </div>
   </article>
+
+  <SubQrDialog
+    v-if="qrIsVisible"
+    :visible="qrIsVisible"
+    :sub="toRaw(props.sub)"
+    :name="displayName"
+    @close="qrIsVisible = false"
+  />
 
   <CompareTable
     v-if="compareTableIsVisible"
@@ -128,6 +142,7 @@ import { isManualSub } from "@/utils/manualUpdate";
 import logoIcon from "@/assets/icons/logo.png";
 import logoRedIcon from "@/assets/icons/logo-red.png";
 import PreviewPanel from "@/components/PreviewPanel.vue";
+import SubQrDialog from "@/components/studio/SubQrDialog.vue";
 import { useBackend } from "@/hooks/useBackend";
 import { useHostAPI } from "@/hooks/useHostAPI";
 import { usePopupRoute } from "@/hooks/usePopupRoute";
@@ -160,6 +175,7 @@ const { env } = useBackend();
 // console.log(props.disabled)
 let scrollTop = 0;
 
+const qrIsVisible = ref(false);
 const compareTableIsVisible = ref(false);
 usePopupRoute(compareTableIsVisible);
 

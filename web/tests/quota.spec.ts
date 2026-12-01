@@ -18,14 +18,17 @@ async function openQuota(page: Page, name: string) {
   await editor(page).getByRole("tab", { name: "额度", exact: true }).click();
 }
 
-test("subscription cards keep refresh and share, and open the editor elsewhere", async ({ page }) => {
+test("subscription cards keep their actions, and open the editor elsewhere", async ({ page }) => {
   await installBackend(page);
   await page.goto("/subs");
-  for (const name of ["JMS · 示例订阅", "全部来源 · 示例组合"]) {
+  for (const [name, actions] of [
+    ["JMS · 示例订阅", ["更新订阅", "订阅二维码", "创建订阅分享"]],
+    ["全部来源 · 示例组合", ["更新订阅", "创建订阅分享"]],
+  ] as const) {
     const buttons = card(page, name).locator(".studio-card-actions button");
-    await expect(buttons).toHaveCount(2);
-    await expect(buttons.nth(0)).toHaveAccessibleName("更新订阅");
-    await expect(buttons.nth(1)).toHaveAccessibleName("创建订阅分享");
+    await expect(buttons).toHaveCount(actions.length);
+    for (const [i, action] of actions.entries())
+      await expect(buttons.nth(i)).toHaveAccessibleName(action);
   }
   await card(page, "JMS · 示例订阅").getByRole("button", { name: "创建订阅分享", exact: true }).click();
   await expect(page).toHaveURL(/\/edit\/shares|\/share/);
@@ -164,7 +167,7 @@ for (const width of [375, 1280]) {
         editor(page).evaluate((dialog) => {
           const outer = dialog.getBoundingClientRect();
           const buttons = [...dialog.querySelectorAll(".bottom-btn-wrapper .nut-button")];
-          return buttons.length === 3 && buttons.every((button) => {
+          return buttons.length === 4 && buttons.every((button) => {
             const r = button.getBoundingClientRect();
             return r.left >= outer.left && r.right <= outer.right && r.height >= 44;
           });

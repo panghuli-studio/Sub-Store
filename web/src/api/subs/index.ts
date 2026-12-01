@@ -64,6 +64,14 @@ export function useSubsApi() {
         timeout: 60000,
       });
     },
+    // `/api/utils/node-info` also returns a share URI, but it sends the node's server to ip-api.com.
+    produceNodeUri: (node: unknown): AxiosPromise<MyAxiosRes> => {
+      return request({
+        url: '/api/proxy/parse',
+        method: 'post',
+        data: { data: JSON.stringify({ proxies: [node] }), client: 'URI' },
+      });
+    },
     getSubInfo: (data: NodeInfo): AxiosPromise<MyAxiosRes> => {
       return request({
         url: `/api/utils/node-info`,

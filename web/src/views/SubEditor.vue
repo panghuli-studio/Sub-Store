@@ -563,6 +563,9 @@
       <font-awesome-icon icon="fa-solid fa-trash-can" aria-hidden="true" />
       {{ $t("studio.deleteSub") }}
     </nut-button>
+    <nut-button v-if="editType === 'subs' && isEditMode" v-ui-action v-tooltip="{content: $t(form.source === 'local' ? 'studio.nodeQr' : 'studio.subQr')}" :aria-label="$t(form.source === 'local' ? 'studio.nodeQr' : 'studio.subQr')" @click="openQr" class="qr-btn btn" plain shape="square">
+      <font-awesome-icon icon="fa-solid fa-qrcode" aria-hidden="true" />
+    </nut-button>
     <nut-button v-ui-action v-tooltip="{content: $t('studio.preview')}" :aria-label="$t('studio.preview')" @click="compare" class="compare-btn btn" plain shape="square">
       <font-awesome-icon v-tooltip="{content: $t('studio.preview')}" icon="fa-solid fa-eye" />
       {{ $t("editorPage.subConfig.btn.compare") }}
@@ -577,6 +580,13 @@
       {{ $t("editorPage.subConfig.btn.save") }}
     </nut-button>
   </div>
+  <SubQrDialog
+    v-if="qrDraft"
+    :visible="true"
+    :sub="qrDraft"
+    :name="form.displayName || form.name"
+    @close="qrDraft = null"
+  />
   <CompareTable
     v-if="compareTableIsVisible"
     :name="configName"
@@ -610,6 +620,7 @@
 import { useArtifactsStore } from "@/store/artifacts";
 import { useSubsApi } from "@/api/subs";
 import QuotaFields from "@/components/studio/QuotaFields.vue";
+import SubQrDialog from "@/components/studio/SubQrDialog.vue";
 import { useBackend } from "@/hooks/useBackend";
 import { openManagedDeleteDialog } from "@/utils/archive";
 import {
@@ -1274,6 +1285,50 @@ const closeCompare = () => {
 
   router.back();
 };
+const buildPreviewData = () => {
+  const data: any = JSON.parse(JSON.stringify(toRaw(form)));
+  data.process = actionsToProcess(data.process, actionsList, ignoreList);
+  if (data.ignoreFailedRemoteSub === "disabled") {
+    data.ignoreFailedRemoteSub = false;
+  }
+  if (editType === "collections") {
+    data.firstSubFlow = data.firstSubFlow !== false;
+  } else {
+    delete data.firstSubFlow;
+  }
+  data.tag = [
+    ...new Set(
+      (data.tag || "")
+        .split(",")
+        .map((item: string) => item.trim())
+        .filter((item: string) => item.length)
+    ),
+  ];
+  data.subscriptionTags = [
+    ...new Set(
+      (data.subscriptionTags || "")
+        .split(",")
+        .map((item: string) => item.trim())
+        .filter((item: string) => item.length)
+    ),
+  ];
+  delete data.quota;
+  actionsChecked.forEach((item) => {
+    if (!item[1]) {
+      const index = data.process.findIndex((i) => i.id === item[0]);
+      if (index > -1) {
+        data.process.splice(index, 1);
+      }
+    }
+  });
+  return data;
+};
+
+const qrDraft = ref<any>(null);
+const openQr = () => {
+  qrDraft.value = buildPreviewData();
+};
+
 const fetchCompareData = async () => {
   Toast.loading("生成节点对比中...", {
     id: "compare",
@@ -1281,41 +1336,7 @@ const fetchCompareData = async () => {
     duration: 1500,
   });
   try {
-    const data: any = JSON.parse(JSON.stringify(toRaw(form)));
-    data.process = actionsToProcess(data.process, actionsList, ignoreList);
-    if (data.ignoreFailedRemoteSub === "disabled") {
-      data.ignoreFailedRemoteSub = false;
-    }
-    if (editType === "collections") {
-      data.firstSubFlow = data.firstSubFlow !== false;
-    } else {
-      delete data.firstSubFlow;
-    }
-    data.tag = [
-      ...new Set(
-        (data.tag || "")
-          .split(",")
-          .map((item: string) => item.trim())
-          .filter((item: string) => item.length)
-      ),
-    ];
-    data.subscriptionTags = [
-      ...new Set(
-        (data.subscriptionTags || "")
-          .split(",")
-          .map((item: string) => item.trim())
-          .filter((item: string) => item.length)
-      ),
-    ];
-    delete data.quota;
-    actionsChecked.forEach((item) => {
-      if (!item[1]) {
-        const index = data.process.findIndex((i) => i.id === item[0]);
-        if (index > -1) {
-          data.process.splice(index, 1);
-        }
-      }
-    });
+    const data = buildPreviewData();
     // if (configName !== "UNTITLED") {
     //   await subsStore.fetchFlows(ref([data]).value);
     // }
