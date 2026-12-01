@@ -34,3 +34,7 @@
 .card[data-edit] .name-button::after{content:'';position:absolute;inset:0;border-radius:inherit}
 .card[data-edit] :is(.card-actions,.file-symbol,.card-link){position:relative;z-index:1}
 .dialog-actions .editor-delete{margin-right:auto}
+
+.item-update{font-size:12px;color:var(--accent);margin:8px 0 0}.item-update+.item-detail{margin-top:4px}
+.card[data-edit] .card-actions .refresh-action{display:inline-flex}.refresh-action.spinning svg{animation:refresh-spin 1s linear infinite}@keyframes refresh-spin{to{transform:rotate(1turn)}}
+.toast{white-space:normal;width:max-content}
