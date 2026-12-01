@@ -31,6 +31,16 @@ import {
 import { archiveSubscription } from '@/utils/archive';
 import { success, failed } from './response';
 import $ from '@/core/app';
+import {
+    adoptLocalContent,
+    discardForeignManualSource,
+    getManualStatus,
+    getSubscriptionFlowHeaders,
+    isManualSub,
+    removeManualSource,
+    renameManualSource,
+    updateManualSubscription,
+} from '@/utils/manual-update';
 import { formatDateTime } from '@/utils';
 import { maskAgeSecretInUrl, normalizeAgePublicKeyConfig } from '@/utils/age';
 import { normalizeEditorLanguageConfig } from '@/utils/editor-language';
@@ -40,6 +50,8 @@ if (!$.read(SUBS_KEY)) $.write({}, SUBS_KEY);
 export default function register($app) {
     $app.get('/api/sub/flow/:name', getFlowInfo);
     $app.post('/api/subs/flow-preview', previewFlow);
+    $app.get('/api/subs/manual-status', listManualStatus);
+    $app.post('/api/sub/update/:name', updateManually);
 
     $app.route('/api/sub/:name')
         .get(getSubscription)
@@ -53,6 +65,50 @@ export default function register($app) {
 }
 
 // subscriptions API
+function listManualStatus(req, res) {
+    success(res, getManualStatus($.read(SUBS_KEY) || []));
+}
+
+async function updateManually(req, res) {
+    const { name } = req.params;
+    const sub = findByName($.read(SUBS_KEY), name);
+    if (!sub) {
+        failed(
+            res,
+            new ResourceNotFoundError(
+                'RESOURCE_NOT_FOUND',
+                `Subscription ${name} does not exist!`,
+            ),
+            404,
+        );
+        return;
+    }
+    if (!isManualSub(sub)) {
+        failed(
+            res,
+            new RequestInvalidError(
+                'NOT_MANUAL_SUBSCRIPTION',
+                `Subscription ${name} is updated automatically`,
+            ),
+            400,
+        );
+        return;
+    }
+    try {
+        success(res, await updateManualSubscription(sub));
+    } catch (e) {
+        $.error(`订阅 ${name} 手动更新失败: ${e.message ?? e}`);
+        failed(
+            res,
+            new RequestInvalidError(
+                'MANUAL_UPDATE_FAILED',
+                `${e.message ?? e}`,
+            ),
+            400,
+        );
+    }
+}
+
 async function previewFlow(req, res) {
     try {
         success(res, await previewSubscriptionFlow(req.body || {}));
@@ -230,7 +286,9 @@ async function getFlowInfo(req, res) {
             );
             return;
         }
-        const flowHeaders = await getFlowHeaders(
+        const flowHeaders = await getSubscriptionFlowHeaders(
+            sub,
+            'flow',
             $arguments?.insecure ? `${url}#insecure` : url,
             $arguments.flowUserAgent,
             undefined,
@@ -258,7 +316,9 @@ async function getFlowInfo(req, res) {
             let subUserInfo;
             if (/^https?:\/\//.test(sub.subUserinfo)) {
                 try {
-                    subUserInfo = await getFlowHeaders(
+                    subUserInfo = await getSubscriptionFlowHeaders(
+                        sub,
+                        'userinfo',
                         undefined,
                         undefined,
                         undefined,
@@ -379,6 +439,7 @@ function updateSubscription(req, res) {
         $.info(`正在更新订阅： ${name}`);
         // allow users to update the subscription name
         if (name !== sub.name) {
+            renameManualSource(name, sub.name);
             // update all collections refer to this name
             const allCols = $.read(COLLECTIONS_KEY) || [];
             for (const collection of allCols) {
@@ -413,6 +474,7 @@ function updateSubscription(req, res) {
             $.write(allArtifacts, ARTIFACTS_KEY);
             $.write(allFiles, FILES_KEY);
         }
+        adoptLocalContent(oldSub, newSub);
         updateByName(allSubs, name, newSub);
         $.write(allSubs, SUBS_KEY);
         success(res, newSub);
@@ -436,6 +498,7 @@ function deleteSubscription(req, res) {
             archiveSubscription(name);
         }
         deleteSubscriptionItem(name);
+        if (!shouldArchiveDeletion(req.query.mode)) removeManualSource(name);
         success(res);
     } catch (error) {
         failed(res, error);
@@ -485,6 +548,7 @@ function createSubscriptionItem(rawSub) {
     }
     insertByPosition(allSubs, sub, getCreateItemPosition());
     $.write(allSubs, SUBS_KEY);
+    discardForeignManualSource(sub);
     return sub;
 }
 

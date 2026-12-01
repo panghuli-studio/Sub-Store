@@ -22,7 +22,7 @@ const state=ref(params.get('state')||'ready');
 const query=ref('');const filter=ref(page.value==='files'?'config':'all');const single=ref(fullAppearance.value.listPageViewMode==='single-column');
 const subscriptions=ref(lists.subs.map(item=>({...item})));
 const otherLists=ref(JSON.parse(JSON.stringify(lists)));otherLists.value.archives=otherLists.value.archives.map(item=>({...item,archivedAt:'2026-11-26T12:00:00Z'}));const selectedIds=ref([]);const typeFilter=ref('');const tagFilter=ref('');const globalCron=ref(localStorage.getItem('sub-store-design-cron')||'');watch(globalCron,value=>localStorage.setItem('sub-store-design-cron',value));const importInput=ref();const dragIndex=ref(null);
-const storageKey='sub-store-design-resources-v2';
+const storageKey='sub-store-design-resources-v3';
 try{const saved=JSON.parse(localStorage.getItem(storageKey));if(saved){subscriptions.value=saved.subs;otherLists.value=saved.others}}catch{}
 const items=ref([...fileFixtures]);
 try{const saved=JSON.parse(localStorage.getItem(storageKey));if(saved)items.value=saved.files}catch{}
@@ -58,6 +58,14 @@ function resumeEditor(){const previous=returnEditor.value;returnEditor.value=nul
 async function shareDetails(item){shareLink.value='https://demo.example.invalid/share/'+encodeURIComponent(item.token||item.id);qr.value=await QRCode.toDataURL(shareLink.value,{width:220,margin:2});show('shareDetails',item)}
 function add(){show(page.value==='sync'?'sync':page.value==='shares'?'share':page.value==='subs'?'sub':'editor')}
 function refresh(){const before=state.value;state.value='loading';setTimeout(()=>{state.value=before==='disconnected'?'disconnected':'ready';notify('refreshed')},550)}
+const updating=ref('');
+const manual=item=>item.type==='remote'&&item.updateMode==='manual';
+const updatedText=value=>value?'更新于 '+new Date(value).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'尚未更新';
+function refreshSub(item){
+ if(!manual(item))return notify('演示：未请求远端订阅更新');
+ if(updating.value)return;updating.value=item.id;
+ setTimeout(()=>{updating.value='';if(item.failDemo||params.get('update')==='fail'){toast.value=item.updatedAt?'更新失败：未返回有效节点，已保留上次内容':'更新失败：未返回有效节点';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.value='',6000);return}item.updatedAt=new Date().toISOString();notify('已更新')},900);
+}
 function perform(action,item){
  if(disabled.value)return;
  if(['fileCopy','shareCopy','subCopy','syncCopy','copyContent','logCopy'].includes(action))return copyLink(item,action);
@@ -117,7 +125,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
      <article v-for="item in rows" :key="item.id" class="card" :data-edit="page==='subs'||null" draggable="true" @dragstart="dragIndex=currentSource.indexOf(item)" @dragover.prevent @drop.prevent="reorder(dragIndex,currentSource.indexOf(item))" :class="{'card-disabled':disabled}">
       <div class="card-main">
        <div class="file-symbol" :class="'type-'+item.type"><IconButton :label="labelForIcon(item.type)" :icon="item.type==='collection'?'faLayerGroup':item.type==='remote'?'faGlobe':'faFileLines'" read-only /></div>
-       <div class="card-content"><h2><button class="name-button" :disabled="disabled" @click="page==='shares'?shareDetails(item):page==='subs'?perform('subEdit',item):show('preview',item)">{{ item.displayName||t(item.name) }}</button></h2><p class="item-type">{{ kindName(item.type) }}</p><p v-if="!fullAppearance.isSimpleMode||fullAppearance.isSimpleShowRemark" class="item-detail">{{ item.remark||t(item.detail) }}</p><a v-if="item.website" :href="item.website" class="card-link" target="_blank" rel="noopener">官网 ↗</a><p v-if="item.archivedAt" class="field-note">归档于 {{new Date(item.archivedAt).toLocaleString()}}</p></div>
+       <div class="card-content"><h2><button class="name-button" :disabled="disabled" @click="page==='shares'?shareDetails(item):page==='subs'?perform('subEdit',item):show('preview',item)">{{ item.displayName||t(item.name) }}</button></h2><p class="item-type">{{ kindName(item.type) }}</p><p v-if="page==='subs'&&manual(item)" class="item-update">仅手动 · {{ updatedText(item.updatedAt) }}</p><p v-if="!fullAppearance.isSimpleMode||fullAppearance.isSimpleShowRemark" class="item-detail">{{ item.remark||t(item.detail) }}</p><a v-if="item.website" :href="item.website" class="card-link" target="_blank" rel="noopener">官网 ↗</a><p v-if="item.archivedAt" class="field-note">归档于 {{new Date(item.archivedAt).toLocaleString()}}</p></div>
       </div>
       <div class="card-footer">
        <span class="card-kind">{{ t(page==='files'?(item.type==='nodes'?'nodes':item.type==='config'?'config':'local'):page) }}</span>
@@ -128,7 +136,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
         <IconButton label="shareSource" icon="faLink" :disabled="disabled" @activate="perform('shareSource',item)" /><IconButton label="shareCopy" icon="faClone" :disabled="disabled" @activate="perform('shareCopy',item)" /><IconButton label="shareEdit" icon="faPenNib" :disabled="disabled" @activate="perform('shareEdit',item)" /><IconButton label="shareDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('shareDelete',item)" />
        </div>
        <div class="card-actions" v-else-if="page==='subs'">
-        <IconButton label="subRefresh" icon="faArrowsRotate" :disabled="disabled" @activate="notify('演示：未请求远端订阅更新')" /><IconButton label="subShare" icon="faShareNodes" :disabled="disabled" @activate="perform('subShare',item)" />
+        <span class="refresh-action" :class="{spinning:updating===item.id}" :aria-busy="updating===item.id"><IconButton :label="manual(item)?'subManualUpdate':'subRefresh'" icon="faArrowsRotate" :disabled="disabled" @activate="refreshSub(item)" /></span><IconButton label="subShare" icon="faShareNodes" :disabled="disabled" @activate="perform('subShare',item)" />
        </div>
        <div class="card-actions" v-else-if="page==='sync'">
         <label class="item-selection"><input type="checkbox" v-model="item.upload" aria-label="启用此同步产物"/></label><IconButton label="下载远端同步产物" icon="faDownload" @activate="notify('演示：未请求远端下载')"/><IconButton label="预览产物" icon="faEye" @activate="show('preview',item)"/>

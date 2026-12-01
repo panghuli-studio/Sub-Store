@@ -49,6 +49,12 @@ class ResourceCache {
         $.write(JSON.stringify(this.resourceCache), RESOURCE_CACHE_KEY);
     }
 
+    // Entries written before `at` existed have no known age.
+    age(id) {
+        const at = this.resourceCache[id]?.at;
+        return at ? Date.now() - at : Infinity;
+    }
+
     gettime(id) {
         const time = this.resourceCache[id] && this.resourceCache[id].time;
         if (time && new Date().getTime() <= time) {
@@ -75,6 +81,7 @@ class ResourceCache {
         const resolvedTTL = normalizeTTL(ttl) ?? getTTL();
         this.resourceCache[id] = {
             time: Date.now() + resolvedTTL,
+            at: Date.now(),
             data: value,
         };
         this._persist();

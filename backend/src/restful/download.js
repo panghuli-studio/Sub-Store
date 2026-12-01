@@ -4,6 +4,7 @@ import { findByName } from '@/utils/database';
 import { getFlowHeaders, normalizeFlowHeader } from '@/utils/flow';
 import { getSubscriptionQuota } from '@/utils/quota';
 import $ from '@/core/app';
+import { getSubscriptionFlowHeaders } from '@/utils/manual-update';
 import { failed } from '@/restful/response';
 import {
     InternalServerError,
@@ -362,7 +363,9 @@ async function downloadSubscription(req, res) {
                         /^https?/.test(url)
                     ) {
                         // forward flow headers
-                        flowInfo = await getFlowHeaders(
+                        flowInfo = await getSubscriptionFlowHeaders(
+                            sub,
+                            'flow',
                             $arguments?.insecure ? `${url}#insecure` : url,
                             $arguments.flowUserAgent,
                             undefined,
@@ -401,7 +404,9 @@ async function downloadSubscription(req, res) {
                 let subUserInfo;
                 if (/^https?:\/\//.test(sub.subUserinfo)) {
                     try {
-                        subUserInfo = await getFlowHeaders(
+                        subUserInfo = await getSubscriptionFlowHeaders(
+                            sub,
+                            'userinfo',
                             undefined,
                             undefined,
                             undefined,
@@ -719,16 +724,19 @@ async function downloadCollection(req, res) {
                                 !$arguments.noFlow &&
                                 /^https?:/.test(url)
                             ) {
-                                subUserInfoOfSub = await getFlowHeaders(
-                                    $arguments?.insecure
-                                        ? `${url}#insecure`
-                                        : url,
-                                    $arguments.flowUserAgent,
-                                    undefined,
-                                    proxy || sub.proxy || collection.proxy,
-                                    $arguments.flowUrl,
-                                    $arguments.flowHeaders,
-                                );
+                                subUserInfoOfSub =
+                                    await getSubscriptionFlowHeaders(
+                                        sub,
+                                        'flow',
+                                        $arguments?.insecure
+                                            ? `${url}#insecure`
+                                            : url,
+                                        $arguments.flowUserAgent,
+                                        undefined,
+                                        proxy || sub.proxy || collection.proxy,
+                                        $arguments.flowUrl,
+                                        $arguments.flowHeaders,
+                                    );
                             }
                         } catch (err) {
                             $.error(
@@ -744,7 +752,9 @@ async function downloadCollection(req, res) {
                         let subUserInfo;
                         if (/^https?:\/\//.test(sub.subUserinfo)) {
                             try {
-                                subUserInfo = await getFlowHeaders(
+                                subUserInfo = await getSubscriptionFlowHeaders(
+                                    sub,
+                                    'userinfo',
                                     undefined,
                                     undefined,
                                     undefined,

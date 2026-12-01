@@ -225,10 +225,41 @@
             </div>
           </nut-form-item>
 
+          <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='content'"
+            v-if="form.source === 'remote'"
+            :label="t('studio.updateMode')"
+            prop="updateMode"
+          >
+            <div class="radio-wrapper">
+              <UiSelect
+                :model-value="form.updateMode || 'auto'"
+                @update:model-value="form.updateMode = $event"
+                :label="t('studio.updateMode')"
+                :options="{auto:t('studio.updateAuto'),manual:t('studio.updateManual')}"
+              />
+            </div>
+          </nut-form-item>
+          <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='content'"
+            v-if="form.source === 'remote' && form.updateMode !== 'manual' && !form.noCache"
+            :label="t('studio.updateInterval')"
+            prop="updateInterval"
+          >
+            <div class="radio-wrapper">
+              <UiSelect
+                :model-value="form.updateInterval ? String(form.updateInterval) : 'default'"
+                @update:model-value="form.updateInterval = $event === 'default' ? '' : $event"
+                :label="t('studio.updateInterval')"
+                :options="updateIntervalOptions"
+              />
+              <p class="studio-field-note">{{ t('studio.updateIntervalHint') }}</p>
+            </div>
+          </nut-form-item>
+
           <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'"
             v-if="
-              form.source === 'remote' ||
-              ['localFirst', 'remoteFirst'].includes(form.mergeSources)
+              (form.source === 'remote' ||
+                ['localFirst', 'remoteFirst'].includes(form.mergeSources)) &&
+              !isManualSub(form)
             "
             :label="$t(`editorPage.subConfig.basic.noCache.label`)"
             prop="noCache"
@@ -642,6 +673,7 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import cmView from "@/views/editCode/cmView.vue";
 import { useCodeStore } from "@/store/codeStore";
+import { isManualSub } from "@/utils/manualUpdate";
 import { createGithubProxyUrlRewriter } from "@/utils/githubProxy";
 import { normalizeOptionalImageFit, resolveImageFit } from "@/utils/iconFit";
 const cmStore = useCodeStore();
@@ -704,6 +736,8 @@ const SUB_EDITOR_PROP_TO_TAB: Partial<Record<string, SubEditorTab>> = {
   iconFit: "display",
   source: "content",
   url: "content",
+  updateMode: "content",
+  updateInterval: "content",
   content: "content",
   passThroughUA: "request",
   ua: "request",
@@ -945,6 +979,24 @@ const selectedSubsDisplay = computed(() => selectedSubs.value.replace(/^:\s*/, "
 
 let scrollTop = 0;
 const isInit = ref(false);
+const formatDuration = (seconds: number) =>
+  seconds % 3600 === 0
+    ? t("studio.hours", { n: seconds / 3600 })
+    : seconds % 60 === 0
+      ? t("studio.minutes", { n: seconds / 60 })
+      : t("studio.seconds", { n: seconds });
+const updateIntervalOptions = computed<Record<string, string>>(() => {
+  const fallback = Number(settingsStore.resourceCacheTtl) || 3600;
+  const options: Record<string, string> = {
+    default: t("studio.updateIntervalDefault", { value: formatDuration(fallback) }),
+  };
+  const values = [1800, 21600, 86400];
+  // A value set through the API still has to show up.
+  const current = Number(form.updateInterval);
+  if (current && !values.includes(current)) values.push(current);
+  for (const value of values) options[value] = formatDuration(value);
+  return options;
+});
 const ruleForm = ref<any>(null);
 const actionsChecked = reactive([]);
 const actionsList = reactive([]);
@@ -1053,6 +1105,8 @@ watchEffect(() => {
       cmStore.setEditCode('SubEditer', sourceData.content);
       form.ua = sourceData.ua;
       form.noCache = sourceData.noCache === true;
+      form.updateMode = sourceData.updateMode || undefined;
+      form.updateInterval = sourceData.updateInterval || undefined;
       form.quota = toQuotaForm(sourceData.quota);
       form._savedUA = sourceData._savedUA;
       if(form.passThroughUA && form.ua){
@@ -1422,6 +1476,14 @@ const submit = () => {
       ),
     ];
     data["display-name"] = data.displayName;
+    // PATCH merges, so an unset field has to be sent as null to be cleared.
+    const keepIf = (key: "updateMode" | "updateInterval", value: unknown) => {
+      if (editType === "subs" && value) data[key] = value;
+      else if (editType === "subs" && sub.value?.[key]) data[key] = null;
+      else delete data[key];
+    };
+    keepIf("updateMode", form.source === "remote" && form.updateMode === "manual" ? "manual" : undefined);
+    keepIf("updateInterval", form.source === "remote" ? form.updateInterval : undefined);
     // A subscription with flow reporting off keeps no quota unless it already had one.
     if (editType === "subs" && (!form.noFlow || sub.value?.quota)) {
       data.quota = toQuota(form.quota);

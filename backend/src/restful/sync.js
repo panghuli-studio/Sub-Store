@@ -15,6 +15,7 @@ import {
 } from '@/utils/artifact-cron';
 import { findByName, updateByName } from '@/utils/database';
 import download from '@/utils/download';
+import { isManualSub, readManualSource } from '@/utils/manual-update';
 import { ProxyUtils } from '@/core/proxy-utils';
 import { RuleUtils } from '@/core/rule-utils';
 import {
@@ -318,7 +319,7 @@ async function produceArtifact({
             ) {
                 raw = content;
                 sourceRaw = content;
-            } else if (url) {
+            } else if (url && !isManualSub(sub)) {
                 const errors = {};
                 const downloaded = await Promise.all(
                     url
@@ -336,7 +337,11 @@ async function produceArtifact({
                                     awaitCustomCache,
                                     noCache || sub.noCache,
                                     true,
-                                    { returnRaw: true, noFlow: skipFlow },
+                                    {
+                                        returnRaw: true,
+                                        noFlow: skipFlow,
+                                        updateInterval: sub.updateInterval,
+                                    },
                                 );
                             } catch (err) {
                                 errors[url] = err;
@@ -385,35 +390,44 @@ async function produceArtifact({
                 sourceRaw = sub.content;
             } else {
                 const errors = {};
-                const downloaded = await Promise.all(
-                    sub.url
-                        .split(/[\r\n]+/)
-                        .map((i) => i.trim())
-                        .filter((i) => i.length)
-                        .map(async (url) => {
-                            try {
-                                return await download(
-                                    url,
-                                    ua || sub.ua,
-                                    undefined,
-                                    proxy || sub.proxy,
-                                    undefined,
-                                    awaitCustomCache,
-                                    noCache || sub.noCache,
-                                    true,
-                                    { returnRaw: true, noFlow: skipFlow },
-                                );
-                            } catch (err) {
-                                errors[url] = err;
-                                $.error(
-                                    `订阅 ${sub.name} 的远程订阅 ${maskAgeSecretInUrl(
-                                        url,
-                                    )} 发生错误: ${err}`,
-                                );
-                                return '';
-                            }
-                        }),
-                );
+                const downloaded = isManualSub(sub)
+                    ? readManualSource(sub)
+                    : await Promise.all(
+                          sub.url
+                              .split(/[\r\n]+/)
+                              .map((i) => i.trim())
+                              .filter((i) => i.length)
+                              .map(async (url) => {
+                                  try {
+                                      return await download(
+                                          url,
+                                          ua || sub.ua,
+                                          undefined,
+                                          proxy || sub.proxy,
+                                          undefined,
+                                          awaitCustomCache,
+                                          noCache || sub.noCache,
+                                          true,
+                                          {
+                                              returnRaw: true,
+                                              noFlow: skipFlow,
+                                              updateInterval:
+                                                  sub.updateInterval,
+                                          },
+                                      );
+                                  } catch (err) {
+                                      errors[url] = err;
+                                      $.error(
+                                          `订阅 ${
+                                              sub.name
+                                          } 的远程订阅 ${maskAgeSecretInUrl(
+                                              url,
+                                          )} 发生错误: ${err}`,
+                                      );
+                                      return '';
+                                  }
+                              }),
+                      );
                 raw = downloaded.map((i) => i.result ?? i);
                 sourceRaw = downloaded.map((i) => i.raw ?? i);
 
@@ -597,43 +611,48 @@ async function produceArtifact({
                             sourceRaw = sub.content;
                         } else {
                             const errors = {};
-                            const downloaded = await Promise.all(
-                                sub.url
-                                    .split(/[\r\n]+/)
-                                    .map((i) => i.trim())
-                                    .filter((i) => i.length)
-                                    .map(async (url) => {
-                                        try {
-                                            return await download(
-                                                url,
-                                                reqUA,
-                                                undefined,
-                                                proxy ||
-                                                    sub.proxy ||
-                                                    collection.proxy,
-                                                undefined,
-                                                undefined,
-                                                noCache || sub.noCache,
-                                                true,
-                                                {
-                                                    returnRaw: true,
-                                                    noFlow:
-                                                        skipFlow || sub.noFlow,
-                                                },
-                                            );
-                                        } catch (err) {
-                                            errors[url] = err;
-                                            $.error(
-                                                `订阅 ${
-                                                    sub.name
-                                                } 的远程订阅 ${maskAgeSecretInUrl(
-                                                    url,
-                                                )} 发生错误: ${err}`,
-                                            );
-                                            return '';
-                                        }
-                                    }),
-                            );
+                            const downloaded = isManualSub(sub)
+                                ? readManualSource(sub)
+                                : await Promise.all(
+                                      sub.url
+                                          .split(/[\r\n]+/)
+                                          .map((i) => i.trim())
+                                          .filter((i) => i.length)
+                                          .map(async (url) => {
+                                              try {
+                                                  return await download(
+                                                      url,
+                                                      reqUA,
+                                                      undefined,
+                                                      proxy ||
+                                                          sub.proxy ||
+                                                          collection.proxy,
+                                                      undefined,
+                                                      undefined,
+                                                      noCache || sub.noCache,
+                                                      true,
+                                                      {
+                                                          returnRaw: true,
+                                                          noFlow:
+                                                              skipFlow ||
+                                                              sub.noFlow,
+                                                          updateInterval:
+                                                              sub.updateInterval,
+                                                      },
+                                                  );
+                                              } catch (err) {
+                                                  errors[url] = err;
+                                                  $.error(
+                                                      `订阅 ${
+                                                          sub.name
+                                                      } 的远程订阅 ${maskAgeSecretInUrl(
+                                                          url,
+                                                      )} 发生错误: ${err}`,
+                                                  );
+                                                  return '';
+                                              }
+                                          }),
+                                  );
                             raw = downloaded.map((i) => i.result ?? i);
                             sourceRaw = downloaded.map((i) => i.raw ?? i);
 

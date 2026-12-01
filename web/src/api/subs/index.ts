@@ -50,6 +50,20 @@ export function useSubsApi() {
         data,
       });
     },
+    getManualStatus: (): AxiosPromise<MyAxiosRes> => {
+      return request({
+        url: '/api/subs/manual-status',
+        method: 'get',
+      });
+    },
+    // The source may answer slowly; do not give up before the backend does.
+    updateManual: (name: string): AxiosPromise<MyAxiosRes> => {
+      return request({
+        url: `/api/sub/update/${encodeURIComponent(name)}`,
+        method: 'post',
+        timeout: 60000,
+      });
+    },
     getSubInfo: (data: NodeInfo): AxiosPromise<MyAxiosRes> => {
       return request({
         url: `/api/utils/node-info`,
