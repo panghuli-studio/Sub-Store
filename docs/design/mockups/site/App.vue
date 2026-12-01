@@ -7,6 +7,7 @@ import SettingsView from './SettingsView.vue';
 import ResourceEditor from './ResourceEditor.vue';
 import ResourcePreview from './ResourcePreview.vue';
 import LogsPanel from './LogsPanel.vue';
+import SubQrPanel from './SubQrPanel.vue';
 import QRCode from 'qrcode';
 import { t, actionHelp } from './i18n.js';
 import { files as fileFixtures, lists } from './data.js';
@@ -22,7 +23,7 @@ const state=ref(params.get('state')||'ready');
 const query=ref('');const filter=ref(page.value==='files'?'config':'all');const single=ref(fullAppearance.value.listPageViewMode==='single-column');
 const subscriptions=ref(lists.subs.map(item=>({...item})));
 const otherLists=ref(JSON.parse(JSON.stringify(lists)));otherLists.value.archives=otherLists.value.archives.map(item=>({...item,archivedAt:'2026-11-26T12:00:00Z'}));const selectedIds=ref([]);const typeFilter=ref('');const tagFilter=ref('');const globalCron=ref(localStorage.getItem('sub-store-design-cron')||'');watch(globalCron,value=>localStorage.setItem('sub-store-design-cron',value));const importInput=ref();const dragIndex=ref(null);
-const storageKey='sub-store-design-resources-v4';
+const storageKey='sub-store-design-resources-v5';
 try{const saved=JSON.parse(localStorage.getItem(storageKey));if(saved){subscriptions.value=saved.subs;otherLists.value=saved.others}}catch{}
 const items=ref([...fileFixtures]);
 try{const saved=JSON.parse(localStorage.getItem(storageKey));if(saved)items.value=saved.files}catch{}
@@ -90,7 +91,7 @@ function bulk(action){const targets=currentSource.value.filter(item=>selectedIds
 function reorder(from,to){if(from===null||from===to)return;const array=currentSource.value;array.splice(to,0,array.splice(from,1)[0]);dragIndex.value=null}
 function settingsChanged(event){const a=event.values.appearance||{};fullAppearance.value=a;if(event.section==='appearance')theme.value=document.documentElement.dataset.theme}
 function labelForIcon(type){return type==='remote'?'groupRemote':type==='collection'?'groupCollection':'groupLocal'}
-const dialogTitle=computed(()=>({listTools:'筛选与批量管理',editor:'editorTitle',preview:'previewTitle',share:'shareTitle',shareDetails:'shareTitle',flow:'流量详情',sync:'syncTitle',sub:'subTitle',delete:'deleteTitle',logs:'logTitle',connection:'connectionTitle',appearance:'settingsAppearance',backup:'settingsData'})[dialogKind.value]||'editorTitle');
+const dialogTitle=computed(()=>({listTools:'筛选与批量管理',editor:'editorTitle',preview:'previewTitle',share:'shareTitle',shareDetails:'shareTitle',flow:'流量详情',qr:(activeItem.value?.type==='local'||activeItem.value?.source==='local')?'nodeQr':'subQr',sync:'syncTitle',sub:'subTitle',delete:'deleteTitle',logs:'logTitle',connection:'connectionTitle',appearance:'settingsAppearance',backup:'settingsData'})[dialogKind.value]||'editorTitle');
 onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
 </script>
 
@@ -136,7 +137,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
         <IconButton label="shareSource" icon="faLink" :disabled="disabled" @activate="perform('shareSource',item)" /><IconButton label="shareCopy" icon="faClone" :disabled="disabled" @activate="perform('shareCopy',item)" /><IconButton label="shareEdit" icon="faPenNib" :disabled="disabled" @activate="perform('shareEdit',item)" /><IconButton label="shareDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('shareDelete',item)" />
        </div>
        <div class="card-actions" v-else-if="page==='subs'">
-        <span class="refresh-action" :class="{spinning:updating===item.id}" :aria-busy="updating===item.id"><IconButton :label="manual(item)?'subManualUpdate':'subRefresh'" icon="faArrowsRotate" :disabled="disabled" @activate="refreshSub(item)" /></span><IconButton label="subShare" icon="faShareNodes" :disabled="disabled" @activate="perform('subShare',item)" />
+        <span class="refresh-action" :class="{spinning:updating===item.id}" :aria-busy="updating===item.id"><IconButton :label="manual(item)?'subManualUpdate':'subRefresh'" icon="faArrowsRotate" :disabled="disabled" @activate="refreshSub(item)" /></span><IconButton v-if="item.type!=='collection'" :label="item.type==='local'?'nodeQr':'subQr'" icon="faQrcode" :disabled="disabled" @activate="show('qr',item)" /><IconButton label="subShare" icon="faShareNodes" :disabled="disabled" @activate="perform('subShare',item)" />
        </div>
        <div class="card-actions" v-else-if="page==='sync'">
         <label class="item-selection"><input type="checkbox" v-model="item.upload" aria-label="启用此同步产物"/></label><IconButton label="下载远端同步产物" icon="faDownload" @activate="notify('演示：未请求远端下载')"/><IconButton label="预览产物" icon="faEye" @activate="show('preview',item)"/>
@@ -173,10 +174,11 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
   </section>
   <section v-else-if="dialogKind==='shareDetails'" class="share-details"><p class="field-note">示例分享链接，不连接后端。</p><img :src="qr" alt="示例分享链接二维码" width="220" height="220"/><label>分享地址<input :value="shareLink" readonly/></label><button class="button" @click="copyLink(activeItem,'shareCopy')">复制链接</button><button class="button primary" @click="show('share',activeItem)">编辑分享</button></section>
   <section v-else-if="dialogKind==='flow'" class="form-stack"><p class="field-note">以下为示例流量，未请求机场订阅。</p><dl><dt>已上传</dt><dd>1.2 GB</dd><dt>已下载</dt><dd>12.8 GB</dd><dt>总额度</dt><dd>100 GB</dd><dt>到期时间</dt><dd>2026-12-31</dd></dl><a class="card-link" href="https://example.invalid" target="_blank" rel="noopener">订阅官网 ↗</a></section>
+  <SubQrPanel v-else-if="dialogKind==='qr'" :item="activeItem" @notice="notify" />
   <ResourcePreview v-else-if="dialogKind==='preview'" :item="activeItem" :kind="page==='subs'?'sub':'file'" @notice="notify" @open-logs="show('logs')" @refresh="notify('演示：处理结果使用示例数据')" />
   <LogsPanel v-else-if="dialogKind==='logs'" @notice="notify" />
   <template v-else-if="dialogKind==='delete'"><p class="dialog-copy">是否继续处理 {{ activeItem ? t(activeItem.name) : '所选条目' }}?</p><footer class="dialog-actions"><button class="button" @click="remove(true)">归档</button><button class="button primary" @click="remove(false)">彻底删除</button></footer></template>
-  <ResourceEditor v-else-if="['sub','editor','sync','share'].includes(dialogKind)" :key="dialogKind+'-'+(activeItem?.id||'new')" :kind="dialogKind" :item="activeItem?{...activeItem,name:t(activeItem.name)}:null" :sources="allSources" @save="saveResource" @cancel="close" @delete="dialogKind='delete'" @logs="childPanel('logs',$event)" @preview="childPanel('preview',$event)" />
+  <ResourceEditor v-else-if="['sub','editor','sync','share'].includes(dialogKind)" :key="dialogKind+'-'+(activeItem?.id||'new')" :kind="dialogKind" :item="activeItem?{...activeItem,name:t(activeItem.name)}:null" :sources="allSources" @save="saveResource" @cancel="close" @delete="dialogKind='delete'" @logs="childPanel('logs',$event)" @qr="childPanel('qr',$event)" @preview="childPanel('preview',$event)" />
   <p v-else class="field-note">后端连接请到设置中的后端管理修改。</p>
  </dialog>
 </template>

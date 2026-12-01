@@ -1,4 +1,5 @@
 export const I = {
+ 订阅二维码:'订阅二维码', 节点二维码:'节点二维码',
  notes:'交互说明', notesIntro:'本轮设计的范围、真实行为与待确认内容', skipContent:'跳到主要内容', appearanceDemo:'已模拟切换图标提示偏好；本轮演示继续展示提示', app:'Sub-Store', prototype:'交互设计稿', sample:'示例数据 · 不连接真实后端',
  files:'文件', subs:'订阅', sync:'同步', shares:'分享', archives:'归档', my:'设置', help:'图标说明',
  all:'全部', config:'完整配置', nodes:'节点文件', local:'本地', remote:'远程', collection:'组合订阅',
@@ -6,7 +7,7 @@ export const I = {
  refresh:'刷新列表', add:'新建条目', search:'搜索列表', theme:'切换深浅主题', logs:'查看 Sub-Store 日志', helpOpen:'查看图标说明',
  fileShare:'创建文件分享', fileCopy:'复制后台下载链接', fileEdit:'编辑文件', more:'更多操作', collapse:'收起操作', duplicate:'创建副本', export:'导出文件配置', delete:'删除文件', preview:'预览处理结果',
  shareSource:'编辑分享来源', shareCopy:'复制分享链接', shareEdit:'编辑分享设置', shareDelete:'删除分享',
- subRefresh:'更新订阅', subManualUpdate:'手动更新', itemManualA:'示例订阅 · 手动', itemManualB:'示例订阅 · 手动未更新', subEdit:'编辑订阅', subCopy:'复制订阅链接', subShare:'创建订阅分享', subDelete:'删除订阅',
+ subRefresh:'更新订阅', subManualUpdate:'手动更新', itemManualA:'示例订阅 · 手动', itemManualB:'示例订阅 · 手动未更新', subEdit:'编辑订阅', subCopy:'复制订阅链接', subShare:'创建订阅分享', subQr:'订阅二维码', nodeQr:'节点二维码', 上一个:'上一个', 下一个:'下一个', 复制链接:'复制链接', subDelete:'删除订阅',
  syncNow:'立即同步', syncCopy:'复制产物链接', syncEdit:'编辑同步任务', syncDelete:'删除同步任务', syncEnable:'启用定时同步',
  restore:'恢复条目', permanentlyDelete:'永久删除', back:'返回列表', close:'关闭弹层', save:'保存更改',
  copyContent:'复制处理结果', original:'原始内容', processed:'处理结果', logClear:'清空日志', logCopy:'复制日志',
