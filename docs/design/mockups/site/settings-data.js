@@ -7,12 +7,12 @@ const modes = choices([['expanded','展开'],['collapsed','收起'],['hidden','�
 const themeOptions = { dark: '深色', light: '浅色' };
 export const settingsCards = [
  ['github','GitHub 配置','用户名、令牌、上传格式与代理','faCloudArrowUp'],
- ['requests','请求配置','代理、User-Agent、超时与后端并发','faArrowsRotate'],
+ ['requests','请求配置','代理、请求标识、超时与后端并发','faArrowsRotate'],
  ['cache','缓存配置','资源、响应头、脚本缓存与日志条数','faBoxArchive'],
  ['frontend','前端配置','请求并发与 API 超时','faSliders'],
  ['appearance','外观与交互','主题、卡片、编辑器与导航','faGear'],
  ['backends','后端管理','切换、新建与管理多个后端','faLink'],
- ['backup','备份与恢复','Gist 同步或手动管理示例数据','faFileExport'],
+ ['backup','备份与恢复','Gist 同步或手动备份恢复','faFileExport'],
  ['logs','Sub-Store 日志','查看、筛选与管理后端日志','faTerminal'],
  ['language','语言','界面语言偏好','faGlobe'],
  ['about','关于','前后端版本、项目与帮助','faCircleInfo'],
