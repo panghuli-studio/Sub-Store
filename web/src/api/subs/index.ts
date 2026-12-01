@@ -56,7 +56,7 @@ export function useSubsApi() {
         method: 'get',
       });
     },
-    // The airport may answer slowly; do not give up before the backend does.
+    // The source may answer slowly; do not give up before the backend does.
     updateManual: (name: string): AxiosPromise<MyAxiosRes> => {
       return request({
         url: `/api/sub/update/${encodeURIComponent(name)}`,
