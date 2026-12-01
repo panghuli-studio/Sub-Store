@@ -4,6 +4,7 @@ import { useShareApi } from '@/api/share';
 import i18n from '@/locales';
 import { useAppNotifyStore } from '@/store/appNotify';
 import { getFlowsUrlList } from '@/utils/getFlowsUrlList';
+import { isManualSub } from '@/utils/manualUpdate';
 import { isAbortError, runFrontendRequestTask } from '@/utils/requestConcurrency';
 import { isShareExpirationMode, isShareExpirationUnit } from '@/utils/share';
 import { normalizeTagArray } from '@/utils/shareTags';
@@ -249,6 +250,7 @@ export const useSubsStore = defineStore('subsStore', {
   state: (): SubsStoreState => {
     return {
       subs: [],
+      manualStatus: {} as Record<string, { updatedAt: string | null; hasContent: boolean }>,
       collections: [],
       flows: {},
       files: [],
@@ -289,6 +291,7 @@ export const useSubsStore = defineStore('subsStore', {
               }
               return i
             });
+            await this.fetchManualStatus();
           }
         }, 'subs.getSubs'),
         runFrontendRequestTask(async () => {
@@ -322,6 +325,16 @@ export const useSubsStore = defineStore('subsStore', {
         this[type][index] = data;
       }
     },
+    async fetchManualStatus() {
+      // Other backends may not have the endpoint.
+      if (!this.subs.some(isManualSub)) return;
+      try {
+        const res = await subsApi.getManualStatus();
+        if (res?.data?.status === 'success') this.manualStatus = res.data.data;
+      } catch (error) {
+        console.log('fetchManualStatus error', error);
+      }
+    },
     async updateOneData(type: string, name: string) {
       try {
         let res;
@@ -335,6 +348,7 @@ export const useSubsStore = defineStore('subsStore', {
         if (res?.data?.status === 'success') {
           const index = this[type].findIndex(item => item.name === name);
           this[type][index] = res.data.data;
+          if (type === 'subs') await this.fetchManualStatus();
         } 
       } catch (error) {
         console.log('updateOneData error', error);

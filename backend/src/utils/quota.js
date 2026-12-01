@@ -2,7 +2,8 @@
 // subscription reports; blank ones fall back to `subUserinfo` and the subscription's
 // own headers. Subscriptions without `quota` never reach this module.
 import $ from '@/core/app';
-import { getFlowHeaders, getRmainingDays } from '@/utils/flow';
+import { getRmainingDays } from '@/utils/flow';
+import { getSubscriptionFlowHeaders } from '@/utils/manual-update';
 
 const GiB = 1024 ** 3;
 const NUMBER_KEYS = ['upload', 'download', 'total', 'expire', 'reset_day'];
@@ -226,7 +227,7 @@ export function applyQuota(quota, fallbacks, now = new Date()) {
     };
 }
 
-function parseSubscriptionUrl(raw) {
+export function parseSubscriptionUrl(raw) {
     const line =
         `${raw || ''}`
             .split(/[\r\n]+/)
@@ -280,7 +281,9 @@ export async function getSubscriptionFlowLayers(sub, { url, proxy } = {}) {
     }
     if (/^https?:\/\//.test(sub.subUserinfo)) {
         await add('subscription', () =>
-            getFlowHeaders(
+            getSubscriptionFlowHeaders(
+                sub,
+                'userinfo',
                 undefined,
                 undefined,
                 undefined,
@@ -293,7 +296,9 @@ export async function getSubscriptionFlowLayers(sub, { url, proxy } = {}) {
     }
     if (/^https?:\/\//.test(remote.url) && !args.noFlow) {
         await add('subscription', () =>
-            getFlowHeaders(
+            getSubscriptionFlowHeaders(
+                sub,
+                'flow',
                 args.insecure ? `${remote.url}#insecure` : remote.url,
                 args.flowUserAgent,
                 undefined,

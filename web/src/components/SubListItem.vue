@@ -63,6 +63,13 @@
                 : t("studio.local")
           }}
         </p>
+        <p v-if="isManual" class="studio-card-update">
+          {{
+            manualUpdatedAt
+              ? t("studio.manualUpdatedAt", { time: manualUpdatedAt })
+              : t("studio.manualNever")
+          }}
+        </p>
         <p v-if="cardDetailLine" class="studio-card-detail" :title="cardDetailLine">
           {{ cardDetailLine }}
         </p>
@@ -71,14 +78,22 @@
     <div class="studio-card-footer">
       <span>{{ t("studio.groupSub") }}</span>
       <div class="studio-card-actions">
-        <UiIconButton
-          :label="t('studio.refresh')"
-          icon="arrows-rotate"
-          :disabled="props.disabled"
-          @activate="
-            props.type === 'sub' ? onClickRefresh() : refreshCollection()
-          "
-        /><UiIconButton
+        <span
+          class="studio-refresh"
+          :class="{ spinning: updating }"
+          :aria-busy="updating"
+          ><UiIconButton
+            :label="isManual ? t('studio.manualRefresh') : t('studio.refresh')"
+            icon="arrows-rotate"
+            :disabled="props.disabled"
+            @activate="
+              isManual
+                ? onClickManualUpdate()
+                : props.type === 'sub'
+                  ? onClickRefresh()
+                  : refreshCollection()
+            " /></span
+        ><UiIconButton
           :label="t('studio.shareSub')"
           icon="share-nodes"
           :disabled="props.disabled"
@@ -109,6 +124,7 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 
 import { useSubsApi } from "@/api/subs";
+import { isManualSub } from "@/utils/manualUpdate";
 import logoIcon from "@/assets/icons/logo.png";
 import logoRedIcon from "@/assets/icons/logo-red.png";
 import PreviewPanel from "@/components/PreviewPanel.vue";
@@ -859,6 +875,44 @@ const onClickRefresh = async () => {
   await refreshSubFlowsIfNeeded();
   Toast.hide("refresh");
   showNotify({ title: t("globalNotify.refresh.succeed") });
+};
+
+const isManual = computed(
+  () => props.type === "sub" && isManualSub(props.sub),
+);
+const manualUpdatedAt = computed(() => {
+  const at = subsStore.manualStatus[name]?.updatedAt;
+  return at ? dayjs(at).format("MM/DD HH:mm") : "";
+});
+const updating = ref(false);
+
+const onClickManualUpdate = async () => {
+  if (updating.value) return;
+  updating.value = true;
+  const kept = subsStore.manualStatus[name]?.hasContent;
+  const fail = (reason: string) =>
+    showNotify({
+      type: "danger",
+      title: t(
+        kept ? "studio.manualFailedKept" : "studio.manualFailed",
+        { reason },
+      ),
+      duration: 6000,
+    });
+  try {
+    const res = await subsApi.updateManual(name);
+    if (res?.data?.status !== "success") {
+      fail((res?.data as any)?.error?.message ?? `${res?.status}`);
+      return;
+    }
+    await subsStore.fetchManualStatus();
+    await refreshSubFlowsIfNeeded();
+    showNotify({ type: "success", title: t("studio.manualUpdated") });
+  } catch (e: any) {
+    fail(e?.message ?? e?.statusText ?? String(e?.status));
+  } finally {
+    updating.value = false;
+  }
 };
 
 const refreshSubFlowsIfNeeded = async () => {

@@ -4,6 +4,7 @@ interface SubsStoreState {
   flows: FlowsDict;
   files: any[];
   shares: Share[];
+  manualStatus: Record<string, { updatedAt: string | null; hasContent: boolean }>;
 }
 
 interface FlowsDict {
@@ -62,6 +63,8 @@ interface Sub {
   tag?: string[];
   'age-public-key'?: string;
   process: Process[];
+  updateMode?: 'auto' | 'manual' | null;
+  updateInterval?: string | number | null;
 }
 
 interface Collection {

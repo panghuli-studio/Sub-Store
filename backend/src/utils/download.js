@@ -77,14 +77,7 @@ async function finalizeDownloadedBody(body, { ageSecretKey, preprocess, url }) {
     const raw = result;
 
     if (preprocess) {
-        try {
-            const match = clashPreprocessor.test(result);
-            if (match) {
-                result = clashPreprocessor.parse(result, true, match);
-            }
-        } catch (e) {
-            $.error(`Clash Pre-processor error: ${e}`);
-        }
+        result = preprocessSubscription(result);
     }
 
     if (preprocess) {
@@ -115,6 +108,18 @@ async function finalizeDownloadedBody(body, { ageSecretKey, preprocess, url }) {
         raw,
         shouldCache: true,
     };
+}
+
+export function preprocessSubscription(content) {
+    try {
+        const match = clashPreprocessor.test(content);
+        if (match) {
+            return clashPreprocessor.parse(content, true, match);
+        }
+    } catch (e) {
+        $.error(`Clash Pre-processor error: ${e}`);
+    }
+    return content;
 }
 
 function formatDownloadResult(finalized, returnRaw) {
@@ -213,13 +218,20 @@ export default async function download(
         $arguments.cacheKey = undefined;
     }
 
-    const customCacheKey = $arguments?.cacheKey
-        ? `#sub-store-cached-custom-${$arguments?.cacheKey}`
-        : undefined;
+    // `strict` is for callers that must learn about a failed request.
+    const customCacheKey =
+        $arguments?.cacheKey && !options?.strict
+            ? `#sub-store-cached-custom-${$arguments?.cacheKey}`
+            : undefined;
+    const intervalTtl = Number(options?.updateInterval) * 1000 || undefined;
+    const readCache = () =>
+        intervalTtl && !(resourceCache.age(id) < intervalTtl)
+            ? null
+            : resourceCache.get(id);
 
     if (customCacheKey && !skipCustomCache) {
         const customCached = $.read(customCacheKey);
-        const cached = resourceCache.get(id);
+        const cached = readCache();
         if (!noCache && !$arguments?.noCache && cached) {
             $.info(
                 `乐观缓存: URL ${safeUrl}\n存在有效的常规缓存\n使用常规缓存以避免重复请求`,
@@ -371,7 +383,7 @@ export default async function download(
     let rawResult;
 
     // try to find in app cache
-    const cached = resourceCache.get(id);
+    const cached = readCache();
     if (!noCache && !$arguments?.noCache && cached) {
         $.info(
             `使用缓存: ${safeUrl}, ${
@@ -458,9 +470,10 @@ export default async function download(
                 resourceCache.set(
                     id,
                     body,
-                    $arguments?.cacheTtl
-                        ? $arguments?.cacheTtl * 1000
-                        : undefined,
+                    intervalTtl ??
+                        ($arguments?.cacheTtl
+                            ? $arguments?.cacheTtl * 1000
+                            : undefined),
                 );
                 if (customCacheKey) {
                     $.info(

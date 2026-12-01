@@ -71,3 +71,14 @@ UI_BACKEND_DATA="$(mktemp -d)" UI_BACKEND_PORT=4323 sh tests/check-live.sh
 - `GET /api/sub/flow/:name` 对带 `quota` 的订阅额外返回 `resetAt` 和一个键齐全的 `quota` 对象：`plan`、`totalSource`／`usedSource`／`resetSource`／`expireSource`（`manual`、`subscription` 或空串）、`usedAt`（仅手填已用量）、`usedStale`（填写后已经过重置日）。`unlimited` 不返回 `total` 和 `usage`。
 - `POST /api/subs/flow-preview` 返回一份订阅草稿自身能提供的值，供编辑页占位和必填判断，不保存任何内容。
 - 流量接口返回 JSON 时，可在自定义流量链接的 `#` 参数里指定字段路径：`jsonDownload`（必填）、`jsonTotal`、`jsonUpload`、`jsonExpire`、`jsonResetDayOfMonth`。
+
+## 订阅更新方式
+
+远程单订阅可带两个可选字段，未设置时行为不变，上游版本读取同一份数据时忽略它们。
+
+- `updateInterval`（秒，仅自动方式）：节点内容的缓存时间，覆盖链接参数 `cacheTtl` 和全局缓存时间。它不是定时任务：缓存到期后由下一次访问拉取。超过缓存大小阈值的内容本来就不缓存，间隔对其无效；流量信息使用独立的响应头缓存。缩短间隔对已缓存的内容立即生效。
+- `updateMode: "manual"`：只有 `POST /api/sub/update/:name` 请求订阅地址、自定义流量链接。下载、分享、组合、预览、流量接口、定时同步和重启都读取上次保存的内容；请求参数 `noCache`、`url` 对这类订阅不生效。从未更新过的订阅按来源失败处理。
+- 任一地址请求失败或解析不出节点时，保留上次内容并返回 `MANUAL_UPDATE_FAILED`，`cacheKey` 兜底不参与手动更新。
+- `GET /api/subs/manual-status` 返回各手动订阅的 `updatedAt` 和 `hasContent`。
+- 内容保存在数据键 `manualSubs`（随备份），与订阅记录分开，避免客户端整条写回时覆盖。改名随之迁移，归档保留，永久删除时清除。
+- 本地订阅改为仅手动的远程订阅时，原有内容直接作为上次内容（`updatedAt` 为空）。
