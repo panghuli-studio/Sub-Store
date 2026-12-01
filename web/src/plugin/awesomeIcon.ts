@@ -50,7 +50,11 @@ import {
   faBars,
   faBoxArchive,
   faShare,
-  faMagnifyingGlass
+  faMagnifyingGlass,
+  faQrcode,
+  faChevronLeft,
+  faChevronRight,
+  faChevronDown,
 } from '@fortawesome/free-solid-svg-icons';
 
 library.add(faFileImport);
@@ -106,3 +110,7 @@ library.add(faMagnifyingGlass);
 
 import {fas} from '@fortawesome/free-solid-svg-icons';
 library.add(fas);
+library.add(faQrcode);
+library.add(faChevronLeft);
+library.add(faChevronRight);
+library.add(faChevronDown);

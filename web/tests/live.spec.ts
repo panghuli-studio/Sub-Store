@@ -90,6 +90,18 @@ test.describe("isolated real backend", () => {
     const archives = await (await request.get("/api/archives")).json();
     expect(archives.data.some((entry: any) => entry.name === name && entry.snapshot.quota.total === 10)).toBe(true);
   });
+  test("a local subscription's node QR code comes from the real backend", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("locale", "zh"));
+    await page.goto("/subs");
+    await page
+      .locator(".studio-card")
+      .filter({ has: page.getByRole("heading", { name: "ByWave · 示例订阅", exact: true }) })
+      .getByRole("button", { name: "节点二维码" })
+      .click();
+    const popup = page.locator(".studio-qr");
+    await expect(popup.getByRole("textbox", { name: "节点" })).toHaveValue(/^ss:\/\/.+@127\.0\.0\.1:1.*#Local$/);
+    await expect(popup.locator(".studio-qr-image")).toBeVisible();
+  });
   test("file categories keep all resources reachable", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("locale", "zh"));
     await page.goto("/files");
