@@ -8,10 +8,11 @@ import ResourceEditor from './ResourceEditor.vue';
 import ResourcePreview from './ResourcePreview.vue';
 import LogsPanel from './LogsPanel.vue';
 import SubQrPanel from './SubQrPanel.vue';
+import AutoUpdatePill from './AutoUpdatePill.vue';
 import QRCode from 'qrcode';
 import { t, actionHelp } from './i18n.js';
 import { files as fileFixtures, lists } from './data.js';
-const nav=[['subs','faLink'],['files','faLayerGroup'],['sync','faArrowsRotate'],['shares','faShareNodes'],['archives','faBoxArchive'],['my','faGear']];
+const nav=[['subs','faLink'],['files','faLayerGroup'],['sync','faArrowsRotate'],['archives','faBoxArchive'],['my','faGear']];
 const fullAppearance=ref(JSON.parse(localStorage.getItem('sub-store-design-settings-v2')||'{}').values?.appearance||{});
 const workspace=ref();
 const visibleNav=computed(()=>nav.filter(([key])=>!(key==='files'&&fullAppearance.value.istabBar2)&&!(key==='sync'&&fullAppearance.value.istabBar)&&!(key==='shares'&&fullAppearance.value.istabBar3)));
@@ -131,13 +132,13 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
       <div class="card-footer">
        <span class="card-kind">{{ item.platform||t(page==='files'?(item.type==='nodes'?'nodes':item.type==='config'?'config':'local'):page) }}</span>
        <div class="card-actions" v-if="page==='files'">
-        <IconButton label="fileShare" icon="faShareNodes" :disabled="disabled" @activate="perform('fileShare',item)" /><IconButton label="fileCopy" icon="faClone" :disabled="disabled" @activate="perform('fileCopy',item)" /><IconButton label="fileEdit" icon="faPenNib" :disabled="disabled" @activate="perform('fileEdit',item)" />
+        <IconButton label="fileCopy" icon="faClone" :disabled="disabled" @activate="perform('fileCopy',item)" /><IconButton label="fileEdit" icon="faPenNib" :disabled="disabled" @activate="perform('fileEdit',item)" />
        </div>
        <div class="card-actions" v-else-if="page==='shares'">
         <IconButton label="shareSource" icon="faLink" :disabled="disabled" @activate="perform('shareSource',item)" /><IconButton label="shareCopy" icon="faClone" :disabled="disabled" @activate="perform('shareCopy',item)" /><IconButton label="shareEdit" icon="faPenNib" :disabled="disabled" @activate="perform('shareEdit',item)" /><IconButton label="shareDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('shareDelete',item)" />
        </div>
        <div class="card-actions" v-else-if="page==='subs'">
-        <span class="refresh-action" :class="{spinning:updating===item.id}" :aria-busy="updating===item.id"><IconButton :label="manual(item)?'subManualUpdate':'subRefresh'" icon="faArrowsRotate" :disabled="disabled" @activate="refreshSub(item)" /></span><IconButton v-if="item.type!=='collection'" :label="item.type==='local'?'nodeQr':'subQr'" icon="faQrcode" :disabled="disabled" @activate="show('qr',item)" /><IconButton label="subShare" icon="faShareNodes" :disabled="disabled" @activate="perform('subShare',item)" />
+        <span class="refresh-action" :class="{spinning:updating===item.id}" :aria-busy="updating===item.id"><IconButton :label="manual(item)?'subManualUpdate':'subRefresh'" icon="faArrowsRotate" :disabled="disabled" @activate="refreshSub(item)" /></span><AutoUpdatePill v-if="item.type==='remote'" :item="item" :disabled="disabled" @update="patch=>Object.assign(item,patch)" /><IconButton label="preview" icon="faEye" :disabled="disabled" @activate="perform('preview',item)" /><IconButton v-if="item.type!=='collection'" :label="item.type==='local'?'nodeQr':'subQr'" icon="faQrcode" :disabled="disabled" @activate="show('qr',item)" /><IconButton label="subDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('subDelete',item)" />
        </div>
        <div class="card-actions" v-else-if="page==='sync'">
         <label class="item-selection"><input type="checkbox" v-model="item.upload" aria-label="启用此同步产物"/></label><IconButton label="下载远端同步产物" icon="faDownload" @activate="notify('演示：未请求远端下载')"/><IconButton label="预览产物" icon="faEye" @activate="show('preview',item)"/>
@@ -165,7 +166,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
  <div v-if="toast" class="toast" role="status"><FontAwesomeIcon :icon="icons.faCheck" aria-hidden="true" />{{ toast }}</div>
  <dialog ref="dialog" aria-labelledby="resource-dialog-title" :class="{'wide-dialog':dialogKind==='preview'||dialogKind==='logs'}" @close="dialogKind=''" @click="event=>event.target===dialog&&close()">
   <div v-if="toast" class="dialog-toast" role="status">{{ toast }}</div>
-  <div class="dialog-heading"><div><p v-if="activeItem" class="eyebrow">{{ t(activeItem.name) }}</p><h2 id="resource-dialog-title">{{ t(dialogTitle) }}</h2></div><IconButton label="close" icon="faXmark" @activate="close" /></div>
+  <div class="dialog-heading"><div><p v-if="activeItem&&dialogKind!=='sub'" class="eyebrow">{{ t(activeItem.name) }}</p><h2 id="resource-dialog-title" :class="{'sr-only':dialogKind==='sub'}">{{ t(dialogTitle) }}</h2></div><IconButton label="close" icon="faXmark" @activate="close" /></div>
   <button v-if="returnEditor" class="button" @click="resumeEditor">返回编辑，保留草稿</button>
   <section v-if="dialogKind==='listTools'" class="list-management">
 <div class="list-extras"><label class="sr-only" for="type-filter">按类型筛选</label><select v-if="page!=='files'" id="type-filter" v-model="typeFilter"><option value="">按类型筛选</option><option v-for="type in listTypes" :key="type" :value="type">{{kindName(type)}}</option></select><label class="sr-only" for="tag-filter">按标签筛选</label><select id="tag-filter" v-model="tagFilter"><option value="">按标签筛选</option><option v-for="tag in listTags" :key="tag" :value="tag">{{tag}}</option></select><IconButton v-if="page!=='archives'" label="导入 JSON 配置" icon="faFileImport" @activate="importInput.click()"/><IconButton v-if="page==='shares'" label="选择已过期分享" icon="faFilter" @activate="selectedIds=rows.filter(item=>item.expiresAt&&new Date(item.expiresAt)<new Date()).map(item=>item.id)"/><IconButton label="选择当前筛选结果" icon="faCheckDouble" @activate="selectedIds=selectedIds.length?[]:rows.map(item=>item.id)"/><div class="bulk-actions"><span v-if="selectedIds.length" class="field-note">已选 {{selectedIds.length}}</span><IconButton v-if="selectedIds.length" label="导出所选配置" icon="faFileExport" @activate="bulk('export')"/><IconButton v-if="page==='archives'&&selectedIds.length" label="恢复所选条目" icon="faReply" @activate="bulk('restore')"/><IconButton v-if="selectedIds.length" label="删除所选条目" icon="faTrashCan" danger @activate="bulk('delete')"/><template v-if="page==='sync'"><IconButton label="上传所有同步产物" icon="faCloudArrowUp" @activate="notify('演示：未请求远端批量上传')"/><IconButton label="下载所有同步产物" icon="faDownload" @activate="notify('演示：未请求远端批量下载')"/><label class="field-note">全局定时<input v-model="globalCron" aria-label="全局定时表达式" placeholder="0 0 * * *"/></label></template></div></div>
@@ -178,7 +179,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
   <ResourcePreview v-else-if="dialogKind==='preview'" :item="activeItem" :kind="page==='subs'?'sub':'file'" @notice="notify" @open-logs="show('logs')" @refresh="notify('演示：处理结果使用示例数据')" />
   <LogsPanel v-else-if="dialogKind==='logs'" @notice="notify" />
   <template v-else-if="dialogKind==='delete'"><p class="dialog-copy">是否继续处理 {{ activeItem ? t(activeItem.name) : '所选条目' }}?</p><footer class="dialog-actions"><button class="button" @click="remove(true)">归档</button><button class="button primary" @click="remove(false)">彻底删除</button></footer></template>
-  <ResourceEditor v-else-if="['sub','editor','sync','share'].includes(dialogKind)" :key="dialogKind+'-'+(activeItem?.id||'new')" :kind="dialogKind" :item="activeItem?{...activeItem,name:t(activeItem.name)}:null" :sources="allSources" @save="saveResource" @cancel="close" @delete="dialogKind='delete'" @logs="childPanel('logs',$event)" @qr="childPanel('qr',$event)" @preview="childPanel('preview',$event)" />
+  <ResourceEditor v-else-if="['sub','editor','sync','share'].includes(dialogKind)" :key="dialogKind+'-'+(activeItem?.id||'new')" :kind="dialogKind" :item="activeItem?{...activeItem,name:t(activeItem.name)}:null" :sources="allSources" @save="saveResource" @cancel="close" @logs="childPanel('logs',$event)" @preview="childPanel('preview',$event)" />
   <p v-else class="field-note">后端连接请到设置中的后端管理修改。</p>
  </dialog>
 </template>
