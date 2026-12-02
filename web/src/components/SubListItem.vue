@@ -93,18 +93,29 @@
                   ? onClickRefresh()
                   : refreshCollection()
             " /></span
-        ><UiIconButton
+        ><AutoUpdatePill
+          v-if="props.type === 'sub' && props.sub.source === 'remote'"
+          :update-mode="autoMode"
+          :update-interval="autoInterval"
+          :disabled="props.disabled || autoSaving"
+          @update="onAutoUpdate"
+        /><UiIconButton
+          :label="t('studio.preview')"
+          icon="eye"
+          :disabled="props.disabled"
+          @activate="compareSub"
+        /><UiIconButton
           v-if="props.type === 'sub'"
           :label="t(props.sub.source === 'local' ? 'studio.nodeQr' : 'studio.subQr')"
           icon="qrcode"
           :disabled="props.disabled"
           @activate="qrIsVisible = true"
         /><UiIconButton
-          :label="t('studio.shareSub')"
-          icon="share-nodes"
+          :label="t('studio.deleteSub')"
+          icon="trash-can"
+          danger
           :disabled="props.disabled"
-          v-if="shareBtnVisible"
-          @activate="onClickShareLink"
+          @activate="onClickDelete"
         />
       </div>
     </div>
@@ -132,7 +143,7 @@ import service from "@/api";
 import { Dialog, Toast } from "@nutui/nutui";
 import dayjs from "dayjs";
 import { storeToRefs } from "pinia";
-import { computed, createVNode, ref, toRaw } from "vue";
+import { computed, createVNode, ref, toRaw, watch } from "vue";
 import { copyText } from "@/utils/clipboard";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
@@ -142,6 +153,7 @@ import { isManualSub } from "@/utils/manualUpdate";
 import logoIcon from "@/assets/icons/logo.png";
 import logoRedIcon from "@/assets/icons/logo-red.png";
 import PreviewPanel from "@/components/PreviewPanel.vue";
+import AutoUpdatePill from "@/components/studio/AutoUpdatePill.vue";
 import SubQrDialog from "@/components/studio/SubQrDialog.vue";
 import { useBackend } from "@/hooks/useBackend";
 import { useHostAPI } from "@/hooks/useHostAPI";
@@ -165,7 +177,7 @@ const props = defineProps<{
   disabled?: boolean;
   isDualColumn?: boolean;
 }>();
-const emit = defineEmits(["update:visible", "share"]);
+const emit = defineEmits(["update:visible"]);
 
 const { t } = useI18n();
 
@@ -722,9 +734,7 @@ const openPreviewPanel = () => {
       displayName,
       type: props.type,
       general: t("subPage.panel.general"),
-      notify: t(
-        `subPage.copyNotify.${shareBtnVisible.value ? "succeedWithShare" : "succeed"}`,
-      ),
+      notify: t("subPage.copyNotify.succeed"),
       includeUnsupportedProxyLabel: t(
         "subPage.panel.options.includeUnsupportedProxy",
       ),
@@ -751,10 +761,6 @@ const openPreviewPanel = () => {
     lockScroll: false,
   });
 };
-const shareBtnVisible = computed(() => {
-  return env.value?.feature?.share;
-});
-
 const closeExpandedMenu = () => {
   swipe.value?.close();
   swipeIsOpen.value = false;
@@ -763,11 +769,6 @@ const closeExpandedMenu = () => {
   document.removeEventListener("click", handleGlobalClick);
 };
 
-const onClickShareLink = async () => {
-  const type = props.type;
-  const data = props.type === "sub" ? props.sub : props.collection;
-  emit("share", data, type);
-};
 const onClickCopyConfig = async () => {
   // 移除 swipeController() 调用，保持左滑状态
   let data: Sub | Collection;
@@ -852,9 +853,7 @@ const onClickCopyLink = async () => {
   try {
     await copyText(url);
     showNotify({
-      title: t(
-        `subPage.copyNotify.${shareBtnVisible.value ? "succeedWithShare" : "succeed"}`,
-      ),
+      title: t("subPage.copyNotify.succeed"),
     });
   } catch (error) {
     Toast.fail(
@@ -901,6 +900,45 @@ const manualUpdatedAt = computed(() => {
   return at ? dayjs(at).format("MM/DD HH:mm") : "";
 });
 const updating = ref(false);
+
+const autoMode = ref<Sub["updateMode"]>(props.sub?.updateMode);
+const autoInterval = ref<Sub["updateInterval"]>(props.sub?.updateInterval);
+const autoSaving = ref(false);
+watch(
+  () => props.sub?.updateMode,
+  (mode) => (autoMode.value = mode),
+);
+watch(
+  () => props.sub?.updateInterval,
+  (interval) => (autoInterval.value = interval),
+);
+
+const onAutoUpdate = async (patch: Partial<Pick<Sub, "updateMode" | "updateInterval">>) => {
+  if (autoSaving.value) return;
+  autoSaving.value = true;
+  const previous = { mode: autoMode.value, interval: autoInterval.value };
+  if ("updateMode" in patch) autoMode.value = patch.updateMode;
+  if ("updateInterval" in patch) autoInterval.value = patch.updateInterval;
+  try {
+    const res = await subsApi.editSub("sub", name, patch as Sub);
+    if (res?.data?.status !== "success") {
+      throw new Error((res?.data as any)?.error?.message ?? `${res?.status}`);
+    }
+    await subsStore.updateOneData("subs", name);
+  } catch (e: any) {
+    autoMode.value = previous.mode;
+    autoInterval.value = previous.interval;
+    showNotify({
+      type: "danger",
+      title: t("studio.autoUpdateFailed", {
+        reason: e?.message ?? e?.statusText ?? String(e?.status),
+      }),
+      duration: 6000,
+    });
+  } finally {
+    autoSaving.value = false;
+  }
+};
 
 const onClickManualUpdate = async () => {
   if (updating.value) return;

@@ -32,19 +32,9 @@
         </div>
 
         <div 
-          v-show="shouldShowShareTab"
-          class="menu-item" 
-          :class="{ active: activeTab === 3 }" 
-          @click="router.push('/shares')"
-        >
-          <font-awesome-icon v-tooltip="{content: $t('studio.close')}" icon="fa-solid fa-share-nodes" style="font-size: 20px; width: 22px; height: 22px;" />
-          <span class="label" v-show="isExpanded">{{ $t('tabBar.share') }}</span>
-        </div>
-
-        <div 
           v-show="env?.feature?.archive"
           class="menu-item" 
-          :class="{ active: activeTab === 4 }" 
+          :class="{ active: activeTab === 3 }" 
           @click="router.push('/archives')"
         >
           <font-awesome-icon v-tooltip="{content: $t('studio.close')}" icon="fa-solid fa-box-archive" style="font-size: 20px; width: 22px; height: 22px;" />
@@ -53,7 +43,7 @@
 
         <div 
           class="menu-item" 
-          :class="{ active: activeTab === 5 }" 
+          :class="{ active: activeTab === 4 }" 
           @click="router.push('/my')"
         >
           <div class="icon-container">
@@ -79,7 +69,7 @@ import { useWindowSize } from '@vueuse/core';
 
 const route = useRoute();
 const router = useRouter();
-const routeList = ['/subs', '/files', '/sync', '/shares', '/archives', '/my'];
+const routeList = ['/subs', '/files', '/sync', '/archives', '/my'];
 const activeTab = ref(routeList.indexOf(route.path));
 
 watch(
@@ -90,9 +80,8 @@ watch(
       if (newPath.includes('/files')) matchedIndex = 1;
       else if (newPath.includes('/subs')) matchedIndex = 0;
       else if (newPath.includes('/sync')) matchedIndex = 2;
-      else if (newPath.includes('/shares')) matchedIndex = 3;
-      else if (newPath.includes('/archives')) matchedIndex = 4;
-      else if (newPath.includes('/my')) matchedIndex = 5;
+      else if (newPath.includes('/archives')) matchedIndex = 3;
+      else if (newPath.includes('/my')) matchedIndex = 4;
     }
     if (matchedIndex !== -1) {
       activeTab.value = matchedIndex;
@@ -135,20 +124,6 @@ const shouldHideSyncTab = computed(() => {
   }
 
   return !!appearanceSetting.value.istabBar;
-});
-const shouldHideShareTab = computed(() => {
-  if (hasCachedAppearanceNavigationSetting.value) {
-    return !!appearanceSetting.value.istabBar3;
-  }
-
-  if (!hasFetchedSettings.value) {
-    return false;
-  }
-
-  return !!appearanceSetting.value.istabBar3;
-});
-const shouldShowShareTab = computed(() => {
-  return !!env.value?.feature?.share && !shouldHideShareTab.value;
 });
 
 </script>

@@ -24,8 +24,8 @@
         role="dialog"
         :aria-label="title"
         @update:visible="(value) => !value && closeDetail()"
-        ><div class="studio-detail-heading">
-          <h2>{{ title }}</h2>
+        ><div class="studio-detail-heading" :class="{ 'title-hidden': hideTitle }">
+          <h2 :class="{ 'sr-only': hideTitle }">{{ title }}</h2>
           <UiIconButton
             :label="t('studio.close')"
             icon="xmark"
@@ -65,7 +65,6 @@ const backgroundPages = {
   subs: defineAsyncComponent(() => import("@/views/Sub.vue")),
   files: defineAsyncComponent(() => import("@/views/File.vue")),
   sync: defineAsyncComponent(() => import("@/views/Sync.vue")),
-  shares: defineAsyncComponent(() => import("@/views/share/Share.vue")),
   settings: defineAsyncComponent(() => import("@/views/My.vue")),
 };
 const backgroundKey = computed(() =>
@@ -73,11 +72,9 @@ const backgroundKey = computed(() =>
     ? "files"
     : route.path.startsWith("/edit/sync")
       ? "sync"
-      : route.path.startsWith("/edit/shares")
-        ? "shares"
-        : route.path.startsWith("/edit/")
-          ? "subs"
-          : "settings",
+      : route.path.startsWith("/edit/")
+        ? "subs"
+        : "settings",
 );
 const route = useRoute();
 const router = useRouter();
@@ -86,6 +83,9 @@ const isDetail = computed(
   () =>
     /^\/(edit|settings)\//.test(route.path) ||
     ["/aboutUs", "/logs", "/preview"].includes(route.path),
+);
+const hideTitle = computed(() =>
+  /^\/edit\/(subs|collections)\//.test(route.path),
 );
 const title = computed(() =>
   t("navBar.pagesTitle." + String(route.meta.title)),
@@ -96,11 +96,9 @@ function closeDetail() {
       ? "/files"
       : route.path.startsWith("/edit/sync")
         ? "/sync"
-        : route.path.startsWith("/edit/shares")
-          ? "/shares"
-          : route.path.startsWith("/edit/")
-            ? "/subs"
-            : "/my",
+        : route.path.startsWith("/edit/")
+          ? "/subs"
+          : "/my",
   );
 }
 </script>

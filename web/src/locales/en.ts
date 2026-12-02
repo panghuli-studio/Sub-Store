@@ -44,34 +44,6 @@ export default {
       reloadNow: 'Refresh frontend',
       backHome: 'Back home',
     },
-    share: {
-      title: 'Share',
-      expiresValue: 'Expiration duration',
-      expiresValueEmpty: 'Expiration duration cannot be empty',
-      expiresValuePlaceholder: 'Please enter expiration duration',
-      expiresValueRegex: 'Please enter a number from 0.01 to 99999.99',
-      expiresUnit: 'Expiration unit',
-      token: 'Custom Token',
-      tokenPlaceholder: 'Default backend random Token',
-      remark: 'Remark',
-      remarkPlaceholder: 'Please enter a remark',
-      shareUrl: 'Share link',
-      shareUrlPlaceholder: 'Please click the button to create a share link',
-      tipsTitle: 'Tips',
-      userKnow: 'I understand',
-      confirm: 'Confirm',
-      cancel: 'Back',
-      createShare: 'Create share',
-      copyShare: 'Copy link',
-      copyShareSuccessTips: 'Share link copied!',
-      createShareSuccessTips: 'Share created!',
-      unit: {
-        day: 'Day',
-        month: 'Month',
-        season: 'Season',
-        year: 'Year',
-      }
-    },
   },
   // Title Bar
   navBar: {
@@ -112,8 +84,6 @@ export default {
       fileEditor: "File Editor",
       syncEditor: "Sync Editor",
       preview: 'Preview',
-      shareManage: "Share",
-      shareEditor: "Share Editor",
       archive: "Archived",
       logs: "Backend Logs",
       themeSetting: "Theme Setting",
@@ -143,7 +113,6 @@ export default {
     sync: "Sync",
     my: "Profile",
     file: "File",
-    share: "Share",
     archive: "Archived",
   },
   // 404 页
@@ -277,7 +246,6 @@ export default {
     },
     copyNotify: {
       succeed: "Link copied successfully\nUse sync to avoid exposing the path",
-      succeedWithShare: "Link copied successfully\nUse share/sync to avoid exposing the path",
       failed: "Failed to copy subscription link!\n{e}",
     },
     copyConfigNotify: {
@@ -1168,151 +1136,6 @@ export default {
       confirm: "Restore From Gist",
     },
   },
-  sharePage: {
-    title: "Share",
-    noOriginalTips: "Failed to jump, check if the source data has been deleted.",
-    leftTime: "Remaining: ",
-    leftCount: "Remaining uses:",
-    countUsage: "Uses",
-    expired: "Expired",
-    expiredLabel: "Expires: ",
-    createTimeLabel: "Created: ",
-    magicPathErrorNotify: "SUB_STORE_FRONTEND_BACKEND_PATH should start with /, please check the configuration!",
-    createShare: {
-      expirationMode: {
-        label: "Invalidation Mode",
-        duration: "By Duration",
-        datetime: "By DateTime",
-        count: "By Count",
-      },
-      expiresValue: {
-        label: "Valid for",
-        placeholder: "Enter valid for",
-        regex: "Please enter a number within the range of 0.01 to 99999.99",
-        empty: "Valid for cannot be empty",
-      },
-      expiresUnit: {
-        label: "Validity unit",
-      },
-      exactDatetime: {
-        label: "Expiration DateTime",
-        placeholder: "Select an expiration date and time",
-        empty: "Expiration date and time cannot be empty",
-        invalid: "Please enter a valid expiration date and time",
-        confirm: "Confirm",
-        cancel: "Cancel",
-      },
-      countValue: {
-        label: "Total Uses",
-        placeholder: "Enter total uses",
-        regex: "Please enter an integer from 1 to 9007199254740991",
-        empty: "Total uses cannot be empty",
-      },
-      usedCountValue: {
-        label: "Used Uses",
-        placeholder: "Enter used uses",
-        regex: "Please enter an integer from 0 to 9007199254740991 that is not greater than total uses",
-        empty: "Used uses cannot be empty",
-      },
-      token: {
-        label: "Custom Token",
-        placeholder: "default random Token",
-        reserved: "Custom token cannot be UNTITLED",
-        isExist: "This token already exists for the selected source",
-      },
-      remark: {
-        label: "Remarks",
-        placeholder: "The remarks",
-      },
-      displayName: {
-        label: "Display Name",
-        placeholder: "Enter the name shown to others",
-      },
-      shareUrl: {
-        label: "Share Link",
-        placeholder: "The share link will appear here after you save.",
-      },
-      unit: {
-        day: "Day",
-        month: "Month",
-        season: "Season",
-        year: "Year",
-        lifetime: "Lifetime",
-      },
-      copyBtn: "Copy Link",
-    },
-    editor: {
-      create: {
-        submit: "Create Share",
-        succeedNotify: "Share created successfully",
-        succeedAndCopyNotify: "Share created and link copied",
-      },
-      edit: {
-        submit: "Save Changes",
-        succeedNotify: "Share updated successfully",
-        succeedAndCopyNotify: "Share updated and link copied",
-      },
-      loadFailed: {
-        title: "This share page could not be loaded",
-        desc: "Check whether the share or its source item still exists, then try again.",
-        retry: "Retry",
-        back: "Back to Shares",
-      },
-      datetimeBackendRequired: {
-        title: "This backend does not support exact expiration yet",
-        desc: "The current backend version is {currentVersion}. Upgrade to {minVersion} or later before saving an exact expiration date and time.",
-      },
-      datetimeBackendCheckFailed: {
-        title: "Unable to verify backend version right now",
-        desc: "Check the current backend connection and try saving the exact expiration date and time again.",
-      },
-      lifetimeBackendRequired: {
-        title: "This backend does not support lifetime shares yet",
-        desc: "The current backend version is {currentVersion}. Upgrade to {minVersion} or later before saving a lifetime share.",
-      },
-      lifetimeBackendCheckFailed: {
-        title: "Unable to verify backend version right now",
-        desc: "Check the current backend connection and try saving the lifetime share again.",
-      },
-      failNotify: "Update share failed",
-    },
-    copyShare: {
-      succeedNotify: "Copy share link successfully!",
-    },
-    emptyShare: {
-      title: "No share yet",
-      desc: "Create and share, then start using.",
-      emptyTips: "Please go to the Subs, Files Management page to add the share",
-      btn: "Create Now",
-    },
-    deleteShare: {
-      title: "Delete Share",
-      desc: "Are you sure you want to delete {displayName}? Deletion is not recoverable!",
-      succeedNotify: "Successfully deleted!",
-      btn: {
-        confirm: "Confirm",
-        cancel: "Cancel",
-      },
-    },
-    selectMode: {
-      enter: "Select",
-      cancel: "Cancel",
-      selectedCount: "{count} selected",
-      selectAll: "Select All",
-      selectTypeAll: "Select all {type}",
-      selectExpired: "Select Expired",
-      clearAll: "Clear All",
-      clearTypeAll: "Clear all {type}",
-      delete: "Delete",
-    },
-    batchDelete: {
-      title: "Delete Selected Shares",
-      desc: "Are you sure you want to delete the selected {count} share(s)? Deletion is not recoverable!",
-      succeedNotify: "Selected shares deleted successfully!",
-      failNotify: "Failed to delete selected shares",
-      result: "Deleted {success}, failed {failed}",
-    },
-  },
   archivePage: {
     empty: {
       title: "No archived items yet",
@@ -1435,7 +1258,6 @@ export default {
       editName: "Edit config",
       saveName: "Save config",
       cancelEditName: "Cancel edit",
-      shareBaseUrl: "Share server URL",
       delete: "Delete",
     },
     switchApi: {
@@ -1446,12 +1268,10 @@ export default {
       placeholder: {
         name: "Please input backend name, must be unique",
         url: "Please input backend path or address",
-        shareBaseUrl: "Share link server URL (optional, e.g. https://a.com)",
       },
       errors: {
         nameEmpty: "Name cannot be empty",
         nameDuplicate: "API name already exists",
-        shareBaseUrlInvalid: "Share link server URL must be a complete http(s) URL",
       },
       btn: "Add",
       duplicate: {
@@ -1476,7 +1296,6 @@ export default {
     },
     hideOfficialSiteButton: "Hide subscription official site button",
     moreSettingTitle: "More Setting",
-    shareManageTitle: 'Share Management',
     archiveTitle: 'Archived',
     clearData: {
       label: "Clear Backend Data",
@@ -1538,10 +1357,8 @@ export default {
     },
     showFloatingAddButton: "Show floating add button",
     displayPreviewInWebPage: 'Display preview in web page',
-    invalidShareFakeNode: "Invalid share returns fake info(to prevent caching)",
     tabBar: 'Hide "Sync" Page',
     tabBar2: 'Hide "File" Page',
-    tabBar3: 'Hide "Share" Page',
     auto2: "MoreSetting Key",
     hostapi: "Custom Backend API",
     currentHostApi: "Current Backend API",

@@ -149,7 +149,6 @@
                   type="sub"
                   :disabled="swipeDisabled"
                   :is-dual-column="isDualColumnMode"
-                  @share="handleShare"
                 />
               </div>
             </template>
@@ -192,7 +191,6 @@
                   type="collection"
                   :disabled="swipeDisabled"
                   :is-dual-column="isDualColumnMode"
-                  @share="handleShare"
                 />
               </div>
             </template>
@@ -271,7 +269,6 @@ import { useListSearchStore } from "@/store/listSearch";
 import { useMethodStore } from '@/store/methodStore';
 import { useSettingsStore } from '@/store/settings';
 import { useSubsStore } from "@/store/subs";
-import { getShareCreatePath } from "@/utils/share";
 import { initStores } from "@/utils/initApp";
 import { listItemMatchesSearch, shouldSearchListRemark } from "@/utils/listSearch";
 import { isMobile } from "@/utils/isMobile";
@@ -362,10 +359,6 @@ const tags = computed(() => {
   }
   return result;
 });
-const handleShare = (element, type) => {
-  const shareType = type === "collection" ? "col" : "sub";
-  router.push(getShareCreatePath(shareType, element.name));
-};
 const filterdSubsCount = computed(() => {
   return subs.value.filter(shouldShowElement).length;
 });

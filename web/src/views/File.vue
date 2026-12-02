@@ -144,7 +144,6 @@
                   type="file"
                   :disabled="swipeDisabled"
                   :is-dual-column="isDualColumnMode"
-                  @share="handleShare"
                 />
               </div>
             </template>
@@ -226,7 +225,6 @@ import { useFilteredDraggableList } from "@/hooks/useFilteredDraggableList";
 import { useListViewMode } from "@/hooks/useListViewMode";
 import { useTagBarHeight } from "@/hooks/useTagBarHeight";
 import { isMobile } from "@/utils/isMobile";
-import { getShareCreatePath } from "@/utils/share";
 import { listItemMatchesSearch, shouldSearchListRemark } from "@/utils/listSearch";
 
 import { useRouter } from "vue-router";
@@ -391,9 +389,6 @@ const handleDragEnd = (dataValue: any) => {
   swipeDisabled.value = false;
 };
 
-const handleShare = (element) => {
-  router.push(getShareCreatePath("file", element.name));
-};
 const upload = async() => {
   try {
     fileInput.value.click()

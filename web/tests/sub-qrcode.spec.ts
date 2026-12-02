@@ -61,7 +61,7 @@ const expectCode = async (page: Page, text: string) => {
   expect(await pixels((await image.getAttribute("src"))!)).toBe(await pixels(expected));
 };
 
-test("no QR code is shown until asked, and collections have no entry", async ({ page }) => {
+test("no QR code is shown until asked, and collections and editors have no entry", async ({ page }) => {
   const { calls } = await backend(page);
   await page.goto("/subs");
   await expect(card(page, REMOTE).getByRole("button", { name: "订阅二维码" })).toBeVisible();
@@ -69,7 +69,8 @@ test("no QR code is shown until asked, and collections have no entry", async ({ 
   await expect(card(page, COLLECTION).getByRole("button", { name: /二维码/ })).toHaveCount(0);
   await expect(dialog(page)).toHaveCount(0);
   await page.goto("/edit/subs/JMS-demo");
-  await expect(footer(page).getByRole("button", { name: "订阅二维码" })).toBeVisible();
+  await expect(footer(page)).toBeVisible();
+  await expect(footer(page).getByRole("button", { name: /二维码/ })).toHaveCount(0);
   await expect(dialog(page)).toHaveCount(0);
   await page.goto("/edit/collections/all");
   await expect(footer(page)).toBeVisible();
@@ -92,22 +93,6 @@ test("a remote subscription encodes its link without the arguments after #", asy
   await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
 });
 
-test("the editor encodes the link being edited, one code per line", async ({ page }) => {
-  await backend(page);
-  await page.goto("/edit/subs/JMS-demo");
-  const link = page.locator(".studio-route-dialog").getByRole("textbox", { name: /支持多行/ });
-  await expect(link).toHaveValue(/demo-token/);
-  await link.fill("https://one.example.invalid/a#x\nhttps://two.example.invalid/b");
-  await footer(page).getByRole("button", { name: "订阅二维码" }).click();
-  const value = dialog(page).getByRole("textbox", { name: "订阅链接" });
-  await expect(value).toHaveValue("https://one.example.invalid/a");
-  await dialog(page).getByRole("button", { name: "下一个" }).click();
-  await expect(value).toHaveValue("https://two.example.invalid/b");
-  await expectCode(page, "https://two.example.invalid/b");
-  await dialog(page).getByRole("button", { name: "关闭弹层" }).click();
-  await expect(page).toHaveURL(/\/edit\/subs\/JMS-demo$/);
-});
-
 test("a local subscription shows one code per node", async ({ page }) => {
   const { calls } = await backend(page);
   await page.goto("/subs");
@@ -120,10 +105,6 @@ test("a local subscription shows one code per node", async ({ page }) => {
   await expect(dialog(page).locator(".studio-qr-image")).toHaveCount(0);
   expect(calls.map((call) => call.path)).toEqual(["preview", "parse", "parse"]);
 
-  await dialog(page).getByRole("button", { name: "关闭弹层" }).click();
-  await page.goto("/edit/subs/ByWave-demo");
-  await footer(page).getByRole("button", { name: "节点二维码" }).click();
-  await expect(dialog(page).getByRole("textbox", { name: "节点" })).toHaveValue(URI_A);
 });
 
 test("a failed node read can be retried", async ({ page }) => {
@@ -160,15 +141,8 @@ for (const theme of ["dark", "light"])
       expect(await dialog(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
       expect((await new AxeBuilder({ page }).include(".studio-qr").analyze()).violations).toEqual([]);
 
-      await page.goto("/edit/subs/ByWave-demo");
-      await expect(footer(page)).toBeVisible();
-      await page.waitForTimeout(400);
-      await page.screenshot({ path: info.outputPath("editor.png") });
-      const rows = await footer(page)
-        .locator(".nut-button")
-        .evaluateAll((buttons) => new Set(buttons.map((b) => Math.round(b.getBoundingClientRect().top))).size);
-      if (width === 1280) expect(rows).toBe(1);
-      await footer(page).getByRole("button", { name: "节点二维码" }).click();
+      await dialog(page).getByRole("button", { name: "关闭弹层" }).click();
+      await card(page, LOCAL).getByRole("button", { name: "节点二维码" }).click();
       await expect(dialog(page).locator(".studio-qr-image")).toBeVisible();
       await page.waitForTimeout(400);
       await page.screenshot({ path: info.outputPath("nodes.png") });

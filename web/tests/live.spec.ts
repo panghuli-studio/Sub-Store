@@ -82,8 +82,7 @@ test.describe("isolated real backend", () => {
     expect(flow.data.quota.usedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     await expect(card).toContainText("4 GB / 10 GB");
 
-    await open();
-    await popup.getByRole("button", { name: "删除订阅", exact: true }).click();
+    await card.getByRole("button", { name: "删除订阅", exact: true }).click();
     await page.locator(".nut-dialog__footer-cancel").filter({ hasText: "归档" }).click();
     await expect(card).toHaveCount(0);
     expect((await request.get(`/api/sub/flow/${name}`)).status()).toBe(404);

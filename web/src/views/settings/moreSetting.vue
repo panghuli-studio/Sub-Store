@@ -126,15 +126,6 @@
       </DesktopPicker>
     </nut-cell-group>
 
-    <nut-cell-group v-if="shareBtnVisible">
-      <nut-cell :title="$t(`moreSettingPage.invalidShareFakeNode`)" class="cell-item">
-        <template v-slot:link>
-          <nut-switch class="my-switch" v-model="invalidShareFakeNode" size="mini"
-            @change="setInvalidShareFakeNode" />
-        </template>
-      </nut-cell>
-    </nut-cell-group>
-
     <nut-cell-group>
       <nut-cell class="cell-item" :title="$t(`moreSettingPage.createItemPosition.title`)" :desc="createItemPositionName"
         @click="()=>{showCreateItemPositionPicker=true}" is-link>
@@ -159,11 +150,6 @@
       <nut-cell :title="$t(`moreSettingPage.tabBar2`)" class="cell-item">
         <template v-slot:link>
           <nut-switch class="my-switch" v-model="awtabBar2" size="mini" @change="settabBar2" />
-        </template>
-      </nut-cell>
-      <nut-cell :title="$t(`moreSettingPage.tabBar3`)" class="cell-item">
-        <template v-slot:link>
-          <nut-switch class="my-switch" v-model="awtabBar3" size="mini" @change="settabBar3" />
         </template>
       </nut-cell>
       <nut-cell :title="$t(`moreSettingPage.tabBar`)" class="cell-item">
@@ -244,7 +230,7 @@
   const { changeAppearanceSetting } = settingsStore;
   const { appearanceSetting } = storeToRefs(settingsStore);
   const { showNotify } = useAppNotifyStore();
-  const { icon, env } = useBackend();
+  const { icon } = useBackend();
   const InputHostApi = ref('');
   const autoSwitchSync = ref(false);
   const SimpleSwitch = ref(false);
@@ -258,10 +244,8 @@
   const awShowFloatingAddButton = ref(true);
   const createItemPositionValue = ref<CreateItemPosition[]>(['bottom']);
   const awDisplayPreviewInWebPage = ref(true);
-  const invalidShareFakeNode = ref(false);
   const awtabBar = ref(true);
   const awtabBar2 = ref(true);
-  const awtabBar3 = ref(false);
   const hidePublicLinkActionButton = ref(false);
   // const isEditing = ref(false);
   const isInit = ref(false);
@@ -283,9 +267,6 @@
   const showActionButtonsDisplayModePicker = ref(false);
   const showManualSubscriptionsDisplayModePicker = ref(false);
   const showEditorGroupingModePicker = ref(false);
-  const shareBtnVisible = computed(() => {
-    return env.value?.feature?.share;
-  });
   const subProgressStyleName = computed(() => {
     return t(`moreSettingPage.subProgress.${subProgressStyleValue.value}`)
   })
@@ -473,13 +454,6 @@
     }
     changeAppearanceSetting({ appearanceSetting: data });
   };
-  const setInvalidShareFakeNode = (invalidShareFakeNode: boolean) => {
-    const data = {
-      ...appearanceSetting.value,
-      invalidShareFakeNode: invalidShareFakeNode
-    }
-    changeAppearanceSetting({ appearanceSetting: data });
-  };
   const settabBar = (istabBar: boolean) => {
     // globalStore.settabBar(istabBar);
     const data = {
@@ -493,13 +467,6 @@
     const data = {
       ...appearanceSetting.value,
       istabBar2: istabBar2
-    }
-    changeAppearanceSetting({ appearanceSetting: data });
-  };
-  const settabBar3 = (istabBar3: boolean) => {
-    const data = {
-      ...appearanceSetting.value,
-      istabBar3: istabBar3
     }
     changeAppearanceSetting({ appearanceSetting: data });
   };
@@ -572,8 +539,7 @@
         try {
             const res = await useSettingsApi().restoreSettings({ content: JSON.stringify({
               settings: {
-                istabBar2: false,
-                istabBar3: false
+                istabBar2: false
               }
             }) });
             if (res?.data?.status === "success") {
@@ -694,10 +660,8 @@
     awShowFloatingAddButton.value = appearanceSetting.value.showFloatingAddButton;
     createItemPositionValue.value = [appearanceSetting.value.createItemPosition || 'bottom'];
     awDisplayPreviewInWebPage.value = appearanceSetting.value.displayPreviewInWebPage;
-    invalidShareFakeNode.value = appearanceSetting.value.invalidShareFakeNode;
     awtabBar.value = appearanceSetting.value.istabBar;
     awtabBar2.value = appearanceSetting.value.istabBar2;
-    awtabBar3.value = appearanceSetting.value.istabBar3 ?? false;
     hidePublicLinkActionButton.value = appearanceSetting.value.hidePublicLinkActionButton ?? false;
     subProgressStyleValue.value = [appearanceSetting.value.subProgressStyle];
     editorCommonDisplayModeValue.value = [appearanceSetting.value.editorCommonDisplayMode || 'expanded'];

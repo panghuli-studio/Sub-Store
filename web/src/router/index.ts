@@ -167,27 +167,6 @@ const router = createRouter({
           },
         },
         {
-          path: '/shares',
-          component: () => import('@/views/share/Share.vue'),
-          meta: {
-            title: 'shareManage',
-            needTabBar: true,
-            needNavBack: false,
-            supportsListViewMode: true,
-            supportsListSearch: true,
-            hideSideBarInWideScreenNarrowMode: true,
-          },
-        },
-        {
-          path: '/edit/shares/:name',
-          component: () => import('@/views/share/ShareEditorPage.vue'),
-          meta: {
-            title: 'shareEditor',
-            needTabBar: false,
-            needNavBack: true,
-          },
-        },
-        {
           path: '/archives',
           component: () => import('@/views/archive/Archive.vue'),
           meta: {

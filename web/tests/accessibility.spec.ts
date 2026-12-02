@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { installBackend } from "./fixtures";
 import { preparePageForReview } from './pageReady';
-for (const path of ["/subs", "/files", "/sync", "/shares", "/archives", "/my"])
+for (const path of ["/subs", "/files", "/sync", "/archives", "/my"])
   test(`accessible main page ${path}`, async ({ page }) => {
     await installBackend(page);
     await page.goto(path);

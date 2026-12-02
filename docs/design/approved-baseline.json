@@ -1,12 +1,12 @@
 {
-  "designCommit": "b4d3250e",
+  "designCommit": "9b88b234",
   "files": {
-    "DESIGN.md": "113c39e38cf78b6c19062b3c21293c5384e0e05eee73161775e62dc323210320",
+    "DESIGN.md": "6670ff9ee1fcb9f2f02d11bd4320e61efdeeaa83fe12b2945555c9753be5e9b7",
     "docs/design/mockups/DESIGN-COMMENTS.md": "f9bbdd5acb7f5d277e35646551f29d5d38d9c6ce1bd6b2a3e42f51db9b91b000",
-    "docs/design/mockups/site/App.vue": "67fa5824e73a3bb9bb7b36e1df0a0fc1bc01aee42e5a68f542f04808d804e4d9",
-    "docs/design/mockups/site/proto.css": "a4b53a444cb6ff95c296a9fd52f0788d978d63fa85dad5fda8c69d3114cc861e",
+    "docs/design/mockups/site/App.vue": "10701dee6ddb09277519029c26605f84b67524292d641fec7f1cc84282e45413",
+    "docs/design/mockups/site/proto.css": "06c0cd6dec1d8e0c32b950b89197198979ab881e7504b13505908f98b4d34572",
     "docs/design/mockups/site/QuotaFields.vue": "2e8a80eed747b76e4307e7a8ad6d5df3ac8db58572bdd926cd92fcbdc1750b24",
-    "docs/design/mockups/site/ResourceEditor.vue": "d737e163e024f235a22279bc1b2a15e66956aa5067bb22c482690bbdb7def44f",
+    "docs/design/mockups/site/ResourceEditor.vue": "f317a6e38841782216eff2c63b59d9fcaab36f9d41085564059bcdb20edd8e52",
     "docs/design/mockups/site/SubQrPanel.vue": "28bff6b09df093f1103a2701914c2e18a77787453732565e62a5888c388f81a5"
   }
 }

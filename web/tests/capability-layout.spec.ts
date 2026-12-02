@@ -17,7 +17,7 @@ for (const width of [375, 1280])
       await page.route("**/api/sub/flow/**", route => route.fulfill({ json: {
         status: "success", data: { total: 107374182400, usage: { upload: 1073741824, download: 1073741824 }, expires: 1893456000, remainingDays: 30, planName: "Plan A" },
       }}));
-      for (const path of ["/subs", "/sync", "/shares", "/archives", "/logs"]) {
+      for (const path of ["/subs", "/sync", "/archives", "/logs"]) {
         await page.goto(path);
         await preparePageForReview(page, theme);
         if (path === "/subs") await expect(page.locator(".studio-card").first()).toContainText("2 GB");

@@ -12,7 +12,6 @@ for (const width of [375, 1280])
         "/subs",
         "/files",
         "/sync",
-        "/shares",
         "/archives",
         "/my",
       ]) {

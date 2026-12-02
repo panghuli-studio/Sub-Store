@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import IconButton from './IconButton.vue';
 import * as icons from './icons.js';
 import { settingsCards, settingsSchemas, backendSchema, defaultSettings, copy, aboutLinks } from './settings-data.js';
-const props=defineProps({capabilities:{type:Object,default:()=>({share:true,archive:true,node:true})},environment:{type:Object,default:()=>({backend:'Node',version:'未连接',hasNewVersion:false,name:'示例后端'})}});
+const props=defineProps({capabilities:{type:Object,default:()=>({share:false,archive:true,node:true})},environment:{type:Object,default:()=>({backend:'Node',version:'未连接',hasNewVersion:false,name:'示例后端'})}});
 const emit=defineEmits(['open-logs','change','navigate']);
 const storageKey='sub-store-design-settings-v2';
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -41,7 +41,7 @@ function navigate(key){close();emit('navigate',key)}
 <template>
  <section class="settings-list settings-complete" aria-label="设置">
   <button v-for="[key,title,description,icon] in visibleCards" :key="key" class="setting-card" @click="open(key)"><span class="setting-icon"><FontAwesomeIcon :icon="icons[icon]" aria-hidden="true" /></span><span><strong>{{ title }}</strong><small>{{ description }}</small></span><FontAwesomeIcon :icon="icons.faChevronRight" aria-hidden="true" /></button>
-  <div class="settings-secondary"><button v-if="capabilities.share" class="button" @click="navigate('shares')">{{ copy.share }}</button><button v-if="capabilities.archive" class="button" @click="navigate('archives')">{{ copy.archives }}</button></div>
+  <div class="settings-secondary"><button v-if="capabilities.archive" class="button" @click="navigate('archives')">{{ copy.archives }}</button></div>
  </section>
  <dialog ref="dialog" class="settings-detail" aria-labelledby="settings-detail-title" @close="panel='';backendEdit=null">
   <div class="settings-detail-heading"><h2 id="settings-detail-title">{{ cardInfo?.[1] }}</h2><IconButton label="close" icon="faXmark" @activate="close" /></div>
