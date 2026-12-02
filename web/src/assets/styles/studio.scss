@@ -239,6 +239,47 @@ body {
 .studio-refresh {
   display: inline-flex;
 }
+.studio-auto-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+.studio-auto-pill.off {
+  color: var(--muted);
+}
+.studio-auto-pill .studio-auto-pill-switch.studio-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+.studio-auto-pill .studio-auto-pill-switch:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.studio-auto-pill .studio-select {
+  width: auto;
+  min-height: 0;
+  height: 100%;
+  gap: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+}
 .studio-refresh.spinning svg {
   animation: studio-refresh-spin 1s linear infinite;
 }
@@ -817,6 +858,9 @@ body {
   gap: 16px;
   margin-bottom: 24px;
 }
+.studio-detail-heading.title-hidden {
+  justify-content: flex-end;
+}
 .studio-detail-heading h2 {
   margin: 0;
   font-size: 20px;
@@ -1198,12 +1242,6 @@ body {
   flex-wrap: wrap;
   gap: 8px;
 }
-.studio-route-dialog .bottom-btn-wrapper .delete-btn {
-  margin-right: auto;
-  background: var(--danger) !important;
-  border-color: var(--danger) !important;
-  color: var(--on-danger) !important;
-}
 
 .studio-actions-compact .studio-card-actions {
   gap: 0;
@@ -1427,17 +1465,19 @@ body {
   color: var(--muted);
   font-size: 12px;
 }
-.studio-route-dialog .bottom-btn-wrapper .qr-btn {
-  width: 44px;
-  min-width: 44px;
-  flex-shrink: 0;
+.studio-site-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--accent);
+  font-size: 14px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   padding: 0;
-  background: transparent;
-}
-.studio-route-dialog .bottom-btn-wrapper .qr-btn svg {
-  margin: 0;
-}
-/* Without this the extra button pushes Save to a second row in the 520px dialog. */
-.studio-route-dialog .bottom-btn-wrapper .qr-btn ~ .nut-button {
-  max-width: 136px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

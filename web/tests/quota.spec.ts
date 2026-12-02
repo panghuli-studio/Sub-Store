@@ -18,23 +18,19 @@ async function openQuota(page: Page, name: string) {
   await editor(page).getByRole("tab", { name: "额度", exact: true }).click();
 }
 
-test("subscription cards keep their actions, and open the editor elsewhere", async ({ page }) => {
+test("subscription cards list their actions, and open the editor elsewhere", async ({ page }) => {
   await installBackend(page);
   await page.goto("/subs");
   for (const [name, actions] of [
-    ["JMS · 示例订阅", ["更新订阅", "订阅二维码", "创建订阅分享"]],
-    ["全部来源 · 示例组合", ["更新订阅", "创建订阅分享"]],
+    ["JMS · 示例订阅", ["更新订阅", "自动更新", "更新间隔", "预览处理结果", "订阅二维码", "删除订阅"]],
+    ["ByWave · 示例订阅", ["更新订阅", "预览处理结果", "节点二维码", "删除订阅"]],
+    ["全部来源 · 示例组合", ["更新订阅", "预览处理结果", "删除订阅"]],
   ] as const) {
     const buttons = card(page, name).locator(".studio-card-actions button");
     await expect(buttons).toHaveCount(actions.length);
     for (const [i, action] of actions.entries())
       await expect(buttons.nth(i)).toHaveAccessibleName(action);
   }
-  await card(page, "JMS · 示例订阅").getByRole("button", { name: "创建订阅分享", exact: true }).click();
-  await expect(page).toHaveURL(/\/edit\/shares|\/share/);
-  await expect(page).not.toHaveURL(/\/edit\/subs/);
-
-  await page.goto("/subs");
   await card(page, "JMS · 示例订阅").getByRole("button", { name: "更新订阅" }).click();
   await expect(page).toHaveURL(/\/subs$/);
 
@@ -136,11 +132,10 @@ for (const [kind, name, path, display] of [
   ["subscription", "JMS-demo", "/api/sub/JMS-demo", "JMS · 示例订阅"],
   ["collection", "all", "/api/collection/all", "全部来源 · 示例组合"],
 ]) {
-  test(`a ${kind} is deleted from the bottom of its editor`, async ({ page }) => {
+  test(`a ${kind} is deleted from its card`, async ({ page }) => {
     const { requests } = await installBackend(page);
     await page.goto("/subs");
-    await card(page, display).getByRole("button", { name: display, exact: true }).click();
-    await editor(page).getByRole("button", { name: "删除订阅", exact: true }).click();
+    await card(page, display).getByRole("button", { name: "删除订阅", exact: true }).click();
     await expect(page.getByText("归档", { exact: true }).last()).toBeVisible();
     await page.locator(".nut-dialog__footer-ok").filter({ hasText: "彻底删除" }).click();
     await expect.poll(() => requests.some((r) => r.method === "DELETE" && r.path === path)).toBe(true);
@@ -149,11 +144,17 @@ for (const [kind, name, path, display] of [
   });
 }
 
-test("a new subscription has no delete action", async ({ page }) => {
+test("the editor has only a save action, whatever the subscription", async ({ page }) => {
   await installBackend(page);
   await page.goto("/edit/subs/UNTITLED");
   await expect(editor(page).locator(".submit-btn")).toBeVisible();
   await expect(editor(page).getByRole("button", { name: "删除订阅" })).toHaveCount(0);
+  for (const path of ["/edit/subs/JMS-demo", "/edit/collections/all"]) {
+    await page.goto(path);
+    await expect(editor(page).locator(".bottom-btn-wrapper .nut-button")).toHaveCount(1);
+    for (const name of ["删除订阅", "预览处理结果", /二维码/])
+      await expect(editor(page).getByRole("button", { name })).toHaveCount(0);
+  }
 });
 
 for (const width of [375, 1280]) {
@@ -161,13 +162,13 @@ for (const width of [375, 1280]) {
     await installBackend(page);
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/edit/subs/JMS-demo");
-    await expect(editor(page).getByRole("button", { name: "删除订阅", exact: true })).toBeVisible();
+    await expect(editor(page).locator(".submit-btn")).toBeVisible();
     await expect
       .poll(() =>
         editor(page).evaluate((dialog) => {
           const outer = dialog.getBoundingClientRect();
           const buttons = [...dialog.querySelectorAll(".bottom-btn-wrapper .nut-button")];
-          return buttons.length === 4 && buttons.every((button) => {
+          return buttons.length === 1 && buttons.every((button) => {
             const r = button.getBoundingClientRect();
             return r.left >= outer.left && r.right <= outer.right && r.height >= 44;
           });

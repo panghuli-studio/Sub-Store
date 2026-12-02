@@ -11,7 +11,7 @@ test("search and management preserve the approved default card layout", async ({
   await expect(cards).toHaveCount(3);
   await expect(
     cards.first().locator(".studio-card-actions button"),
-  ).toHaveCount(3);
+  ).toHaveCount(6);
   await expect(cards.first().getByRole("checkbox")).toHaveCount(0);
   await page.getByRole("searchbox").fill("ByWave");
   await expect(cards).toHaveCount(1);
@@ -62,7 +62,7 @@ test("file actions stay visible and duplicate uses the original API", async ({
   const { requests } = await installBackend(page);
   await page.goto("/files");
   const card = page.locator(".studio-card").first();
-  await expect(card.locator(".studio-card-actions button")).toHaveCount(3);
+  await expect(card.locator(".studio-card-actions button")).toHaveCount(2);
   await expect(card.locator(".studio-card-extra button")).toHaveCount(4);
   await card.getByRole("button", { name: "创建副本", exact: true }).click();
   await expect
