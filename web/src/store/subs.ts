@@ -238,23 +238,22 @@ export const useSubsStore = defineStore('subsStore', {
   },
   actions: {
     async fetchSubsData() {
-      await Promise.allSettled([
+      const [subs, collections] = await Promise.allSettled([
         runFrontendRequestTask(async () => {
           const res = await subsApi.getSubs();
           if ('data' in res.data) {
-            this.subs = res.data.data.map(i => {
+            return res.data.data.map(i => {
               if (!Array.isArray(i.tag)) {
                 i.tag = []
               }
               return i
             });
-            await this.fetchManualStatus();
           }
         }, 'subs.getSubs'),
         runFrontendRequestTask(async () => {
           const res = await subsApi.getCollections();
           if ('data' in res.data) {
-            this.collections = res.data.data.map(i => {
+            return res.data.data.map(i => {
               if (!Array.isArray(i.tag)) {
                 i.tag = []
               }
@@ -269,6 +268,12 @@ export const useSubsStore = defineStore('subsStore', {
           }
         }, 'files.getWholeFiles'),
       ]);
+      // Collections resolve names through subs; publish both after their requests settle.
+      this.$patch(state => {
+        if (subs.status === 'fulfilled' && subs.value) state.subs = subs.value;
+        if (collections.status === 'fulfilled' && collections.value) state.collections = collections.value;
+      });
+      await this.fetchManualStatus();
     },
     setOneData(type: string, name: string, data: any) {
       const index = this[type].findIndex(item => item.name === name);
