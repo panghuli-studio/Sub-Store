@@ -18,7 +18,6 @@
                   '/subs': 'studio.groupSub',
                   '/files': 'studio.groupFile',
                   '/sync': 'studio.groupArtifact',
-                  '/shares': 'studio.groupShare',
                   '/archives': 'tabBar.archive',
                 }[activePath],
               )
@@ -169,7 +168,7 @@
 <script setup lang="ts">
 import { useWideScreenNarrowMode } from "@/hooks/useWideScreenNarrowMode";
 import { computed, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useListSearchStore } from "@/store/listSearch";
 import { useMethodStore } from "@/store/methodStore";
@@ -179,7 +178,6 @@ const { isWideScreenNarrowModeActive } = useWideScreenNarrowMode();
 const props = defineProps<{ pagePath?: string }>();
 const route = useRoute();
 const activePath = computed(() => props.pagePath || route.path);
-const router = useRouter();
 const { t, locale } = useI18n();
 const search = useListSearchStore();
 const methods = useMethodStore();
@@ -211,13 +209,9 @@ watch(
   { immediate: true },
 );
 function add() {
-  if (route.path === "/shares") router.push("/edit/shares/UNTITLED");
-  else
-    methods.invokeMethod(
-      { "/subs": "addSub", "/files": "addFile", "/sync": "addSync" }[
-        route.path
-      ],
-      {},
-    );
+  methods.invokeMethod(
+    { "/subs": "addSub", "/files": "addFile", "/sync": "addSync" }[route.path],
+    {},
+  );
 }
 </script>

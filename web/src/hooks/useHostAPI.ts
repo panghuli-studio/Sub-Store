@@ -4,7 +4,6 @@ import { useAppNotifyStore } from '@/store/appNotify';
 import service from '@/api';
 import axios from 'axios';
 import { initStores } from '@/utils/initApp';
-import { isValidShareBaseUrl, normalizeShareBaseUrl } from '@/utils/share';
 
 const lsKey = 'hostAPI';
 const defaultAPI = import.meta.env.VITE_API_URL || window.location.origin;
@@ -14,17 +13,10 @@ const normalizeHostApiUrl = (url: string) => {
 };
 
 const normalizeHostAPIItem = (api: HostAPI): HostAPI => {
-  const normalizedShareBaseUrl = normalizeShareBaseUrl(api.shareBaseUrl);
-  const normalizedApi: HostAPI = {
+  return {
     name: api.name,
     url: normalizeHostApiUrl(api.url),
   };
-
-  if (normalizedShareBaseUrl && isValidShareBaseUrl(normalizedShareBaseUrl)) {
-    normalizedApi.shareBaseUrl = normalizedShareBaseUrl;
-  }
-
-  return normalizedApi;
 };
 
 const getHostAPI = (): HostAPIStorage => {
@@ -54,11 +46,6 @@ export const getHostAPIUrl = (): string => {
   ).replace(/\/$/, ''); // 去除末尾斜杠;
 };
 
-export const getHostAPIShareBaseUrl = (): string => {
-  const { current, apis } = getHostAPI();
-  return normalizeShareBaseUrl(apis.find(api => api.name === current)?.shareBaseUrl);
-};
-
 const setHostAPI = (hostAPI: HostAPIStorage) => {
   localStorage.setItem(lsKey, JSON.stringify(hostAPI));
 };
@@ -73,9 +60,6 @@ export const useHostAPI = () => {
   const currentUrl = computed(() => {
     const url = currentApi.value?.url ?? defaultAPI
     return url.startsWith('/') ? `${window.location.origin}${url}` : url;
-  });
-  const currentShareBaseUrl = computed(() => {
-    return normalizeShareBaseUrl(currentApi.value?.shareBaseUrl);
   });
 
   const stopWatchCurrent = watch(currentName, async (newName, oldName) => {
@@ -178,18 +162,6 @@ export const useHostAPI = () => {
     }
   };
 
-  const editApi = ({ name, url, shareBaseUrl }: HostAPI) => {
-    const index = apis.value.findIndex(api => api.name === name);
-    if (index === -1) return false;
-    const nextApi = normalizeHostAPIItem({
-      ...apis.value[index],
-      url,
-      shareBaseUrl,
-    });
-    apis.value[index] = nextApi;
-    return true;
-  };
-
   const editApiName = async ({ name, url}: { name: string; url: string }) => {
     const index = apis.value.findIndex(api => api.url === url);
     if (index === -1) return false;
@@ -274,18 +246,6 @@ export const useHostAPI = () => {
       }
     }
 
-    const shareBaseUrlParam = query
-      .slice(1)
-      .split('&')
-      .map(i => i.split('='))
-      .find(i => i[0] === 'shareBaseUrl');
-    const queryShareBaseUrl = shareBaseUrlParam
-      ? normalizeShareBaseUrl(decodeURIComponent(shareBaseUrlParam[1] || ''))
-      : undefined;
-    const validQueryShareBaseUrl = isValidShareBaseUrl(queryShareBaseUrl)
-      ? queryShareBaseUrl
-      : undefined;
-
     // 处理api参数
     const apiUrl = query
       .slice(1)
@@ -312,13 +272,6 @@ export const useHostAPI = () => {
       const isExist = apis.value.find(api => api.url === url);
 
       if (isExist) {
-        if (validQueryShareBaseUrl !== undefined) {
-          editApi({
-            ...isExist,
-            shareBaseUrl: validQueryShareBaseUrl,
-          });
-        }
-
         // 如果已存在且不是当前API，则切换到该API
         if (isExist.name === currentName.value) {
           // 如果是当前API，尝试重新连接
@@ -369,7 +322,7 @@ export const useHostAPI = () => {
 
         // 无论连接是否成功，都先添加到列表并设置为当前API
         // 使用skipConnectionCheck=true跳过连接检查直接添加
-        const addResult = await addApi({ name, url, shareBaseUrl: validQueryShareBaseUrl }, true);
+        const addResult = await addApi({ name, url }, true);
         if (addResult) {
           // 设置为当前API
           setCurrent(name, { skipInit: true });
@@ -568,12 +521,10 @@ export const useHostAPI = () => {
   return {
     currentName,
     currentUrl,
-    currentShareBaseUrl,
     apis,
     setCurrent,
     addApi,
     deleteApi,
-    editApi,
     editApiName,
     handleUrlQuery,
     defaultAPI,

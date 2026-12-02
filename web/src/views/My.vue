@@ -986,9 +986,6 @@ const displayBackendIcon = computed(() => {
   );
 });
 
-const shareBtnVisible = computed(() => {
-  return env.value?.feature?.share;
-});
 const archiveVisible = computed(() => {
   return env.value?.feature?.archive;
 });
@@ -1000,9 +997,6 @@ const onClickLogs = () => {
   router.push(`/logs`);
 };
 
-const onClickShareManage = () => {
-  router.push(`/shares`);
-};
 const onClickArchive = () => {
   router.push(`/archives`);
 };

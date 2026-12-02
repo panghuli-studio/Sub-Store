@@ -44,34 +44,6 @@ export default {
       reloadNow: '刷新前端',
       backHome: '返回首页',
     },
-    share: {
-      title: '分享',
-      expiresValue: '有效期时长',
-      expiresValueEmpty: '有效期时长不可为空',
-      expiresValuePlaceholder: '请输入有效期时长',
-      expiresValueRegex: '请输入0.01-99999.99范围内的数字',
-      expiresUnit: '有效期单位',
-      token: '自定义 Token',
-      tokenPlaceholder: '默认后端随机 Token',
-      remark: '备注',
-      remarkPlaceholder: '请输入备注',
-      shareUrl: '分享链接',
-      shareUrlPlaceholder: '请点击按钮创建分享链接',
-      tipsTitle: '温馨提示',
-      userKnow: '我知道了',
-      confirm: '确定',
-      cancel: '返回',
-      createShare: '创建分享',
-      copyShare: '复制链接',
-      copyShareSuccessTips: '复制分享链接成功！',
-      createShareSuccessTips: '创建分享成功！',
-      unit: {
-        day: '天',
-        month: '月',
-        season: '季',
-        year: '年',
-      }
-    },
   },
   // 顶部标题栏
   navBar: {
@@ -112,8 +84,6 @@ export default {
       fileEditor: '文件编辑',
       syncEditor: '同步编辑',
       preview: '预览',
-      shareManage: '分享管理',
-      shareEditor: '分享编辑',
       archive: '已归档',
       logs: '后端日志',
       themeSetting: '主题设置',
@@ -143,7 +113,6 @@ export default {
     sync: '同步',
     my: '我的',
     file: '文件',
-    share: '分享',
     archive: '归档',
   },
   // 404 页
@@ -272,7 +241,6 @@ export default {
     },
     copyNotify: {
       succeed: '复制链接成功\n使用同步功能可不泄露路径',
-      succeedWithShare: '复制链接成功\n使用分享/同步功能可不泄露路径',
       failed: '复制订阅链接失败\n{e}',
     },
     copyConfigNotify: {
@@ -1122,151 +1090,6 @@ export default {
       confirm: '从 gist 恢复',
     }
   },
-  sharePage: {
-    title: "分享编辑",
-    noOriginalTips: "跳转失败, 检查源数据是否已删除",
-    leftTime: "剩余",
-    leftCount: "剩余次数",
-    countUsage: "次数",
-    expired: "已过期",
-    expiredLabel: "过期：",
-    createTimeLabel: "创建：",
-    magicPathErrorNotify: "SUB_STORE_FRONTEND_BACKEND_PATH 必须以 / 开头，当前分享链接异常，请检查运行环境",
-    createShare: {
-      expirationMode: {
-        label: "失效方式",
-        duration: "按时长",
-        datetime: "按日期时间",
-        count: "按次数",
-      },
-      expiresValue: {
-        label: "有效期时长",
-        placeholder: "请输入有效期时长",
-        regex: "请输入 0.01-99999.99 范围内的数字",
-        empty: "有效期时长不可为空",
-      },
-      expiresUnit: {
-        label: "有效期单位",
-      },
-      exactDatetime: {
-        label: "到期日期时间",
-        placeholder: "请选择到期日期时间",
-        empty: "到期日期时间不可为空",
-        invalid: "请选择有效的到期日期时间",
-        confirm: "确定",
-        cancel: "取消",
-      },
-      countValue: {
-        label: "总次数",
-        placeholder: "请输入总次数",
-        regex: "请输入 1-9007199254740991 范围内的整数",
-        empty: "总次数不可为空",
-      },
-      usedCountValue: {
-        label: "已用次数",
-        placeholder: "请输入已用次数",
-        regex: "请输入 0-9007199254740991 范围内且不大于总次数的整数",
-        empty: "已用次数不可为空",
-      },
-      token: {
-        label: "自定义 Token",
-        placeholder: "默认后端随机 Token",
-        reserved: "自定义 Token 不能使用 UNTITLED",
-        isExist: "当前来源下该 Token 已存在",
-      },
-      remark: {
-        label: "备注",
-        placeholder: "请输入备注",
-      },
-      displayName: {
-        label: "显示名称",
-        placeholder: "输入展示的名称",
-      },
-      shareUrl: {
-        label: "分享链接",
-        placeholder: "保存后会在这里显示分享链接"
-      },
-      unit: {
-        day: "天",
-        month: "月",
-        season: "季",
-        year: "年",
-        lifetime: "长期有效",
-      },
-      copyBtn: "复制链接",
-    },
-    editor: {
-      create: {
-        submit: "创建分享",
-        succeedNotify: "创建分享成功",
-        succeedAndCopyNotify: "创建分享成功，链接已复制",
-      },
-      edit: {
-        submit: "保存修改",
-        succeedNotify: "分享更新成功",
-        succeedAndCopyNotify: "分享更新成功，链接已复制",
-      },
-      loadFailed: {
-        title: "无法载入分享编辑页",
-        desc: "请检查分享或源对象是否仍然存在，然后重试。",
-        retry: "重新载入",
-        back: "返回分享列表",
-      },
-      datetimeBackendRequired: {
-        title: "当前后端暂不支持指定到期时间",
-        desc: "检测到后端版本为 {currentVersion}，需要升级到 {minVersion} 或更高版本后，才能保存指定到期日期时间。",
-      },
-      datetimeBackendCheckFailed: {
-        title: "暂时无法验证后端版本",
-        desc: "请检查当前后端连接是否正常，然后重试保存指定到期日期时间。",
-      },
-      lifetimeBackendRequired: {
-        title: "当前后端暂不支持长期有效",
-        desc: "检测到后端版本为 {currentVersion}，需要升级到 {minVersion} 或更高版本后，才能保存长期有效的分享。",
-      },
-      lifetimeBackendCheckFailed: {
-        title: "暂时无法验证后端版本",
-        desc: "请检查当前后端连接是否正常，然后重试保存长期有效的分享。",
-      },
-      failNotify: "更新分享失败",
-    },
-    copyShare: {
-      succeedNotify: "复制分享链接成功",
-    },
-    emptyShare: {
-      title: '你还没有创建分享',
-      desc: '创建分享后开始使用',
-      emptyTips: '请到订阅、文件管理页添加分享',
-      btn: '立即创建',
-    },
-    deleteShare: {
-      title: "温馨提示",
-      desc: "是否确认删除 {displayName}？删除后不可恢复！",
-      succeedNotify: "删除分享成功！",
-      btn: {
-        confirm: "确认删除",
-        cancel: "取消",
-      },
-    },
-    selectMode: {
-      enter: "多选",
-      cancel: "取消多选",
-      selectedCount: "已选 {count} 项",
-      selectAll: "全选",
-      selectTypeAll: "全选{type}",
-      selectExpired: "选中过期项",
-      clearAll: "取消全选",
-      clearTypeAll: "取消{type}全选",
-      delete: "删除",
-    },
-    batchDelete: {
-      title: "批量删除分享",
-      desc: "是否确认删除选中的 {count} 项分享？删除后不可恢复！",
-      succeedNotify: "批量删除分享成功！",
-      failNotify: "批量删除分享失败",
-      result: "成功删除 {success} 项，失败 {failed} 项",
-    },
-  },
   archivePage: {
     empty: {
       title: '还没有已归档内容',
@@ -1388,7 +1211,6 @@ export default {
       editName: '编辑配置',
       saveName: '保存配置',
       cancelEditName: '取消编辑',
-      shareBaseUrl: '分享链接服务器地址',
       delete: '删除',
     },
     switchApi: {
@@ -1399,12 +1221,10 @@ export default {
       placeholder: {
         name: '请输入后端名称，必须唯一',
         url: '请输入后端路径或地址',
-        shareBaseUrl: '分享链接服务器地址（可选，例如 https://a.com）',
       },
       errors: {
         nameEmpty: '名称不能为空',
         nameDuplicate: 'API 名称重复',
-        shareBaseUrlInvalid: '分享链接服务器地址必须是完整的 http(s) 地址',
       },
       btn: '添加',
       duplicate: {
@@ -1429,7 +1249,6 @@ export default {
     },
     hideOfficialSiteButton: '隐藏订阅官网按钮',
     moreSettingTitle: '更多设置',
-    shareManageTitle: '分享管理',
     archiveTitle: '已归档',
     clearData: {
       label: '清除后端数据',
@@ -1491,10 +1310,8 @@ export default {
     },
     showFloatingAddButton: '显示悬浮添加按钮',
     displayPreviewInWebPage: '在网页中预览',
-    invalidShareFakeNode: '无效分享返回假节点(防客户端缓存)',
     tabBar: '隐藏 "Gist 同步" 页',
     tabBar2: '隐藏 "文件" 页',
-    tabBar3: '隐藏 "分享" 页',
     auto2: '自定义设置 Key',
     hostapi: '自定义后端 API',
     currentHostApi: '当前后端 API',

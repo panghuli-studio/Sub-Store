@@ -31,10 +31,6 @@ export const normalizeTagArray = (value: unknown): string[] => {
   return [];
 };
 
-export const stringifyTagInput = (value: unknown): string => {
-  return normalizeTagArray(value).join(", ");
-};
-
 export const buildShareTagOptions = (
   shares: TaggableItem[],
   labels: { all: string; untagged: string },
@@ -96,19 +92,4 @@ export const shareMatchesTagFilter = (
   }
 
   return tags.includes(currentTag);
-};
-
-export const countSharesByTagFilter = (
-  shares: TaggableItem[],
-  currentTag: string,
-): number => {
-  return shares.filter((share) => shareMatchesTagFilter(share, currentTag)).length;
-};
-
-export const groupSharesByType = (shares: Share[]) => {
-  return {
-    sub: shares.filter((share) => share.type === "sub"),
-    col: shares.filter((share) => share.type === "col"),
-    file: shares.filter((share) => share.type === "file"),
-  };
 };

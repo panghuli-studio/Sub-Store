@@ -88,7 +88,7 @@ import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 const subsStore = useSubsStore();
 const artifactsStore = useArtifactsStore();
-const { hasSubs, hasCollections, subs, collections, hasFiles, files, shares } = storeToRefs(subsStore);
+const { hasSubs, hasCollections, subs, collections, hasFiles, files } = storeToRefs(subsStore);
 const { artifacts } = storeToRefs(artifactsStore);
 const hasUntagged = ref(false);
 const props = defineProps({
@@ -152,10 +152,6 @@ const getTags = () => {
     allTags.value = []
     return []
   }
-  if(props.type === 'share' && shares.value.length === 0) {
-    allTags.value = []
-    return []
-  }
   if(props.type === 'subCol' && !hasSubs.value && !hasCollections.value) {
     allTags.value = []
     return []
@@ -195,17 +191,6 @@ const getTags = () => {
     artifacts.value.forEach(artifact => {
       if (Array.isArray(artifact.tag) && artifact.tag.length > 0) {
         artifact.tag.forEach(i => {
-          set.add(i)
-        });
-      } else {
-        hasUntagged.value = true
-      }
-    })
-  } else if (props.type === 'share') {
-    shares.value.forEach(share => {
-      const tags = normalizeTagArray(share.tag)
-      if (tags.length > 0) {
-        tags.forEach(i => {
           set.add(i)
         });
       } else {

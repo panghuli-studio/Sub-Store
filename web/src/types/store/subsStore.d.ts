@@ -3,7 +3,6 @@ interface SubsStoreState {
   collections: Collection[];
   flows: FlowsDict;
   files: any[];
-  shares: Share[];
   manualStatus: Record<string, { updatedAt: string | null; hasContent: boolean }>;
 }
 
@@ -117,52 +116,4 @@ interface Flow {
   };
 }
 
-interface Share {
-  type?: 'sub' | 'col'| 'file',
-  name?: string;
-  displayName?: string | null;
-  remark?: string | null;
-  tag?: string[];
-  icon?: string | null;
-  isIconColor?: boolean | null;
-  iconFit?: ImageFit | null;
-  token?: string | null;
-  'age-public-key'?: string | null;
-  mode?: 'duration' | 'datetime' | 'count' | null;
-  expiresIn?: string | null;
-  expiresValue?: string | null;
-  expiresUnit?: 'day' | 'month' | 'season' | 'year' | 'lifetime' | null;
-  expiresAt?: number | null;
-  exp?: number | null;
-  count?: number | null;
-  usedCount?: number | null;
-  createdAt?: number | null;
-}
-
-interface SharePayload {
-  type: 'sub' | 'col' | 'file';
-  name: string;
-  displayName?: string | null;
-  remark?: string | null;
-  tag?: string[];
-  icon?: string | null;
-  isIconColor?: boolean | null;
-  iconFit?: ImageFit | null;
-  token?: string | null;
-  'age-public-key'?: string | null;
-}
-
-interface ShareToken {
-  payload: SharePayload;
-  options?: {
-    expiresIn?: number | string | undefined;
-    expiresValue?: number | string | undefined;
-    expiresUnit?: 'day' | 'month' | 'season' | 'year' | 'lifetime' | undefined;
-    exp?: number | string | null | undefined;
-    count?: number | string | undefined;
-    usedCount?: number | string | undefined;
-    mode?: 'duration' | 'datetime' | 'count' | undefined;
-  }
-}
-
-type GetOne<T extends Sub | Collection | Share> = (name: string) => T;
+type GetOne<T extends Sub | Collection> = (name: string) => T;

@@ -1,19 +1,15 @@
 import { useSubsApi } from '@/api/subs';
 import { useFilesApi } from '@/api/files';
-import { useShareApi } from '@/api/share';
 import i18n from '@/locales';
 import { useAppNotifyStore } from '@/store/appNotify';
 import { getFlowsUrlList } from '@/utils/getFlowsUrlList';
 import { isManualSub } from '@/utils/manualUpdate';
 import { isAbortError, runFrontendRequestTask } from '@/utils/requestConcurrency';
-import { isShareExpirationMode, isShareExpirationUnit } from '@/utils/share';
-import { normalizeTagArray } from '@/utils/shareTags';
 import { defineStore } from 'pinia';
 
 const { t } = i18n.global;
 const subsApi = useSubsApi();
 const filesApi = useFilesApi();
-const shareApi = useShareApi();
 
 const fetchFlowsAbortControllers = new Set<AbortController>();
 const fetchFlowAbortControllers = new Map<string, AbortController>();
@@ -67,39 +63,6 @@ type FetchFlowsOptions = {
   priority?: number;
 };
 
-const normalizeShare = (share: Share): Share => {
-  const expiresAt = share?.expiresAt == null ? null : Number(share.expiresAt);
-  const exp = share?.exp == null ? null : Number(share.exp);
-  const count = share?.count == null ? null : Number(share.count);
-  const usedCount = share?.usedCount == null ? null : Number(share.usedCount);
-  const mode = isShareExpirationMode(share?.mode) ? share.mode : null;
-  const expiresValue = share?.expiresValue == null ? null : Number(share.expiresValue);
-  const expiresUnit = isShareExpirationUnit(share?.expiresUnit) ? share.expiresUnit : null;
-
-  return {
-    ...share,
-    tag: normalizeTagArray(share?.tag),
-    mode,
-    expiresValue: Number.isFinite(expiresValue) && expiresValue > 0 ? String(expiresValue) : null,
-    expiresUnit,
-    expiresAt: Number.isFinite(expiresAt) ? expiresAt : null,
-    exp: Number.isFinite(exp) ? exp : null,
-    count: Number.isSafeInteger(count) ? count : null,
-    usedCount: Number.isSafeInteger(usedCount) ? usedCount : null,
-  };
-};
-
-type ShareUpdateResult =
-  | {
-      status: 'success';
-      token: string | null;
-    }
-  | {
-      status: 'retry_create';
-    }
-  | {
-      status: 'failed';
-    };
 // class TaskProcessor {
 //   #fulfilledIndexes; // 已完成任务的索引集合
 //   #results; // 所有任务的执行结果
@@ -254,7 +217,6 @@ export const useSubsStore = defineStore('subsStore', {
       collections: [],
       flows: {},
       files: [],
-      shares: [],
     };
   },
   getters: {
@@ -273,11 +235,6 @@ export const useSubsStore = defineStore('subsStore', {
       ({ files }): GetOne<any> =>
       (name: string) =>
         files.find(file => file.name === name),
-    hasShares: ({ shares }): boolean => shares.length > 0,
-    getOneShare:
-      ({ shares }): GetOne<Share> =>
-      (token: string) =>
-        shares.find(share => share.token === token),
   },
   actions: {
     async fetchSubsData() {
@@ -311,12 +268,6 @@ export const useSubsStore = defineStore('subsStore', {
             this.files = res.data.data;
           }
         }, 'files.getWholeFiles'),
-        runFrontendRequestTask(async () => {
-          const res = await shareApi.getShares();
-          if ('data' in res.data) {
-            this.shares = res.data.data.map(normalizeShare);
-          }
-        }, 'share.getShares'),
       ]);
     },
     setOneData(type: string, name: string, data: any) {
@@ -559,92 +510,6 @@ export const useSubsStore = defineStore('subsStore', {
       }
 
       return false;
-    },
-    async fetchShareData() {
-      await runFrontendRequestTask(() => shareApi.getShares(), 'share.getShares').then((res) => {
-        if ("data" in res.data) {
-          this.shares = res.data.data.map(normalizeShare);
-        }
-      }).catch((err) => {
-        console.log('fetchShareData err', err);
-      });
-    },
-    async deleteShare(
-      token: string,
-      type: string,
-      name: string,
-      mode?: DeleteMode,
-      isShowNotify: boolean = true,
-    ) {
-      try {
-        const { showNotify } = useAppNotifyStore();
-
-        const { data } = await shareApi.deleteShare(token, type, name, mode);
-        if (data.status === "success") {
-          await this.fetchShareData();
-          isShowNotify && showNotify({
-            type: mode === 'archive' ? 'success' : "danger",
-            title:
-              mode === 'archive'
-                ? t('archivePage.liveDelete.succeedNotify')
-                : t("sharePage.deleteShare.succeedNotify"),
-          });
-          return true;
-        }
-      } catch (error) {
-        console.log('deleteShare error', error);
-      }
-
-      return false;
-    },
-    async updateShare(
-      token: string,
-      type: string,
-      name: string,
-      data: ShareToken,
-      isShowNotify: boolean = true,
-    ): Promise<ShareUpdateResult> {
-      let deleteSucceeded = false;
-      try {
-        const { showNotify } = useAppNotifyStore();
-
-        const deleteRes = await shareApi.deleteShare(token, type, name);
-        if (deleteRes.data.status !== 'success') {
-          throw new Error('deleteShare failed');
-        }
-        deleteSucceeded = true;
-
-        const createRes = await shareApi.createShare(data);
-        if (createRes.data.status === 'success') {
-          await this.fetchShareData();
-          isShowNotify && showNotify({
-            type: 'success',
-            title: t('sharePage.editor.edit.succeedNotify'),
-          });
-          return {
-            status: 'success',
-            token: createRes.data.data?.token || null,
-          };
-        }
-
-        return {
-          status: 'retry_create',
-        };
-      } catch (error) {
-        console.log('updateShare error', error);
-      }
-
-      if (isShowNotify) {
-        const { showNotify } = useAppNotifyStore();
-        showNotify({
-          type: 'danger',
-          title: t('sharePage.editor.failNotify'),
-        });
-      }
-
-      return {
-        status: deleteSucceeded ? 'retry_create' : 'failed',
-      };
     },
   },
 });

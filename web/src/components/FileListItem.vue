@@ -52,12 +52,6 @@
       <span>{{ categoryLabel }}</span>
       <div class="studio-card-actions">
         <UiIconButton
-          :label="t('studio.share')"
-          icon="share-nodes"
-          :disabled="props.disabled"
-          v-if="shareBtnVisible"
-          @activate="onClickShareLink"
-        /><UiIconButton
           :label="t('studio.copy')"
           icon="clone"
           :disabled="props.disabled"
@@ -486,12 +480,6 @@ const onClickDelete = () => {
 
 const { showNotify } = useAppNotifyStore();
 const { currentUrl: host } = useHostAPI();
-const emit = defineEmits(["share"]);
-
-const shareBtnVisible = computed(() => {
-  return env.value?.feature?.share;
-});
-
 const onClickExportFile = async (name: string) => {
   Toast.loading(t("subPage.exportConfigNotify.loading"), {
     id: "exportConfig",
@@ -516,12 +504,6 @@ const onClickExportFile = async (name: string) => {
   }
 };
 
-const onClickShareLink = async () => {
-  console.log("props", props);
-  const type = props.type;
-  const data = props.file;
-  emit("share", data, type);
-};
 const onClickCopyLink = async () => {
   const path = `/api/file/${encodeURIComponent(name)}`;
   const url = `${host.value}${path}`;

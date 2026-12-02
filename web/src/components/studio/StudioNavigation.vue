@@ -71,14 +71,6 @@ const navigation = computed(() =>
       hidden: settings.appearanceSetting.istabBar,
     },
     {
-      path: "/shares",
-      label: "tabBar.share",
-      icon: "share-nodes",
-      hidden:
-        settings.appearanceSetting.istabBar3 ||
-        global.env.feature?.share === false,
-    },
-    {
       path: "/archives",
       label: "tabBar.archive",
       icon: "box-archive",

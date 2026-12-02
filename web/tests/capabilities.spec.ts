@@ -19,14 +19,6 @@ for (const simple of [false, true]) {
     await expect(collection).toContainText("JMS · 示例订阅");
     await expect(collection).toContainText("ByWave · 示例订阅");
   });
-  test(`share limits remain visible (simple=${simple})`, async ({ page }) => {
-    const { db } = await installBackend(page);
-    db.settings.appearanceSetting.isSimpleMode = simple;
-    db.settings.appearanceSetting.isSimpleShowRemark = false;
-    await page.goto("/shares");
-    await expect(page.locator(".studio-card").first()).toContainText("5/100");
-    await expect(page.locator(".studio-card").nth(1)).toContainText("2030-01-01");
-  });
   test(`sync source and execution time survive remarks (simple=${simple})`, async ({ page }) => {
     const { db } = await installBackend(page);
     db.settings.appearanceSetting.isSimpleMode = simple;
@@ -82,18 +74,6 @@ for (const simple of [false, true]) {
   });
 }
 
-test("management preserves share selection and protected deletion choices", async ({ page }) => {
-  await installBackend(page);
-  await page.goto("/shares");
-  await page.getByRole("button", { name: "筛选与批量管理", exact: true }).click();
-  const management = page.locator(".studio-management");
-  await management.getByRole("button", { name: "全选当前结果", exact: true }).click();
-  await expect(management.getByRole("button", { name: "删除", exact: true }).first()).toBeEnabled();
-  await management.getByRole("button", { name: "删除", exact: true }).first().click();
-  await expect(page.getByText("彻底删除", { exact: true }).last()).toBeVisible();
-  await expect(page.getByText("归档", { exact: true }).last()).toBeVisible();
-});
-
 test("sync management keeps the upstream platform and empty-list guards", async ({ page }) => {
   const { db } = await installBackend(page);
   db.settings.syncPlatform = "gitlab";
@@ -124,24 +104,27 @@ test("mobile search can expose both a source filter and collapsed state", async 
   await expect(page.locator(".studio-card")).toHaveCount(1);
 });
 
-for (const path of ["/shares", "/archives"]) {
-  test(`management can select one resource type independently (${path})`, async ({ page }) => {
-    const { db } = await installBackend(page);
-    if (path === "/shares") {
-      db.tokens.push({ ...db.tokens[0], token: "second-stash-share" });
-      db.tokens.push({ ...db.tokens[0], type: "sub", name: "JMS-demo", token: "single-sub-share" });
-    }
-    await page.goto(path);
-    await page.getByRole("button", { name: "筛选与批量管理", exact: true }).click();
-    const management = page.locator(".studio-management");
-    await management.getByRole("button", { name: "全选文件", exact: true }).click({ timeout: 1500 });
-    const selected = management.locator(".studio-management-item").filter({ has: page.locator(".nut-icon-checked") });
-    await expect(selected).toHaveCount(path === "/shares" ? 3 : 1);
-    await expect(selected.first()).toContainText(path === "/shares" ? "configuration" : "旧版手机配置");
-    await management.getByRole("button", { name: "取消文件全选", exact: true }).click();
-    await expect(selected).toHaveCount(0);
-    await management.getByRole("button", { name: "全选单条订阅", exact: true }).click();
-    await expect(selected).toHaveCount(1);
-    await expect(selected.first()).toContainText(path === "/shares" ? "JMS-demo" : "旅行备用订阅");
-  });
-}
+test("management can select one resource type independently", async ({ page }) => {
+  await installBackend(page);
+  await page.goto("/archives");
+  await page.getByRole("button", { name: "筛选与批量管理", exact: true }).click();
+  const management = page.locator(".studio-management");
+  await management.getByRole("button", { name: "全选文件", exact: true }).click({ timeout: 1500 });
+  const selected = management.locator(".studio-management-item").filter({ has: page.locator(".nut-icon-checked") });
+  await expect(selected).toHaveCount(1);
+  await expect(selected.first()).toContainText("旧版手机配置");
+  await management.getByRole("button", { name: "取消文件全选", exact: true }).click();
+  await expect(selected).toHaveCount(0);
+  await management.getByRole("button", { name: "全选单条订阅", exact: true }).click();
+  await expect(selected).toHaveCount(1);
+  await expect(selected.first()).toContainText("旅行备用订阅");
+});
+
+test("sharing is gone from navigation, and its routes are not pages", async ({ page }) => {
+  await installBackend(page);
+  await page.goto("/subs");
+  await expect(page.getByRole("link", { name: "分享", exact: true })).toHaveCount(0);
+  await page.goto("/shares");
+  await expect(page.locator(".studio-card")).toHaveCount(0);
+  await expect(page.locator(".studio-detail-heading")).toHaveCount(0);
+});
