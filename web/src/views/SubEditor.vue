@@ -198,6 +198,14 @@
               :placeholder="$t(`editorPage.subConfig.basic.url.placeholder`)"
               type="text"
             />
+            <a
+              v-if="siteOrigin"
+              class="studio-site-link"
+              :href="siteOrigin"
+              target="_blank"
+              rel="noopener noreferrer"
+              >{{ t("studio.openSite") }} ↗</a
+            >
           </nut-form-item>
           <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='content'"
             v-else-if="form.source === 'local'"
@@ -222,36 +230,6 @@
                 :editor-language="form.editorLanguage"
                 @update:editor-language="setEditorLanguage"
               />
-            </div>
-          </nut-form-item>
-
-          <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='content'"
-            v-if="form.source === 'remote'"
-            :label="t('studio.updateMode')"
-            prop="updateMode"
-          >
-            <div class="radio-wrapper">
-              <UiSelect
-                :model-value="form.updateMode || 'auto'"
-                @update:model-value="form.updateMode = $event"
-                :label="t('studio.updateMode')"
-                :options="{auto:t('studio.updateAuto'),manual:t('studio.updateManual')}"
-              />
-            </div>
-          </nut-form-item>
-          <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='content'"
-            v-if="form.source === 'remote' && form.updateMode !== 'manual' && !form.noCache"
-            :label="t('studio.updateInterval')"
-            prop="updateInterval"
-          >
-            <div class="radio-wrapper">
-              <UiSelect
-                :model-value="form.updateInterval ? String(form.updateInterval) : 'default'"
-                @update:model-value="form.updateInterval = $event === 'default' ? '' : $event"
-                :label="t('studio.updateInterval')"
-                :options="updateIntervalOptions"
-              />
-              <p class="studio-field-note">{{ t('studio.updateIntervalHint') }}</p>
             </div>
           </nut-form-item>
 
@@ -559,17 +537,6 @@
   </div>
 
   <div class="bottom-btn-wrapper">
-    <nut-button v-if="isEditMode" v-ui-action v-tooltip="{content: $t('studio.deleteSub')}" :aria-label="$t('studio.deleteSub')" @click="confirmDelete" class="delete-btn btn" type="danger" shape="square">
-      <font-awesome-icon icon="fa-solid fa-trash-can" aria-hidden="true" />
-      {{ $t("studio.deleteSub") }}
-    </nut-button>
-    <nut-button v-if="editType === 'subs' && isEditMode" v-ui-action v-tooltip="{content: $t(form.source === 'local' ? 'studio.nodeQr' : 'studio.subQr')}" :aria-label="$t(form.source === 'local' ? 'studio.nodeQr' : 'studio.subQr')" @click="openQr" class="qr-btn btn" plain shape="square">
-      <font-awesome-icon icon="fa-solid fa-qrcode" aria-hidden="true" />
-    </nut-button>
-    <nut-button v-ui-action v-tooltip="{content: $t('studio.preview')}" :aria-label="$t('studio.preview')" @click="compare" class="compare-btn btn" plain shape="square">
-      <font-awesome-icon v-tooltip="{content: $t('studio.preview')}" icon="fa-solid fa-eye" />
-      {{ $t("editorPage.subConfig.btn.compare") }}
-    </nut-button>
     <nut-button v-ui-action v-tooltip="{content: $t('studio.save')}" :aria-label="$t('studio.save')"
       @click="submit"
       class="submit-btn btn"
@@ -580,21 +547,6 @@
       {{ $t("editorPage.subConfig.btn.save") }}
     </nut-button>
   </div>
-  <SubQrDialog
-    v-if="qrDraft"
-    :visible="true"
-    :sub="qrDraft"
-    :name="form.displayName || form.name"
-    @close="qrDraft = null"
-  />
-  <CompareTable
-    v-if="compareTableIsVisible"
-    :name="configName"
-    :compareData="compareData"
-    :showRefresh="true"
-    @closeCompare="closeCompare"
-    @refresh="refreshCompare"
-  />
   <icon-popup
     v-model:visible="iconPopupVisible"
     @setIcon="setIcon">
@@ -620,9 +572,6 @@
 import { useArtifactsStore } from "@/store/artifacts";
 import { useSubsApi } from "@/api/subs";
 import QuotaFields from "@/components/studio/QuotaFields.vue";
-import SubQrDialog from "@/components/studio/SubQrDialog.vue";
-import { useBackend } from "@/hooks/useBackend";
-import { openManagedDeleteDialog } from "@/utils/archive";
 import {
   getQuotaErrors,
   toQuota,
@@ -632,7 +581,6 @@ import {
 } from "@/utils/quota";
 import logoIcon from "@/assets/icons/logo.png";
 import logoRedIcon from "@/assets/icons/logo-red.png";
-import { usePopupRoute } from "@/hooks/usePopupRoute";
 import { useAppNotifyStore } from "@/store/appNotify";
 import { useGlobalStore } from "@/store/global";
 import { useSettingsStore } from '@/store/settings';
@@ -654,7 +602,6 @@ import {
 import { getEditorTabForValidationErrors } from "@/utils/editorTabValidation";
 import { initStores } from "@/utils/initApp";
 import draggable from "vuedraggable";
-import CompareTable from "@/views/CompareTable.vue";
 import ActionBlock from "@/views/editor/ActionBlock.vue";
 import CommonBlock from "@/views/editor/CommonBlock.vue";
 import ActionRadio from "@/views/editor/components/ActionRadio.vue";
@@ -984,30 +931,8 @@ const selectedSubsDisplay = computed(() => selectedSubs.value.replace(/^:\s*/, "
     form.ignoreFailedRemoteSub = nextValue;
     showSubFailureModePicker.value = false;
   };
-  const compareTableIsVisible = ref(false);
-  usePopupRoute(compareTableIsVisible);
-  const compareData = ref();
 
-let scrollTop = 0;
 const isInit = ref(false);
-const formatDuration = (seconds: number) =>
-  seconds % 3600 === 0
-    ? t("studio.hours", { n: seconds / 3600 })
-    : seconds % 60 === 0
-      ? t("studio.minutes", { n: seconds / 60 })
-      : t("studio.seconds", { n: seconds });
-const updateIntervalOptions = computed<Record<string, string>>(() => {
-  const fallback = Number(settingsStore.resourceCacheTtl) || 3600;
-  const options: Record<string, string> = {
-    default: t("studio.updateIntervalDefault", { value: formatDuration(fallback) }),
-  };
-  const values = [1800, 21600, 86400];
-  // A value set through the API still has to show up.
-  const current = Number(form.updateInterval);
-  if (current && !values.includes(current)) values.push(current);
-  for (const value of values) options[value] = formatDuration(value);
-  return options;
-});
 const ruleForm = ref<any>(null);
 const actionsChecked = reactive([]);
 const actionsList = reactive([]);
@@ -1230,28 +1155,6 @@ watch(
   { immediate: true },
 );
 
-const { env } = useBackend();
-const confirmDelete = () => {
-  const displayName = form.displayName || configName;
-  const onDelete = async (mode: DeleteMode) => {
-    const type = editType === "collections" ? "collection" : "sub";
-    if (await subsStore.deleteSub(type, configName, mode)) router.replace("/subs");
-  };
-  openManagedDeleteDialog({
-    enabled: Boolean(env.value?.feature?.archive),
-    managedTitle: t("archivePage.liveDelete.title"),
-    managedContent: t("archivePage.liveDelete.desc", { displayName }),
-    managedCancelText: t("archivePage.liveDelete.btn.archive"),
-    managedOkText: t("archivePage.liveDelete.btn.permanent"),
-    legacyTitle: t("subPage.deleteSub.title"),
-    legacyContent: t("subPage.deleteSub.desc", { displayName }),
-    legacyCancelText: t("subPage.deleteSub.btn.cancel"),
-    legacyOkText: t("subPage.deleteSub.btn.confirm"),
-    onArchive: () => onDelete("archive"),
-    onPermanent: () => onDelete("permanent"),
-  });
-};
-
 const addAction = (val) => {
   addItem(form, actionsList, actionsChecked, val, t);
 };
@@ -1268,129 +1171,21 @@ const toggleAction = (id) => {
   toggleItem(actionsList, id);
 };
 
-const closeCompare = () => {
-  document.querySelector("html").style["overflow-y"] = "";
-  document.querySelector("html").style.height = "";
-  document.body.style.height = "";
-  document.body.style["overflow-y"] = "";
-  (document.querySelector("#app") as HTMLElement).style["overflow-y"] = "";
-  (document.querySelector("#app") as HTMLElement).style.height = "";
-
-  compareTableIsVisible.value = false;
-
-  window.scrollTo({
-    top: scrollTop,
-    behavior: "instant" as any,
-  });
-
-  router.back();
-};
-const buildPreviewData = () => {
-  const data: any = JSON.parse(JSON.stringify(toRaw(form)));
-  data.process = actionsToProcess(data.process, actionsList, ignoreList);
-  if (data.ignoreFailedRemoteSub === "disabled") {
-    data.ignoreFailedRemoteSub = false;
-  }
-  if (editType === "collections") {
-    data.firstSubFlow = data.firstSubFlow !== false;
-  } else {
-    delete data.firstSubFlow;
-  }
-  data.tag = [
-    ...new Set(
-      (data.tag || "")
-        .split(",")
-        .map((item: string) => item.trim())
-        .filter((item: string) => item.length)
-    ),
-  ];
-  data.subscriptionTags = [
-    ...new Set(
-      (data.subscriptionTags || "")
-        .split(",")
-        .map((item: string) => item.trim())
-        .filter((item: string) => item.length)
-    ),
-  ];
-  delete data.quota;
-  actionsChecked.forEach((item) => {
-    if (!item[1]) {
-      const index = data.process.findIndex((i) => i.id === item[0]);
-      if (index > -1) {
-        data.process.splice(index, 1);
-      }
-    }
-  });
-  return data;
-};
-
-const qrDraft = ref<any>(null);
-const openQr = () => {
-  qrDraft.value = buildPreviewData();
-};
-
-const fetchCompareData = async () => {
-  Toast.loading("生成节点对比中...", {
-    id: "compare",
-    cover: true,
-    duration: 1500,
-  });
+// Only the origin is opened, so the path, query and token in the link never leave the page.
+const siteOrigin = computed(() => {
   try {
-    const data = buildPreviewData();
-    // if (configName !== "UNTITLED") {
-    //   await subsStore.fetchFlows(ref([data]).value);
-    // }
-    const type = editType === "collections" ? "collection" : "sub";
-    const res = await subsApi.compareSub(type, data);
-    if (res?.data?.status === "success") {
-      compareData.value = res.data.data;
-    } else {
-      compareData.value = null;
-    }
-  } catch (e) {
-    console.error(e);
-    compareData.value = null;
+    const first = String(form.url || "")
+      .split(/[\r\n]+/)
+      .map((line) => line.trim())
+      .find(Boolean)
+      ?.split("#")[0]
+      .trim();
+    const url = new URL(first);
+    return url.protocol === "https:" ? url.origin : "";
+  } catch {
+    return "";
   }
-  Toast.hide("compare");
-};
-
-const openComparePanel = () => {
-  scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
-  globalStore.setSavedPositions(route.path, { left: 0, top: scrollTop });
-
-  document.querySelector("html").style["overflow-y"] = "hidden";
-  document.querySelector("html").style.height = "100%";
-  document.body.style.height = "100%";
-  document.body.style["overflow-y"] = "hidden";
-  (document.querySelector("#app") as HTMLElement).style["overflow-y"] = "hidden";
-  (document.querySelector("#app") as HTMLElement).style.height = "100%";
-
-  compareTableIsVisible.value = true;
-};
-
-const compare = () => {
-  ruleForm.value.validate().then(async ({ valid, errors }: any) => {
-    if (!valid) {
-      focusValidationErrorTab(errors);
-      Dialog({
-        title: t(`editorPage.subConfig.pop.errorTitle`),
-        content: errors[0].message,
-        popClass: "auto-dialog",
-        noCancelBtn: true,
-        okText: t(`editorPage.subConfig.pop.errorBtn`),
-        // @ts-ignore
-        closeOnClickOverlay: true,
-      });
-      return;
-    }
-    await fetchCompareData();
-    openComparePanel();
-  });
-};
-
-const refreshCompare = async () => {
-  await fetchCompareData();
-};
+});
 
 const passThroughUAOn = computed(() => {
   return form.source === "remote" && form.passThroughUA;
@@ -2137,11 +1932,6 @@ const handleEditGlobalClick = () => {
     svg {
       margin-right: 4px;
     }
-  }
-
-  .compare-btn {
-    background: transparent;
-    width: 36%;
   }
 
   .submit-btn {
