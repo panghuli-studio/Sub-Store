@@ -127,14 +127,14 @@
             :scroll="true"
             v-bind="{
               animation: 200,
-              disabled: false,
+              disabled: sortSaving,
               delay: 200,
               chosenClass: 'chosensub',
               handle: 'div',
             }"
             @change="changeSort('files', files)"
             @start="handleDragStart(files)"
-            @end="handleDragEnd(files)"
+            @end="handleDragEnd"
           >
             <template #item="{ element }">
               <div :key="element.name" class="draggable-item">
@@ -201,7 +201,7 @@ import {getFileCategory} from '@/utils/fileCategory';
 import {useStudioStore} from '@/store/studio';
 import {watchEffect as studioWatchEffect} from 'vue';
 import { storeToRefs } from "pinia";
-import { ref, toRaw, onMounted, computed, watch } from "vue";
+import { ref, onMounted, computed, watch } from "vue";
 import draggable from "vuedraggable";
 
 import { useAppNotifyStore } from "@/store/appNotify";
@@ -284,7 +284,7 @@ const isDualColumnMode = computed(() => {
 });
 const touchStartY = ref(null);
 const touchStartX = ref(null);
-const sortFailed = ref(false);
+const sortSaving = ref(false);
 const hasUntagged = ref(false);
 const getTag = () => {
     return localStorage.getItem('file-tag') || 'all';
@@ -354,42 +354,35 @@ const refresh = () => {
   initStores(true, true, true);
 };
 
-let dragData = null;
+let dragData: any[] | null = null;
 const changeSort = async (subColl: "files", dataValue: any[]) => {
+  const previousOrder = dragData;
+  sortSaving.value = true;
   try {
-    let sortDataRes: any;
-
-    const nameSortArray = dataValue.map((k: { name: string }) => k.name);
-    // console.log(nameSortArray);
-    sortDataRes = await subApi.newSortSub(
-      subColl,
-      JSON.parse(JSON.stringify(toRaw(nameSortArray)))
-    );
-    // console.log(JSON.stringify(sortDataRes))
-    if (sortDataRes?.data?.status !== "success") {
-      sortFailed.value = true;
+    const nameSortArray = dataValue.map((file) => file.name);
+    const response = await subApi.newSortSub(subColl, nameSortArray);
+    if (response?.data?.status !== "success") {
+      if (previousOrder) files.value = previousOrder;
       showNotify({
         title: t("notify.sortsub.failed"),
         type: "danger",
-        content: JSON.stringify(sortDataRes),
+        content: JSON.stringify(response),
       });
     }
-  } catch (error) {
-    sortFailed.value = true;
-  }
-};
-
-const handleDragStart = (dataValue: any) => {
-  swipeDisabled.value = true;
-  dragData = dataValue.value;
-};
-
-const handleDragEnd = (dataValue: any) => {
-  if (sortFailed.value) {
-    dataValue.value = dragData;
-  } else {
+  } catch {
+    if (previousOrder) files.value = previousOrder;
+  } finally {
     dragData = null;
+    sortSaving.value = false;
   }
+};
+
+const handleDragStart = (dataValue: any[]) => {
+  swipeDisabled.value = true;
+  dragData = [...dataValue];
+};
+
+const handleDragEnd = () => {
   swipeDisabled.value = false;
 };
 

@@ -43,3 +43,27 @@ test('sorting crosses category boundaries in the unified list', async ({ page })
   expect(order).toHaveLength(5);
   expect(order.indexOf('Stash configuration')).toBeGreaterThan(order.indexOf('Stash nodes'));
 });
+
+test('a delayed failed cross-category sort restores the previous order', async ({ page }) => {
+  await installBackend(page);
+  let requested = false;
+  await page.route('**/api/sort/files', async route => {
+    requested = true;
+    await new Promise(resolve => setTimeout(resolve, 250));
+    await route.fulfill({ status: 503, json: { status: 'failed', error: { message: 'Sort unavailable' } } });
+  });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/files');
+  const cards = page.locator('.studio-card');
+  await expect(cards).toHaveCount(5);
+  const start = (await cards.first().boundingBox())!;
+  const target = (await cards.nth(3).boundingBox())!;
+  await page.mouse.move(start.x + 8, start.y + start.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(250);
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height - 4, { steps: 15 });
+  await expect(cards.first().getByRole('heading')).not.toHaveText('Stash configuration');
+  await page.mouse.up();
+  await expect.poll(() => requested).toBe(true);
+  await expect(cards.first().getByRole('heading')).toHaveText('Stash configuration');
+});
