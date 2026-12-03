@@ -86,3 +86,5 @@ UI_BACKEND_DATA="$(mktemp -d)" UI_BACKEND_PORT=4323 sh tests/check-live.sh
 - `GET /api/subs/manual-status` 返回各手动订阅的 `updatedAt` 和 `hasContent`。
 - 内容保存在数据键 `manualSubs`，与订阅记录分开，避免客户端整条写回时覆盖。改名随之迁移，删除订阅时清除。
 - 本地订阅改为仅手动的远程订阅时，原有内容直接作为上次内容（`updatedAt` 为空）。
+
+The approved application has no settings page: fixed dark style and Simplified Chinese, with standalone About navigation. Editors retain source/content, quota where applicable, and processing; display and request/output tabs are removed. Hidden metadata and request/output configuration survive edits unchanged.

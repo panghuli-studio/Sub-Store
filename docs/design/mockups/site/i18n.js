@@ -1,7 +1,7 @@
 export const I = {
  订阅二维码:'订阅二维码', 节点二维码:'节点二维码',
  notes:'交互说明', notesIntro:'本轮设计的范围、真实行为与待确认内容', skipContent:'跳到主要内容', appearanceDemo:'已模拟切换图标提示偏好；本轮演示继续展示提示', app:'Sub-Store', prototype:'交互设计稿', sample:'示例数据 · 不连接真实后端',
- files:'文件', subs:'订阅', shares:'分享', my:'设置', help:'图标说明',
+ files:'文件', subs:'订阅', shares:'分享', about:'关于', help:'图标说明',
  all:'全部', config:'完整配置', nodes:'节点文件', local:'本地', remote:'远程', collection:'组合订阅',
  filesIntro:'管理配置模板与节点文件', subsIntro:'管理订阅来源与组合订阅', sharesIntro:'管理对外分享链接与访问限制', myIntro:'后端连接、外观与数据管理', helpIntro:'同样的图标，在不同位置有明确的操作含义',
  refresh:'刷新列表', add:'新建条目', search:'搜索列表', theme:'切换深浅主题', helpOpen:'查看图标说明',

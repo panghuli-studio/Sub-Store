@@ -3,7 +3,7 @@ import { computed, ref, watch, nextTick, onMounted } from 'vue';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import * as icons from './icons.js';
 import IconButton from './IconButton.vue';
-import SettingsView from './SettingsView.vue';
+import AboutView from './AboutView.vue';
 import ResourceEditor from './ResourceEditor.vue';
 import ResourcePreview from './ResourcePreview.vue';
 import SubQrPanel from './SubQrPanel.vue';
@@ -11,19 +11,17 @@ import RefreshSplit from './RefreshSplit.vue'; import CardMenu from './CardMenu.
 import QRCode from 'qrcode';
 import { t, actionHelp } from './i18n.js';
 import { files as fileFixtures, lists } from './data.js';
-import { settingsCards } from './settings-data.js';
-const nav=[['subs','faLink'],['files','faLayerGroup'],['my','faGear']];
+const nav=[['subs','faLink'],['files','faLayerGroup'],['about','faCircleInfo']];
 const fullAppearance=ref({});
 const workspace=ref();
 const visibleNav=computed(()=>nav.filter(([key])=>!(key==='files'&&fullAppearance.value.istabBar2)&&!(key==='shares'&&fullAppearance.value.istabBar3)));
-const page=ref('files');const settingsKey=ref('');readHash();
-function readHash(){const [p,sub='']=location.hash.replace('#/','').split('/');const key=p==='settings'?'my':p;if(!['help','notes','shares',...nav.map(n=>n[0])].includes(key))return false;page.value=key;settingsKey.value=key==='my'&&([...settingsCards.map(([k])=>k),'about'].includes(sub))?sub:'';return true}
-const pageHash=()=>page.value==='my'?'settings'+(settingsKey.value?'/'+settingsKey.value:''):page.value;
+const page=ref('files');readHash();
+function readHash(){const key=location.hash.replace('#/','').split('/')[0];if(!['help','notes','shares',...nav.map(n=>n[0])].includes(key))return false;page.value=key;return true}
+const pageHash=()=>page.value;
 const narrowQuery=matchMedia('(max-width:700px)');const narrowMedia=ref(narrowQuery.matches);narrowQuery.addEventListener('change',e=>narrowMedia.value=e.matches);const narrow=computed(()=>narrowMedia.value||!!fullAppearance.value.useNarrowModeOnWideScreen);
-const settingsNav=computed(()=>settingsCards);const settingsPanel=computed(()=>settingsKey.value||'appearance');
 const params=new URLSearchParams(location.search);
 const reference=false;
-const theme=ref(params.get('theme')||'dark');
+const theme=ref('dark');
 const state=ref(params.get('state')||'ready');
 const query=ref('');const filter=ref('all');const single=ref(fullAppearance.value.listPageViewMode==='single-column');
 const subscriptions=ref(lists.subs.map(item=>({...item})));
@@ -46,14 +44,13 @@ const rows=computed(()=>{
  return source.filter(item=>(filter.value==='all'||item.type===filter.value)&&(!typeFilter.value||(item.itemType||item.type)===typeFilter.value)&&(!tagFilter.value||item.tag===tagFilter.value)&&(!query.value||[t(item.name),item.displayName,item.remark,item.tag].join(' ').toLowerCase().includes(query.value.toLowerCase())));
 });
 const disabled=computed(()=>state.value==='readonly');
-const isList=computed(()=>!['my','help','notes'].includes(page.value));
+const isList=computed(()=>!['about','help','notes'].includes(page.value));
 const stateKeys=['ready','loading','empty','error','disconnected','readonly'];
 let toastTimer;
 const notify=key=>{toast.value=t(key);clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.value='',2400)};
-function navigateFromChild(key){page.value=key;settingsKey.value='';location.hash='/'+(key==='my'?'settings':key)}
-function navigate(key){selectedIds.value=[];typeFilter.value='';tagFilter.value='';workspace.value?.navigate('/'+key);page.value=key;settingsKey.value='';location.hash='/'+(key==='my'?'settings':key);filter.value='all';query.value='';window.scrollTo(0,0)}
+function navigateFromChild(key){page.value=key;location.hash='/'+key}
+function navigate(key){selectedIds.value=[];typeFilter.value='';tagFilter.value='';workspace.value?.navigate('/'+key);page.value=key;location.hash='/'+key;filter.value='all';query.value='';window.scrollTo(0,0)}
 window.addEventListener('hashchange',()=>{if(readHash()){filter.value='all';query.value=''}});
-function openSetting(key){settingsKey.value=key;location.hash='/settings'+(key?'/'+key:'')}
 watch(theme,value=>{document.documentElement.dataset.theme=value;updateUrl()},{immediate:true});
 watch(state,()=>updateUrl());
 function updateUrl(){const q=new URLSearchParams({theme:theme.value,state:state.value});if(reference)q.set('reference','1');history.replaceState({},'',location.pathname+'?'+q.toString()+'#/'+pageHash())}
@@ -95,7 +92,6 @@ function download(value){const blob=new Blob([JSON.stringify(value,null,2)],{typ
 async function importResources(event){if(disabled.value)return;try{const file=event.target.files[0];const data=JSON.parse(await file.text());const array=Array.isArray(data)?data:[data];if(array.some(item=>!item||typeof item.name!=='string'))throw Error();currentSource.value.push(...array.map(item=>({...item,id:crypto.randomUUID(),type:item.type||'remote'})));notify('已导入到示例列表')}catch{notify('导入失败：需要包含名称的 JSON 配置')}event.target.value=''}
 function bulk(action){const targets=currentSource.value.filter(item=>selectedIds.value.includes(item.id));if(!targets.length)return notify('请先选择条目');if(action==='delete'){activeItem.value=null;return show('delete')}if(action==='export')return download(targets)}
 function reorder(from,to){if(from===null||from===to)return;const array=currentSource.value;array.splice(to,0,array.splice(from,1)[0]);dragIndex.value=null}
-function settingsChanged(event){const a=event.values.appearance||{};fullAppearance.value=a;if(event.section==='appearance')theme.value=document.documentElement.dataset.theme}
 const fileKinds={config:'完整配置',nodes:'节点文件',local:'普通文件'}; const fileIcons={config:'faCode',nodes:'faShareNodes',local:'faFileLines'}; function labelForIcon(type){if(page.value==='files')return fileKinds[type];return type==='remote'?'groupRemote':type==='collection'?'groupCollection':'groupLocal'}
 const dialogTitle=computed(()=>({listTools:'筛选与批量管理',editor:'editorTitle',preview:'previewTitle',share:'shareTitle',shareDetails:'shareTitle',flow:'流量详情',qr:(activeItem.value?.type==='local'||activeItem.value?.source==='local')?'nodeQr':'subQr',sub:'subTitle',delete:'deleteTitle',connection:'connectionTitle'})[dialogKind.value]||'editorTitle');
 onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
@@ -108,10 +104,9 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
   <aside class="sidebar">
    <a class="brand" href="#/files" @click.prevent="navigate('files')"><span class="brand-mark" aria-hidden="true">S</span><span>{{ t('app') }}</span></a>
    <nav :aria-label="t('app')">
-    <template v-for="[key,icon] in visibleNav" :key="key"><a :href="'#/'+(key==='my'?'settings':key)" class="nav-item" :aria-label="t(key)" :class="{active:page===key}" :aria-current="page===key&&key!=='my'?'page':undefined" @click.prevent="navigate(key)"><IconButton :label="key" :icon="icon" read-only no-tab /><span>{{ t(key) }}</span></a>
+    <template v-for="[key,icon] in visibleNav" :key="key"><a :href="'#/'+key" class="nav-item" :aria-label="t(key)" :class="{active:page===key}" :aria-current="page===key&&key!=='about'?'page':undefined" @click.prevent="navigate(key)"><IconButton :label="key" :icon="icon" read-only no-tab /><span>{{ t(key) }}</span></a>
     </template>
    </nav>
-   <a v-if="page==='my'" class="nav-item" href="#/settings/about" @click.prevent="openSetting('about')">关于</a>
    <span class="sidebar-version">{{ t('version') }}</span>
   </aside>
   <main id="main" tabindex="-1" :class="{'full-workspace':reference&&!['help','notes'].includes(page)}">
@@ -141,7 +136,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
     </section>
     <section v-else class="state-panel"><h2>{{ t('noSearch') }}</h2><p>{{ t('noSearchBody') }}</p></section>
    </template>
-   <SettingsView v-else-if="page==='my'" :active="settingsPanel" :cards="settingsNav" :narrow="narrow" @select="openSetting" @back="openSetting('')" @change="settingsChanged" @navigate="navigate" />
+   <AboutView v-else-if="page==='about'" />
    <section v-else-if="page==='help'" class="help-page">
     <p class="help-note">{{ t('helpProposal') }}</p>
     <div class="help-head"><span>{{ t('context') }}</span><span>{{ t('action') }}</span><span>{{ t('explanation') }}</span></div>
@@ -150,7 +145,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
    <section v-else class="notes-page"><p class="lead">{{ t('noteLead') }}</p><article v-for="[heading,body] in [['coverage','coverageBody'],['facts','factsBody'],['proposals','proposalBody'],['review','reviewBody']]" :key="heading"><h2>{{ t(heading) }}</h2><p>{{ t(body) }}</p></article></section>
   </main>
  </div>
- <nav class="mobile-nav" :aria-label="t('app')"><a v-for="[key,icon] in visibleNav" :key="key" :href="'#/'+(key==='my'?'settings':key)" :class="{active:page===key}" @click.prevent="navigate(key)"><FontAwesomeIcon :icon="icons[icon]" aria-hidden="true" /><span>{{ t(key) }}</span></a></nav>
+ <nav class="mobile-nav" :aria-label="t('app')"><a v-for="[key,icon] in visibleNav" :key="key" :href="'#/'+key" :class="{active:page===key}" @click.prevent="navigate(key)"><FontAwesomeIcon :icon="icons[icon]" aria-hidden="true" /><span>{{ t(key) }}</span></a></nav>
  <div v-if="toast" class="toast" role="status"><FontAwesomeIcon :icon="icons.faCheck" aria-hidden="true" />{{ toast }}</div>
  <dialog ref="dialog" aria-labelledby="resource-dialog-title" :class="{'wide-dialog':dialogKind==='preview'}" @close="dialogKind=''" @click="event=>event.target===dialog&&close()">
   <div v-if="toast" class="dialog-toast" role="status">{{ toast }}</div>

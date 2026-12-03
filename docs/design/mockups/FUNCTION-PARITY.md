@@ -42,3 +42,5 @@
 此处是示例数据预览。设置和示例数据在浏览器本地保存；不连接生产，不校验真实外部后端，不执行远程订阅下载、节点转换或云端操作。需要真实服务的操作会提示预览边界。正式实现仍须进行真实测试环境 API 验收，不可据此宣称后端执行成功。
 
 主题与语言是设置页仅有的两个选择项。界面使用已确认的固定样式，不提供旧皮肤；关于页仅介绍现存功能和真实版本，保留本仓库与上游链接。
+
+Current scope: settings and theme/language switching are removed. About is independent. Display information and request/output editor tabs are removed; existing metadata and request/output values remain effective and are preserved when saving.
