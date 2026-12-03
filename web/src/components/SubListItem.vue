@@ -1,125 +1,94 @@
 <template>
-  <article
-    @click="onCardClick"
-    class="studio-card studio-card-sub"
-    :class="{
-      'studio-simple': appearanceSetting.isSimpleMode,
-      'studio-actions-compact':
-        appearanceSetting.actionButtonsDisplayMode === 'compact',
-    }"
+  <ListCard
+    variant="sub"
+    :title="displayName"
+    :type-label="typeLabel"
+    :footer-label="t('studio.groupSub')"
+    :detail="cardDetailLine"
+    :icon="cardIcon"
+    :icon-fit="iconFit"
+    :icon-gray="!isIconColor"
+    :symbol-tone="
+      props.type === 'collection' || props.sub.source === 'remote'
+        ? 'group'
+        : undefined
+    "
+    :placeholder-icon="
+      props.type === 'collection'
+        ? 'layer-group'
+        : props.sub.source === 'remote'
+          ? 'globe'
+          : 'file-lines'
+    "
+    :placeholder-label="t('studio.preview')"
+    :title-disabled="props.disabled"
+    open-on-card-click
+    compact-actions
+    @open="onClickEdit"
+    @symbol="compareSub"
   >
-    <div
-      v-if="
-        appearanceSetting.subProgressStyle === 'background' &&
-        typeof flow === 'object' &&
-        flow.progress
-      "
-      class="studio-progress"
-      :style="{ width: Math.min(100, flow.progress * 100) + '%' }"
-    />
-    <div class="studio-card-main">
+    <template #background>
       <div
-        v-if="appearanceSetting.isShowIcon"
-        class="studio-symbol"
-        :style="{
-          '--studio-icon-fit': iconFit,
-          filter: isIconColor ? undefined : 'grayscale(1)',
-        }"
-        :class="{
-          'studio-symbol-blue': false,
-          'studio-symbol-group':
-            props.type === 'collection' || props.sub.source === 'remote',
-        }"
-      >
-        <nut-avatar
-          v-if="props[props.type].icon || appearanceSetting.isDefaultIcon"
-          :url="rewriteGithubUrl(props[props.type].icon || icon)"
-          :size="44"
-        /><UiIconButton
-          v-else
-          :label="t('studio.preview')"
-          :icon="
-            props.type === 'collection'
-              ? 'layer-group'
-              : props.sub.source === 'remote'
-                ? 'globe'
-                : 'file-lines'
-          "
-          @activate="compareSub"
-        />
-      </div>
-      <div class="studio-card-content">
-        <h2>
-          <UiButton class="studio-card-title" :disabled="props.disabled" @click="onClickEdit">{{
-            displayName
-          }}</UiButton>
-        </h2>
-        <p class="studio-card-type">
-          {{
-            props.type === "collection"
-              ? t("specificWord.collectionSub")
-              : props.sub.source === "remote"
-                ? t("studio.remote")
-                : t("studio.local")
-          }}
-        </p>
-        <p v-if="isManual" class="studio-card-update">
-          {{
-            manualUpdatedAt
-              ? t("studio.manualUpdatedAt", { time: manualUpdatedAt })
-              : t("studio.manualNever")
-          }}
-        </p>
-        <p v-if="cardDetailLine" class="studio-card-detail" :title="cardDetailLine">
-          {{ cardDetailLine }}
-        </p>
-      </div>
-    </div>
-    <div class="studio-card-footer">
-      <span>{{ t("studio.groupSub") }}</span>
-      <div class="studio-card-actions">
-        <span
-          class="studio-refresh"
-          :class="{ spinning: updating }"
-          :aria-busy="updating"
-          ><UiIconButton
-            :label="isManual ? t('studio.manualRefresh') : t('studio.refresh')"
-            icon="arrows-rotate"
-            :disabled="props.disabled"
-            @activate="
-              isManual
-                ? onClickManualUpdate()
-                : props.type === 'sub'
-                  ? onClickRefresh()
-                  : refreshCollection()
-            " /></span
-        ><AutoUpdatePill
-          v-if="props.type === 'sub' && props.sub.source === 'remote'"
-          :update-mode="autoMode"
-          :update-interval="autoInterval"
-          :disabled="props.disabled || autoSaving"
-          @update="onAutoUpdate"
-        /><UiIconButton
-          :label="t('studio.preview')"
-          icon="eye"
+        v-if="
+          appearanceSetting.subProgressStyle === 'background' &&
+          typeof flow === 'object' &&
+          flow.progress
+        "
+        class="studio-progress"
+        :style="{ width: Math.min(100, flow.progress * 100) + '%' }"
+      />
+    </template>
+    <template #status>
+      <p v-if="isManual" class="studio-card-update">
+        {{
+          manualUpdatedAt
+            ? t("studio.manualUpdatedAt", { time: manualUpdatedAt })
+            : t("studio.manualNever")
+        }}
+      </p>
+    </template>
+    <template #actions>
+      <span
+        class="studio-refresh"
+        :class="{ spinning: updating }"
+        :aria-busy="updating"
+        ><UiIconButton
+          :label="isManual ? t('studio.manualRefresh') : t('studio.refresh')"
+          icon="arrows-rotate"
           :disabled="props.disabled"
-          @activate="compareSub"
-        /><UiIconButton
-          v-if="props.type === 'sub'"
-          :label="t(props.sub.source === 'local' ? 'studio.nodeQr' : 'studio.subQr')"
-          icon="qrcode"
-          :disabled="props.disabled"
-          @activate="qrIsVisible = true"
-        /><UiIconButton
-          :label="t('studio.deleteSub')"
-          icon="trash-can"
-          danger
-          :disabled="props.disabled"
-          @activate="onClickDelete"
-        />
-      </div>
-    </div>
-  </article>
+          @activate="
+            isManual
+              ? onClickManualUpdate()
+              : props.type === 'sub'
+                ? onClickRefresh()
+                : refreshCollection()
+          " /></span
+      ><AutoUpdatePill
+        v-if="props.type === 'sub' && props.sub.source === 'remote'"
+        :update-mode="autoMode"
+        :update-interval="autoInterval"
+        :disabled="props.disabled || autoSaving"
+        @update="onAutoUpdate"
+      /><UiIconButton
+        :label="t('studio.preview')"
+        icon="eye"
+        :disabled="props.disabled"
+        @activate="compareSub"
+      /><UiIconButton
+        v-if="props.type === 'sub'"
+        :label="t(props.sub.source === 'local' ? 'studio.nodeQr' : 'studio.subQr')"
+        icon="qrcode"
+        :disabled="props.disabled"
+        @activate="qrIsVisible = true"
+      /><UiIconButton
+        :label="t('studio.deleteSub')"
+        icon="trash-can"
+        danger
+        :disabled="props.disabled"
+        @activate="onClickDelete"
+      />
+    </template>
+  </ListCard>
 
   <SubQrDialog
     v-if="qrIsVisible"
@@ -140,34 +109,28 @@
 </template>
 <script lang="ts" setup>
 import service from "@/api";
-import { Dialog, Toast } from "@nutui/nutui";
+import { Toast } from "@nutui/nutui";
 import dayjs from "dayjs";
 import { storeToRefs } from "pinia";
-import { computed, createVNode, ref, toRaw, watch } from "vue";
-import { copyText } from "@/utils/clipboard";
+import { computed, ref, toRaw, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 
 import { useSubsApi } from "@/api/subs";
 import { isManualSub } from "@/utils/manualUpdate";
 import logoIcon from "@/assets/icons/logo.png";
-import logoRedIcon from "@/assets/icons/logo-red.png";
-import PreviewPanel from "@/components/PreviewPanel.vue";
 import AutoUpdatePill from "@/components/studio/AutoUpdatePill.vue";
+import ListCard from "@/components/studio/ListCard.vue";
 import SubQrDialog from "@/components/studio/SubQrDialog.vue";
 import { useBackend } from "@/hooks/useBackend";
-import { useHostAPI } from "@/hooks/useHostAPI";
 import { usePopupRoute } from "@/hooks/usePopupRoute";
 import { useAppNotifyStore } from "@/store/appNotify";
 import { useGlobalStore } from "@/store/global";
 import { useSettingsStore } from "@/store/settings";
 import { useSubsStore } from "@/store/subs";
 import { getString } from "@/utils/flowTransfer";
-import { createGithubProxyUrlRewriter } from "@/utils/githubProxy";
 import { resolveImageFit } from "@/utils/iconFit";
-import { isMobile } from "@/utils/isMobile";
 import { openManagedDeleteDialog } from "@/utils/archive";
-import { downloadBlobResponse } from "@/utils/download";
 import CompareTable from "@/views/CompareTable.vue";
 
 const props = defineProps<{
@@ -175,25 +138,18 @@ const props = defineProps<{
   sub?: Sub;
   collection?: Collection;
   disabled?: boolean;
-  isDualColumn?: boolean;
 }>();
-const emit = defineEmits(["update:visible"]);
 
 const { t } = useI18n();
 
 const { env } = useBackend();
 
-// console.log('props.disabled')
-// console.log(props.disabled)
 let scrollTop = 0;
 
 const qrIsVisible = ref(false);
 const compareTableIsVisible = ref(false);
 usePopupRoute(compareTableIsVisible);
 
-const moreAction = ref();
-const swipe = ref();
-const swipeIsOpen = ref(false);
 const compareData = ref();
 const router = useRouter();
 const route = useRoute();
@@ -201,20 +157,10 @@ const globalStore = useGlobalStore();
 const subsStore = useSubsStore();
 const subsApi = useSubsApi();
 const settingsStore = useSettingsStore();
-const { appearanceSetting, githubProxy, githubProxyRegex } =
-  storeToRefs(settingsStore);
+const { appearanceSetting } = storeToRefs(settingsStore);
 
-const {
-  isFlowFetching,
-  // isSimpleMode,
-  // isLeftRight,
-  // isIconColor,
-  // isSimpleReicon,
-  // isDefaultIcon,
-  // subProgressStyle,
-} = storeToRefs(globalStore);
+const { isFlowFetching } = storeToRefs(globalStore);
 const { showNotify } = useAppNotifyStore();
-const { currentUrl: host } = useHostAPI();
 
 const displayName =
   props[props.type].displayName ||
@@ -222,7 +168,6 @@ const displayName =
   props[props.type].name;
 
 const name = props[props.type].name;
-const tag = props[props.type].tag;
 const remark = props[props.type].remark;
 const remarkText = computed(() => {
   if (remark) {
@@ -231,43 +176,20 @@ const remarkText = computed(() => {
     return "";
   }
 });
-const shouldInlineRemarkInSecondLine = computed(() => {
-  return Boolean(
-    props.isDualColumn &&
-    appearanceSetting.value.isSimpleMode &&
-    remarkText.value &&
-    appearanceSetting.value.isSimpleShowRemark,
-  );
-});
-const isDualNonSimpleMode = computed(() => {
-  return Boolean(props.isDualColumn && !appearanceSetting.value.isSimpleMode);
-});
 const { flows } = storeToRefs(subsStore);
 
-const icon = computed(() => {
-  return appearanceSetting.value.isDefaultIcon ? logoIcon : logoRedIcon;
+const cardIcon = computed(() => {
+  const own = props[props.type].icon;
+  if (own) return own;
+  return appearanceSetting.value.isDefaultIcon ? logoIcon : "";
 });
-const avatarSize = computed(() => {
-  if (appearanceSetting.value.isSimpleMode) return "36";
-  return props.isDualColumn ? "40" : "48";
-});
-const itemPadding = computed(() => {
-  if (appearanceSetting.value.isSimpleMode) return "9px";
-  return props.isDualColumn ? "12px" : "16px";
-});
-const imageMarginTop = computed(() => {
-  if (appearanceSetting.value.isSimpleMode) return "5px";
-  return props.isDualColumn ? "2px" : "0";
-});
-const githubUrlRewriter = computed(() => {
-  return createGithubProxyUrlRewriter(
-    githubProxy.value,
-    githubProxyRegex.value,
-  );
-});
-const rewriteGithubUrl = (url?: string | null) => {
-  return githubUrlRewriter.value(url);
-};
+const typeLabel = computed(() =>
+  props.type === "collection"
+    ? t("specificWord.collectionSub")
+    : props.sub.source === "remote"
+      ? t("studio.remote")
+      : t("studio.local"),
+);
 
 const isIconColor = computed(() => {
   return props[props.type].isIconColor !== false;
@@ -303,16 +225,6 @@ const collectionDetail = computed(() => {
       ", ",
     )} | ${t("subPage.collectionItem.contain")}: ${displayNameList.join(", ")}`;
   }
-});
-const appendRemarkToSimpleDetailLine = (value: string) => {
-  if (!shouldInlineRemarkInSecondLine.value) {
-    return value;
-  }
-
-  return [value, remarkText.value].filter(Boolean).join(" · ");
-};
-const simpleCollectionDetailLine = computed(() => {
-  return appendRemarkToSimpleDetailLine(collectionDetail.value);
 });
 
 const flow = computed(() => {
@@ -464,48 +376,6 @@ const flow = computed(() => {
     };
   }
 });
-const simpleSubDetailLine = computed(() => {
-  if (props.type !== "sub") {
-    return "";
-  }
-
-  if (typeof flow.value === "string") {
-    return appendRemarkToSimpleDetailLine(flow.value);
-  }
-
-  const baseLine = flow.value.secondLine
-    ? `${flow.value.firstLine} · ${flow.value.secondLine}`
-    : flow.value.firstLine;
-
-  return appendRemarkToSimpleDetailLine(baseLine);
-});
-const nonSimpleLineTitle = computed(() => {
-  return props.type === "sub" && typeof flow.value === "object"
-    ? flow.value.planName
-    : undefined;
-});
-const nonSimplePrimaryLine = computed(() => {
-  if (props.type === "collection") {
-    return collectionDetail.value;
-  }
-
-  if (typeof flow.value === "string") {
-    return flow.value;
-  }
-
-  return flow.value.firstLine;
-});
-const nonSimpleSecondLine = computed(() => {
-  if (props.type === "collection") {
-    return remarkText.value;
-  }
-
-  if (typeof flow.value === "string") {
-    return remarkText.value;
-  }
-
-  return [flow.value.secondLine, remarkText.value].filter(Boolean).join(" · ");
-});
 
 const cardDetailLine = computed(() => {
   const showRemark = !appearanceSetting.value.isSimpleMode || appearanceSetting.value.isSimpleShowRemark;
@@ -535,25 +405,6 @@ const closeCompare = () => {
   });
 
   router.back();
-};
-
-const appOpenBtnVisible = computed(() => {
-  return (
-    props.type === "sub" && typeof flow.value === "object" && flow.value?.appUrl
-  );
-});
-
-const itemMenuVisible = ref(false);
-
-const switchItemMenuVisible = () => {
-  itemMenuVisible.value = !itemMenuVisible.value;
-};
-
-const openAppUrl = () => {
-  console.log("flow", flow.value);
-  if (typeof flow.value === "object" && flow.value?.appUrl) {
-    window.open(flow.value.appUrl);
-  }
 };
 
 const fetchCompareData = async (data?: any) => {
@@ -623,57 +474,6 @@ const refreshCompare = async () => {
     Toast.hide("compare");
   }
 };
-const swipeClose = () => {
-  swipe.value?.close();
-};
-const swipeController = () => {
-  if (swipeIsOpen.value) {
-    swipe.value?.close();
-    swipeIsOpen.value = false;
-    if (moreAction.value) moreAction.value.style.transform = "rotate(0deg)";
-
-    document.removeEventListener("click", handleGlobalClick);
-  } else {
-    if (appearanceSetting.value.isLeftRight) {
-      swipe.value?.open("right");
-      setTimeout(() => {
-        swipeIsOpen.value = true;
-        setTimeout(() => {
-          document.addEventListener("click", handleGlobalClick);
-        }, 10);
-      }, 100);
-    } else {
-      swipe.value?.open("left");
-      setTimeout(() => {
-        swipeIsOpen.value = true;
-        if (moreAction.value)
-          moreAction.value.style.transform = "rotate(180deg)";
-
-        setTimeout(() => {
-          document.addEventListener("click", handleGlobalClick);
-        }, 10);
-      }, 100);
-    }
-  }
-};
-
-const handleGlobalClick = (event) => {
-  const swipeRightEl = document.querySelector(".nut-swipe__right");
-  const swipeLeftEl = document.querySelector(".nut-swipe__left");
-
-  if (
-    (swipeRightEl && swipeRightEl.contains(event.target)) ||
-    (swipeLeftEl && swipeLeftEl.contains(event.target))
-  ) {
-    return;
-  }
-
-  swipe.value?.close();
-  swipeIsOpen.value = false;
-  if (moreAction.value) moreAction.value.style.transform = "rotate(0deg)";
-
-  document.removeEventListener("click", handleGlobalClick);
-};
 
 const isArchiveEnabled = computed(() => {
   return env.value?.feature?.archive;
@@ -682,147 +482,6 @@ const isArchiveEnabled = computed(() => {
 const onDeleteConfirm = async (mode: DeleteMode = "permanent") => {
   await subsStore.deleteSub(props.type, name, mode);
   // Notify.danger(t('subPage.deleteSub.succeedNotify'), { duration: 1500 });
-};
-
-const ismove = ref(false);
-
-const setIsMoveOpen = () => {
-  ismove.value = true;
-
-  setTimeout(() => {
-    swipeIsOpen.value = true;
-    if (moreAction.value) moreAction.value.style.transform = "rotate(180deg)";
-  }, 100);
-
-  setTimeoutTF();
-};
-
-const setIsMoveClose = () => {
-  ismove.value = true;
-  swipeIsOpen.value = false;
-  setTimeoutTF();
-};
-
-// 增加延迟防止打开时 触发不了
-const setTimeoutTF = () => {
-  setTimeout(() => {
-    ismove.value = false;
-  }, 200);
-};
-
-const handleContentClick = (event) => {
-  event.stopPropagation();
-
-  if (swipeIsOpen.value) {
-    swipe.value?.close();
-    swipeIsOpen.value = false;
-    if (moreAction.value) moreAction.value.style.transform = "rotate(0deg)";
-    return;
-  }
-
-  if (!ismove.value) {
-    openPreviewPanel();
-  }
-};
-
-const openPreviewPanel = () => {
-  if (ismove.value) return;
-  Dialog({
-    title: t("subPage.previewTitle"),
-    content: createVNode(PreviewPanel, {
-      name,
-      displayName,
-      type: props.type,
-      general: t("subPage.panel.general"),
-      notify: t("subPage.copyNotify.succeed"),
-      includeUnsupportedProxyLabel: t(
-        "subPage.panel.options.includeUnsupportedProxy",
-      ),
-      prettyYamlLabel: t("subPage.panel.options.prettyYaml"),
-      noFlowLabel: t("subPage.panel.options.noFlow"),
-      displayPreviewInWebPageLabel: t(
-        "moreSettingPage.displayPreviewInWebPage",
-      ),
-      tipsTitle: t(`subPage.panel.tips.title`),
-      tipsContent: `${t("subPage.panel.tips.content")}\n${t(
-        "syncPage.addArtForm.includeUnsupportedProxy.tips.content",
-      )}`,
-      desc: t(`subPage.panel.tips.desc`),
-      tipsOkText: t(`subPage.panel.tips.ok`),
-      tipsCancelText: t(`subPage.panel.tips.cancel`),
-    }),
-    onOpened: () => swipe.value?.close(),
-    popClass: "auto-dialog",
-    // @ts-ignore
-    closeOnClickOverlay: true,
-    noOkBtn: true,
-    noCancelBtn: true,
-    closeOnPopstate: true,
-    lockScroll: false,
-  });
-};
-const closeExpandedMenu = () => {
-  swipe.value?.close();
-  swipeIsOpen.value = false;
-  itemMenuVisible.value = false;
-  if (moreAction.value) moreAction.value.style.transform = "rotate(0deg)";
-  document.removeEventListener("click", handleGlobalClick);
-};
-
-const onClickCopyConfig = async () => {
-  // 移除 swipeController() 调用，保持左滑状态
-  let data: Sub | Collection;
-  switch (props.type) {
-    case "sub":
-      data = JSON.parse(JSON.stringify(toRaw(props.sub)));
-      break;
-    case "collection":
-      data = JSON.parse(JSON.stringify(toRaw(props.collection)));
-      break;
-  }
-  data.name += `-copy${~~(Math.random() * 10000)}`;
-
-  Toast.loading(t("subPage.copyConfigNotify.loading"), { id: "copyConfig" });
-  await subsApi.createSub(`${props.type}s`, data);
-  await subsStore.fetchSubsData();
-  Toast.hide("copyConfig");
-  showNotify({ title: t("subPage.copyConfigNotify.succeed") });
-  closeExpandedMenu();
-};
-const onClickExport = async () => {
-  Toast.loading(t("subPage.exportConfigNotify.loading"), {
-    id: "exportConfig",
-  });
-  try {
-    downloadBlobResponse(
-      await subsApi.exportOne(props.type, name),
-      `sub-store_${props.type}_${name}.json`,
-    );
-    showNotify({ title: t("subPage.exportConfigNotify.succeed") });
-  } catch (e) {
-    console.error(e);
-    showNotify({
-      type: "danger",
-      title: t("subPage.exportConfigNotify.failed", {
-        e: e instanceof Error ? e.message : e,
-      }),
-    });
-  } finally {
-    Toast.hide("exportConfig");
-    closeExpandedMenu();
-  }
-};
-
-// The whole card opens the editor; the title button is the keyboard path.
-const onCardClick = (event: MouseEvent) => {
-  const target = event.target as HTMLElement;
-  if (
-    props.disabled ||
-    target.closest("button, a, .studio-card-actions") ||
-    window.getSelection()?.toString()
-  )
-    return;
-  onClickEdit();
 };
 
 const onClickEdit = () => {
@@ -843,23 +502,6 @@ const onClickDelete = () => {
     onArchive: () => onDeleteConfirm("archive"),
     onPermanent: () => onDeleteConfirm("permanent"),
   });
-};
-
-const onClickCopyLink = async () => {
-  const url = `${host.value}/download/${
-    props.type === "collection" ? "collection/" : ""
-  }${encodeURIComponent(name)}`;
-
-  try {
-    await copyText(url);
-    showNotify({
-      title: t("subPage.copyNotify.succeed"),
-    });
-  } catch (error) {
-    Toast.fail(
-      t("subPage.copyNotify.failed", { e: error?.message ?? String(error) }),
-    );
-  }
 };
 
 const refreshCollection = async () => {
@@ -979,300 +621,3 @@ const refreshSubFlowsIfNeeded = async () => {
 };
 
 </script>
-
-<style lang="scss" scoped>
-.sub-item-swipe {
-  position: relative;
-  display: block;
-  min-width: 0;
-}
-
-.sub-item-customer-icon {
-  :deep(img) {
-    & {
-      opacity: 0.8;
-      filter: brightness(var(--img-brightness));
-    }
-  }
-}
-
-.sub-item-wrapper {
-  line-height: 1.4;
-  margin-left: auto;
-  margin-right: auto;
-  border-radius: var(--item-card-radios);
-  display: flex;
-  min-width: 0;
-  background: var(--card-color);
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  :deep(.nut-avatar) {
-    flex-shrink: 0;
-    width: 56px;
-    height: 56px;
-    margin-right: 15px;
-    border-radius: 12px;
-
-    img {
-      object-fit: var(--icon-fit, cover);
-      border-radius: 10px;
-    }
-  }
-
-  > .sub-item-content {
-    z-index: 1;
-    flex: 1;
-    min-width: 0;
-    line-height: 1.6;
-    display: flex;
-    flex-direction: column;
-
-    .sub-item-title-wrapper {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 2px;
-
-      .sub-item-title {
-        flex: 1 1 auto;
-        min-width: 0;
-        display: flex;
-        align-items: center;
-        gap: 3px;
-        white-space: nowrap;
-        overflow: hidden;
-        font-size: 16px;
-        color: var(--primary-text-color);
-        vertical-align: middle;
-      }
-      .sub-item-name {
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .app-url {
-        font-size: 14px !important;
-        margin: 0 2px;
-      }
-      .tag {
-        display: inline-flex;
-        flex: 0 0 auto;
-        margin: 0 1px;
-
-        :deep(.nut-tag) {
-          padding: 2px 3px;
-          font-size: 11px;
-          line-height: 1.2;
-        }
-      }
-      .sub-item-menu {
-        position: relative;
-        top: 0;
-        // background: var(--card-color);
-        padding: 4px 0;
-        border-radius: var(--item-card-radios);
-        display: flex;
-        align-items: center;
-        flex-shrink: 0;
-        &.simple-mode {
-          position: relative;
-          top: 8px;
-        }
-      }
-      .compare-sub-link,
-      .public-link-action,
-      .copy-sub-link,
-      .refresh-sub-flow {
-        background-color: transparent;
-        border: none;
-        padding: 11px 6px;
-        margin: -11px 0;
-        cursor: pointer;
-        display: inline-flex;
-        justify-content: center;
-        align-items: center;
-        svg {
-          width: 16px;
-          height: 16px;
-          color: var(--comment-text-color);
-        }
-      }
-
-      button {
-        white-space: nowrap;
-      }
-
-      div {
-        display: flex;
-        align-items: center;
-      }
-    }
-
-    .sub-item-detail {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-      line-clamp: 3;
-      word-wrap: break-word;
-      word-break: break-all;
-      overflow: hidden;
-      margin-top: 4px;
-      font-size: 12px;
-      color: var(--comment-text-color);
-
-      span {
-        display: block;
-        line-height: 1.8;
-      }
-    }
-    .sub-item-remark {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-      word-wrap: break-word;
-      word-break: break-all;
-      overflow: hidden;
-      margin-top: 4px;
-      font-size: 12px;
-      color: var(--comment-text-color);
-
-      span {
-        display: block;
-        line-height: 1.5;
-      }
-    }
-
-    .sub-item-detail-isSimple {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 1;
-      line-clamp: 1;
-      word-wrap: break-word;
-      word-break: break-all;
-      overflow: hidden;
-      font-size: 12px;
-      margin-top: 2px;
-      max-width: 80%;
-      color: var(--comment-text-color);
-      span {
-        display: block;
-        line-height: 1.5;
-      }
-    }
-  }
-  .progress {
-    opacity: 0.5;
-    z-index: 0;
-    border-radius: var(--item-card-radios);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 0%;
-    height: 100%;
-    background: var(--primary-color);
-  }
-}
-
-.sub-item-swipe.is-dual-column {
-  .sub-item-wrapper {
-    :deep(.nut-avatar) {
-      margin-right: 12px;
-    }
-
-    > .sub-item-content {
-      .sub-item-title-wrapper {
-        align-items: flex-start;
-        gap: 6px;
-      }
-
-      .sub-item-title {
-        font-size: 15px;
-      }
-
-      .sub-item-detail {
-        -webkit-line-clamp: 1;
-        line-clamp: 1;
-      }
-
-      .sub-item-remark {
-        -webkit-line-clamp: 1;
-        line-clamp: 1;
-      }
-
-      .dual-non-simple-second-line {
-        min-height: 18px;
-      }
-
-      .sub-item-detail-isSimple {
-        max-width: 100%;
-      }
-    }
-  }
-}
-
-.sub-item-swipe {
-  -webkit-user-select: none;
-  user-select: none;
-  :deep(.nut-swipe__left) {
-    .sub-item-swipe-btn-wrapper {
-      padding-left: 24px;
-    }
-  }
-
-  :deep(.nut-swipe__right),
-  :deep(.nut-swipe__left) {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    z-index: 10;
-
-    .sub-item-swipe-btn-wrapper {
-      padding-left: 14px;
-
-      &:last-child {
-        padding-right: 14px;
-      }
-
-      .sub-item-swipe-btn {
-        border-radius: 50%;
-        height: 46px;
-        width: 44px;
-      }
-    }
-  }
-}
-
-.desc-about {
-  display: block;
-  padding: 100px 30px 350px;
-  color: var(--comment-text-color);
-  font-size: 12px;
-  line-height: 20px;
-  margin-top: 8px;
-  margin-bottom: 20px;
-  text-align: left;
-}
-
-.desc-about span {
-  display: inline-block;
-  padding: 6px 0 0 0;
-}
-
-.desc-title a,
-.desc-about a {
-  color: var(--primary-color);
-}
-
-.subs-list-wrapper {
-  margin-bottom: 36px;
-  position: relative;
-}
-
-.sub-img-wrappers {
-  display: flex;
-  align-items: center;
-}
-</style>

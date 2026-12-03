@@ -148,7 +148,6 @@
                   :name="element.name"
                   @edit="onClickEdit"
                   :disabled="swipeDisabled"
-                  :is-dual-column="isDualColumnMode"
                 />
               </div>
             </template>
