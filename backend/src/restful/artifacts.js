@@ -1,4 +1,5 @@
 import $ from '@/core/app';
+import mime from 'mime-types';
 
 import {
     ARTIFACT_REPOSITORY_KEY,
@@ -49,6 +50,7 @@ export default function register($app) {
 
     // RESTful APIs
     $app.get('/api/artifacts/restore', restoreArtifacts);
+    $app.get('/api/artifact/:name/download', downloadArtifact);
 
     $app.route('/api/artifacts')
         .get(getAllArtifacts)
@@ -166,6 +168,81 @@ async function getArtifact(req, res) {
                 `Artifact ${name} does not exist!`,
             ),
             404,
+        );
+    }
+}
+
+async function downloadArtifact(req, res) {
+    const { name } = req.params;
+    const artifact = findByName($.read(ARTIFACTS_KEY), name);
+    if (!artifact) {
+        failed(
+            res,
+            new ResourceNotFoundError(
+                'RESOURCE_NOT_FOUND',
+                `Artifact ${name} does not exist!`,
+            ),
+            404,
+        );
+        return;
+    }
+    if (artifact.upload === false || !artifact.url) {
+        failed(
+            res,
+            new RequestInvalidError(
+                'ARTIFACT_NOT_UPLOADED',
+                'Artifact has no uploaded remote file.',
+            ),
+            400,
+        );
+        return;
+    }
+    const { gistToken, syncPlatform } = $.read(SETTINGS_KEY) || {};
+    if (!gistToken) {
+        failed(
+            res,
+            new RequestInvalidError(
+                'MISSING_SYNC_CREDENTIALS',
+                'Remote storage token is not configured.',
+            ),
+            400,
+        );
+        return;
+    }
+    try {
+        const manager = new Gist({
+            token: gistToken,
+            key: ARTIFACT_REPOSITORY_KEY,
+            syncPlatform,
+        });
+        const content = await manager.downloadArtifact(
+            encodeURIComponent(name),
+        );
+        const filename = encodeURIComponent(name).replace(
+            /[!'()*]/g,
+            (character) =>
+                `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+        );
+        res.set(
+            'Content-Type',
+            mime.contentType(name) || 'text/plain; charset=utf-8',
+        );
+        res.set(
+            'Content-Disposition',
+            `attachment; filename*=UTF-8''${filename}`,
+        );
+        res.set('Access-Control-Expose-Headers', 'Content-Disposition');
+        res.status(200).send(content);
+    } catch {
+        $.error('Failed to download remote artifact.');
+        failed(
+            res,
+            new InternalServerError(
+                'FAILED_TO_DOWNLOAD_ARTIFACT',
+                'Failed to download remote artifact.',
+                'Check remote storage credentials and whether the uploaded file still exists.',
+            ),
+            502,
         );
     }
 }

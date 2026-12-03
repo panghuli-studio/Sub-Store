@@ -415,6 +415,57 @@ export default class Gist {
         }
     }
 
+    async downloadArtifact(filename) {
+        const repository = await this.locate();
+        if (!repository?.id)
+            throw new Error('Remote artifact repository not found');
+        const id = encodeURIComponent(repository.id);
+        if (this.syncPlatform === 'gitlab') {
+            const snippet = JSON.parse(
+                (await this.http.get(`/snippets/${id}`)).body,
+            );
+            const file = snippet.files?.find((item) => item.path === filename);
+            if (!file) throw new Error('Remote artifact file not found');
+            const raw = new URL(file.raw_url);
+            const prefix = `/-/snippets/${id}/raw/`;
+            if (!raw.pathname.startsWith(prefix)) {
+                throw new Error('Remote snippet file reference is invalid');
+            }
+            const ref = raw.pathname.slice(prefix.length).split('/')[0];
+            if (!ref)
+                throw new Error('Remote snippet file reference is missing');
+            return (
+                await this.http.get(
+                    `/snippets/${id}/files/${ref}/${encodeURIComponent(
+                        filename,
+                    )}/raw`,
+                )
+            ).body;
+        }
+        const gist = JSON.parse((await this.http.get(`/gists/${id}`)).body);
+        if (!Object.prototype.hasOwnProperty.call(gist.files || {}, filename)) {
+            throw new Error('Remote artifact file not found');
+        }
+        const file = gist.files[filename];
+        if (!file.truncated && typeof file.content === 'string')
+            return file.content;
+        const raw = new URL(file.raw_url);
+        if (
+            !['http:', 'https:'].includes(raw.protocol) ||
+            raw.username ||
+            raw.password
+        ) {
+            throw new Error('Remote artifact raw URL is invalid');
+        }
+        // Raw file URLs can use a different host; never forward the API token.
+        return (
+            await this.http.get({
+                url: raw.href,
+                headers: { 'User-Agent': this.headers['User-Agent'] },
+            })
+        ).body;
+    }
+
     async download(filename) {
         const gist = await this.locate();
         if (gist?.id) {
