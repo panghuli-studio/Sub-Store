@@ -6,7 +6,7 @@ import {
 } from '@/utils/database';
 import { getCreateItemPosition } from '@/utils/create-item-position';
 import { COLLECTIONS_KEY, ARTIFACTS_KEY, FILES_KEY } from '@/constants';
-import { archiveCollection } from '@/utils/archive';
+import { rejectUnsupportedDeleteMode } from '@/restful/delete-mode';
 import { failed, success } from '@/restful/response';
 import $ from '@/core/app';
 import { RequestInvalidError, ResourceNotFoundError } from '@/restful/errors';
@@ -127,12 +127,10 @@ function updateCollection(req, res) {
 }
 
 function deleteCollection(req, res) {
+    if (rejectUnsupportedDeleteMode(req, res)) return;
     try {
         let { name } = req.params;
         $.info(`正在删除组合订阅：${name}`);
-        if (shouldArchiveDeletion(req.query.mode)) {
-            archiveCollection(name);
-        }
         deleteCollectionItem(name);
         success(res);
     } catch (error) {
@@ -193,19 +191,6 @@ function deleteCollectionItem(name) {
     deleteByName(allCols, name);
     $.write(allCols, COLLECTIONS_KEY);
     return collection;
-}
-
-function shouldArchiveDeletion(mode) {
-    if (mode == null || mode === '' || mode === 'permanent') {
-        return false;
-    }
-    if (mode === 'archive') {
-        return true;
-    }
-    throw new RequestInvalidError(
-        'INVALID_DELETE_MODE',
-        `Unsupported delete mode: ${mode}`,
-    );
 }
 
 export { createCollectionItem, deleteCollectionItem };

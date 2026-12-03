@@ -8,18 +8,59 @@
       ><span>Sub-Store</span></router-link
     >
     <nav aria-label="Sub-Store">
-      <router-link
-        v-for="item in navigation"
-        :key="item.path"
-        :to="item.path"
-        class="studio-nav-link"
-        :class="{ active: route.path === item.path }"
-        :aria-label="t(item.label)"
-        ><font-awesome-icon
-          :icon="'fa-solid fa-' + item.icon"
-          aria-hidden="true"
-        /><span>{{ t(item.label) }}</span></router-link
-      >
+      <template v-for="item in navigation" :key="item.path">
+        <router-link
+          :to="item.path"
+          class="studio-nav-link"
+          :class="{ active: isActive(item.path) }"
+          :aria-current="
+            isActive(item.path) && item.path !== '/settings'
+              ? 'page'
+              : undefined
+          "
+          :aria-label="t(item.label)"
+        >
+          <font-awesome-icon
+            :icon="'fa-solid fa-' + item.icon"
+            aria-hidden="true"
+          /><span>{{ t(item.label) }}</span>
+        </router-link>
+        <div
+          v-if="item.path === '/settings' && route.meta.inlineSettings"
+          class="studio-settings-subnav"
+        >
+          <template v-for="group in settingsGroups" :key="group.key">
+            <UiButton
+              v-if="group.key === 'logs'"
+              class="studio-nav-link"
+              :aria-label="t('studio.' + group.label)"
+              v-tooltip="{ content: t('studio.' + group.label) }"
+              @click="logs.open()"
+            >
+              <span class="studio-settings-nav-icon"
+                ><font-awesome-icon
+                  :icon="'fa-solid fa-' + group.icon"
+                  aria-hidden="true" /></span
+              ><span>{{ t("studio." + group.label) }}</span>
+            </UiButton>
+            <router-link
+              v-else
+              :to="'/settings/' + group.key"
+              class="studio-nav-link"
+              :class="{ active: activeGroup === group.key }"
+              :aria-current="activeGroup === group.key ? 'page' : undefined"
+              :aria-label="t('studio.' + group.label)"
+              v-tooltip="{ content: t('studio.' + group.label) }"
+            >
+              <span class="studio-settings-nav-icon"
+                ><font-awesome-icon
+                  :icon="'fa-solid fa-' + group.icon"
+                  aria-hidden="true" /></span
+              ><span>{{ t("studio." + group.label) }}</span>
+            </router-link>
+          </template>
+        </div>
+      </template>
     </nav>
     <small class="studio-version"
       >{{ t("studio.version") }} {{ version }}</small
@@ -34,7 +75,7 @@
       v-for="item in navigation"
       :key="item.path"
       :to="item.path"
-      :class="{ active: route.path === item.path }"
+      :class="{ active: isActive(item.path) }"
       ><font-awesome-icon
         :icon="'fa-solid fa-' + item.icon"
         aria-hidden="true"
@@ -43,18 +84,28 @@
   </nav>
 </template>
 <script setup lang="ts">
+import {
+  settingsGroups,
+  normalizeSettingsGroup,
+} from "@/utils/settingsNavigation";
+import { useLogsOverlayStore } from "@/store/logsOverlay";
 import { version } from "../../../package.json";
 import { useWideScreenNarrowMode } from "@/hooks/useWideScreenNarrowMode";
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useSettingsStore } from "@/store/settings";
-import { useGlobalStore } from "@/store/global";
 const { isWideScreenNarrowModeActive } = useWideScreenNarrowMode();
 const route = useRoute();
 const { t } = useI18n();
 const settings = useSettingsStore();
-const global = useGlobalStore();
+const logs = useLogsOverlayStore();
+const activeGroup = computed(
+  () =>
+    normalizeSettingsGroup(route.params.group || route.query.tab) || "github",
+);
+const isActive = (path: string) =>
+  path === "/settings" ? !!route.meta.inlineSettings : route.path === path;
 const navigation = computed(() =>
   [
     { path: "/subs", label: "tabBar.sub", icon: "link" },
@@ -70,13 +121,7 @@ const navigation = computed(() =>
       icon: "arrows-rotate",
       hidden: settings.appearanceSetting.istabBar,
     },
-    {
-      path: "/archives",
-      label: "tabBar.archive",
-      icon: "box-archive",
-      hidden: global.env.feature?.archive === false,
-    },
-    { path: "/my", label: "studio.settings", icon: "gear" },
+    { path: "/settings", label: "studio.settings", icon: "gear" },
   ].filter((item) => !item.hidden),
 );
 </script>

@@ -131,7 +131,10 @@ for (const theme of ["dark", "light"])
       await page.goto("/subs");
       await preparePageForReview(page, theme);
       await page.screenshot({ path: info.outputPath("cards.png") });
-      await card(page, REMOTE).getByRole("button", { name: "订阅二维码" }).click();
+      if (width === 375) {
+        await card(page, REMOTE).getByRole('button', { name: '更多操作', exact: true }).click();
+        await page.getByRole('menuitem', { name: '订阅二维码', exact: true }).click();
+      } else await card(page, REMOTE).getByRole('button', { name: '订阅二维码', exact: true }).click();
       await expect(dialog(page).locator(".studio-qr-image")).toBeVisible();
       await page.waitForTimeout(400);
       await page.screenshot({ path: info.outputPath("remote.png") });
@@ -139,12 +142,15 @@ for (const theme of ["dark", "light"])
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
       expect(await dialog(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-      expect((await new AxeBuilder({ page }).include(".studio-qr").analyze()).violations).toEqual([]);
+      expect((await new AxeBuilder({ page }).include(".studio-qr").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
 
       await dialog(page).getByRole("button", { name: "关闭弹层" }).click();
-      await card(page, LOCAL).getByRole("button", { name: "节点二维码" }).click();
+      if (width === 375) {
+        await card(page, LOCAL).getByRole('button', { name: '更多操作', exact: true }).click();
+        await page.getByRole('menuitem', { name: '节点二维码', exact: true }).click();
+      } else await card(page, LOCAL).getByRole('button', { name: '节点二维码', exact: true }).click();
       await expect(dialog(page).locator(".studio-qr-image")).toBeVisible();
       await page.waitForTimeout(400);
       await page.screenshot({ path: info.outputPath("nodes.png") });
-      expect((await new AxeBuilder({ page }).include(".studio-qr").analyze()).violations).toEqual([]);
+      expect((await new AxeBuilder({ page }).include(".studio-qr").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
     });

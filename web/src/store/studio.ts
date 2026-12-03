@@ -27,7 +27,6 @@ export const useStudioStore = defineStore("studio", () => {
     >
   >({});
   const groups = shallowRef<{ label: string; isCollapsed: () => boolean; expand: () => void }[]>([]);
-  const selection = shallowRef<any>(null);
   const description = ref("");
   const pageActions = shallowRef<ResourceAction[]>([]);
   const filters = shallowRef<{
@@ -35,11 +34,17 @@ export const useStudioStore = defineStore("studio", () => {
     value: any;
     set: (value: any) => void;
   } | null>(null);
+  const typeFilter = shallowRef<{
+    label: string;
+    options: any;
+    value: any;
+    set: (value: string) => void;
+  } | null>(null);
   function clear() {
     managementOpen.value = false;
     Object.keys(resources).forEach((key) => delete resources[key]);
     filters.value = null;
-    selection.value = null;
+    typeFilter.value = null;
     groups.value = [];
     pageActions.value = [];
     description.value = "";
@@ -49,7 +54,7 @@ export const useStudioStore = defineStore("studio", () => {
     managementOpen,
     resources,
     filters,
-    selection,
+    typeFilter,
     groups,
     pageActions,
     clear,

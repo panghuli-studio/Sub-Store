@@ -15,6 +15,13 @@ export function useArtifactsApi() {
         method: 'get',
       });
     },
+    downloadArtifact: (name: string): AxiosPromise<Blob> => {
+      return request({
+        url: `/api/artifact/${encodeURIComponent(name)}/download`,
+        method: 'get',
+        responseType: 'blob',
+      });
+    },
     syncOneArtifact: (name: string): AxiosPromise<MyAxiosRes> => {
       return request({
         url: `/api/sync/artifact/${encodeURIComponent(name)}`,
@@ -37,12 +44,10 @@ export function useArtifactsApi() {
     },
     deleteArtifact: (
       name: string,
-      mode?: DeleteMode,
     ): AxiosPromise<MyAxiosRes> => {
       return request({
         url: `/api/artifact/${encodeURIComponent(name)}`,
         method: 'delete',
-        params: mode ? { mode } : undefined,
       });
     },
     syncAllArtifact: (): AxiosPromise<MyAxiosRes> => {

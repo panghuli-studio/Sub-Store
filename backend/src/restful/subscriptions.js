@@ -28,7 +28,7 @@ import {
     previewSubscriptionFlow,
     stampQuota,
 } from '@/utils/quota';
-import { archiveSubscription } from '@/utils/archive';
+import { rejectUnsupportedDeleteMode } from '@/restful/delete-mode';
 import { success, failed } from './response';
 import $ from '@/core/app';
 import {
@@ -491,14 +491,12 @@ function updateSubscription(req, res) {
 }
 
 function deleteSubscription(req, res) {
+    if (rejectUnsupportedDeleteMode(req, res)) return;
     try {
         const { name } = req.params;
         $.info(`删除订阅：${name}...`);
-        if (shouldArchiveDeletion(req.query.mode)) {
-            archiveSubscription(name);
-        }
         deleteSubscriptionItem(name);
-        if (!shouldArchiveDeletion(req.query.mode)) removeManualSource(name);
+        removeManualSource(name);
         success(res);
     } catch (error) {
         failed(res, error);
@@ -572,19 +570,6 @@ function deleteSubscriptionItem(name) {
     }
     $.write(allCols, COLLECTIONS_KEY);
     return sub;
-}
-
-function shouldArchiveDeletion(mode) {
-    if (mode == null || mode === '' || mode === 'permanent') {
-        return false;
-    }
-    if (mode === 'archive') {
-        return true;
-    }
-    throw new RequestInvalidError(
-        'INVALID_DELETE_MODE',
-        `Unsupported delete mode: ${mode}`,
-    );
 }
 
 export { createSubscriptionItem, deleteSubscriptionItem };

@@ -29,12 +29,8 @@ for (const width of [375, 1280])
       });
     });
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/my");
+    await page.goto("/settings/frontend");
     await preparePageForReview(page, "dark");
-    await page
-      .locator(".studio-setting-card")
-      .filter({ hasText: "前端" })
-      .click();
     await page.screenshot({
       path: testInfo.outputPath("frontend-cache.png"),
       fullPage: true,

@@ -170,8 +170,8 @@ export function removeManualSource(name) {
     if (readStore()[name]) writeEntry(name);
 }
 
-// An archived subscription keeps its nodes for restore; a different one reusing
-// the name must not inherit them.
+// Subscriptions archived before archive support was removed kept their nodes
+// here; a different subscription reusing the name must not inherit them.
 export function discardForeignManualSource(sub) {
     const entry = readStore()[sub.name];
     if (entry && entry.url !== sub.url) writeEntry(sub.name);

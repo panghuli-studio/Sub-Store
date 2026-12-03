@@ -1,6 +1,6 @@
 <template>
-  <StudioToolbar v-if="['/subs','/files','/sync','/archives'].includes(route.path)"/>
-  <template v-else-if="route.path!=='/my'&&!/^\/(edit|settings)\//.test(route.path)&&!['/aboutUs','/logs','/preview'].includes(route.path)">
+  <StudioToolbar v-if="['/subs','/files','/sync'].includes(route.path)"/>
+  <template v-else-if="!route.meta.inlineSettings&&route.path!=='/my'&&!/^\/(edit|settings)\//.test(route.path)&&!['/aboutUs','/logs','/preview'].includes(route.path)">
   <!-- isPWA 时候顶部边距 -->
   <div v-if="isPWA" class="pwa_top_padding" />
   <div
@@ -190,7 +190,6 @@ import { useGlobalStore } from "@/store/global";
 import { useListViewMode } from "@/hooks/useListViewMode";
 import { useSystemStore } from "@/store/system";
 import { useSettingsStore } from '@/store/settings';
-import { useArchiveStore } from "@/store/archive";
 import { useLogsOverlayStore } from "@/store/logsOverlay";
 import { storeToRefs } from "pinia";
 import { Dialog } from "@nutui/nutui";
@@ -210,13 +209,11 @@ const route = useRoute();
 const methodStore = useMethodStore()
 const globalStore = useGlobalStore();
 const systemStore = useSystemStore();
-const archiveStore = useArchiveStore();
 const logsOverlayStore = useLogsOverlayStore();
 const settingsStore = useSettingsStore();
 const listSearchStore = useListSearchStore();
 const { changeAppearanceSetting } = settingsStore;
 const { appearanceSetting } = storeToRefs(settingsStore);
-const { hasEntries: hasArchiveEntries } = storeToRefs(archiveStore);
 const { isOpen: isLogsOverlayOpen } = storeToRefs(logsOverlayStore);
 const {
   effectiveListViewMode,
@@ -291,18 +288,6 @@ const listSearchQuery = computed({
 });
 const navLeftButtonLeft = computed<Record<string, string>>(() => {
   if (isNeedBack.value) {
-    if (route.path === "/archives") {
-      if (!hasArchiveEntries.value) {
-        return {
-          search: "42px",
-        };
-      }
-
-      return {
-        search: "80px",
-      };
-    }
-
     return {
       search: "42px",
     };

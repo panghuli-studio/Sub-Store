@@ -1,4 +1,5 @@
 import $ from '@/core/app';
+import mime from 'mime-types';
 
 import {
     ARTIFACT_REPOSITORY_KEY,
@@ -19,7 +20,7 @@ import {
     ResourceNotFoundError,
 } from '@/restful/errors';
 import Gist from '@/utils/gist';
-import { archiveArtifact } from '@/utils/archive';
+import { rejectUnsupportedDeleteMode } from '@/restful/delete-mode';
 import {
     normalizeArtifactCron,
     refreshArtifactCronJobs,
@@ -49,6 +50,7 @@ export default function register($app) {
 
     // RESTful APIs
     $app.get('/api/artifacts/restore', restoreArtifacts);
+    $app.get('/api/artifact/:name/download', downloadArtifact);
 
     $app.route('/api/artifacts')
         .get(getAllArtifacts)
@@ -170,6 +172,81 @@ async function getArtifact(req, res) {
     }
 }
 
+async function downloadArtifact(req, res) {
+    const { name } = req.params;
+    const artifact = findByName($.read(ARTIFACTS_KEY), name);
+    if (!artifact) {
+        failed(
+            res,
+            new ResourceNotFoundError(
+                'RESOURCE_NOT_FOUND',
+                `Artifact ${name} does not exist!`,
+            ),
+            404,
+        );
+        return;
+    }
+    if (artifact.upload === false || !artifact.url) {
+        failed(
+            res,
+            new RequestInvalidError(
+                'ARTIFACT_NOT_UPLOADED',
+                'Artifact has no uploaded remote file.',
+            ),
+            400,
+        );
+        return;
+    }
+    const { gistToken, syncPlatform } = $.read(SETTINGS_KEY) || {};
+    if (!gistToken) {
+        failed(
+            res,
+            new RequestInvalidError(
+                'MISSING_SYNC_CREDENTIALS',
+                'Remote storage token is not configured.',
+            ),
+            400,
+        );
+        return;
+    }
+    try {
+        const manager = new Gist({
+            token: gistToken,
+            key: ARTIFACT_REPOSITORY_KEY,
+            syncPlatform,
+        });
+        const content = await manager.downloadArtifact(
+            encodeURIComponent(name),
+        );
+        const filename = encodeURIComponent(name).replace(
+            /[!'()*]/g,
+            (character) =>
+                `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+        );
+        res.set(
+            'Content-Type',
+            mime.contentType(name) || 'text/plain; charset=utf-8',
+        );
+        res.set(
+            'Content-Disposition',
+            `attachment; filename*=UTF-8''${filename}`,
+        );
+        res.set('Access-Control-Expose-Headers', 'Content-Disposition');
+        res.status(200).send(content);
+    } catch {
+        $.error('Failed to download remote artifact.');
+        failed(
+            res,
+            new InternalServerError(
+                'FAILED_TO_DOWNLOAD_ARTIFACT',
+                'Failed to download remote artifact.',
+                'Check remote storage credentials and whether the uploaded file still exists.',
+            ),
+            502,
+        );
+    }
+}
+
 function createArtifact(req, res) {
     try {
         const artifact = createArtifactItem(req.body);
@@ -224,12 +301,10 @@ function updateArtifact(req, res) {
 }
 
 async function deleteArtifact(req, res) {
+    if (rejectUnsupportedDeleteMode(req, res)) return;
     try {
         let { name } = req.params;
         $.info(`正在删除远程配置：${name}`);
-        if (shouldArchiveDeletion(req.query.mode)) {
-            archiveArtifact(name);
-        }
         const result = await deleteArtifactItem(name);
         success(res, result);
     } catch (err) {
@@ -328,19 +403,6 @@ async function deleteArtifactItem(name) {
         artifact,
         remote,
     };
-}
-
-function shouldArchiveDeletion(mode) {
-    if (mode == null || mode === '' || mode === 'permanent') {
-        return false;
-    }
-    if (mode === 'archive') {
-        return true;
-    }
-    throw new RequestInvalidError(
-        'INVALID_DELETE_MODE',
-        `Unsupported delete mode: ${mode}`,
-    );
 }
 
 function isArtifactGistPlaceholder(name) {

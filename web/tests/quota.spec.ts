@@ -22,22 +22,22 @@ test("subscription cards list their actions, and open the editor elsewhere", asy
   await installBackend(page);
   await page.goto("/subs");
   for (const [name, actions] of [
-    ["JMS · 示例订阅", ["更新订阅", "自动更新", "更新间隔", "预览处理结果", "订阅二维码", "删除订阅"]],
-    ["ByWave · 示例订阅", ["更新订阅", "预览处理结果", "节点二维码", "删除订阅"]],
-    ["全部来源 · 示例组合", ["更新订阅", "预览处理结果", "删除订阅"]],
+    ["JMS · 示例订阅", [/^立即更新/, "更新间隔", "预览处理结果", "订阅二维码", "删除订阅"]],
+    ["ByWave · 示例订阅", [/^立即更新/, "预览处理结果", "节点二维码", "删除订阅"]],
+    ["全部来源 · 示例组合", [/^立即更新/, "预览处理结果", "删除订阅"]],
   ] as const) {
     const buttons = card(page, name).locator(".studio-card-actions button");
     await expect(buttons).toHaveCount(actions.length);
     for (const [i, action] of actions.entries())
       await expect(buttons.nth(i)).toHaveAccessibleName(action);
   }
-  await card(page, "JMS · 示例订阅").getByRole("button", { name: "更新订阅" }).click();
+  await card(page, "JMS · 示例订阅").getByRole("button", { name: /^立即更新/ }).click();
   await expect(page).toHaveURL(/\/subs$/);
 
   // locator.click waits for the card to stop moving; raw mouse coordinates do not.
   const target = card(page, "ByWave · 示例订阅");
   await expect(page.locator("main.studio-page")).toHaveAttribute("aria-busy", "false");
-  await target.click({ position: { x: (await target.boundingBox())!.width - 20, y: 40 } });
+  await target.click({ position: { x: 70, y: 5 } });
   await expect(page).toHaveURL(/\/edit\/subs\/ByWave-demo$/);
 
   await page.goto("/subs");
@@ -113,7 +113,7 @@ test("a day-count cycle and a re-entered used value are saved as filled", async 
   await expect.poll(() => patched(requests)?.quota).toEqual({ plan: "cycle", total: 100, used: 5, reset: "days", startDate: "2026-11-05", cycleDays: 30, expiry: "date", expire: "2027-01-15" });
 });
 
-test("cards describe unlimited and never-expiring plans", async ({ page }) => {
+test("editors preserve unlimited and never-expiring plans behind compact cards", async ({ page }) => {
   const { db } = await installBackend(page);
   db.subs[0].noFlow = false;
   db.subs[1].noFlow = false;
@@ -124,8 +124,15 @@ test("cards describe unlimited and never-expiring plans", async ({ page }) => {
     "ByWave-demo": { total: 10 * GiB, usage: { upload: 0, download: 4 * GiB }, quota: { plan: "pack" } },
   };
   await page.goto("/subs");
-  await expect(card(page, "JMS · 示例订阅")).toContainText("不限量 · 长期有效");
-  await expect(card(page, "ByWave · 示例订阅")).toContainText("4 GB / 10 GB · 长期有效");
+  await expect(page.locator('.studio-card-detail')).toHaveCount(0);
+  await openQuota(page, 'JMS · 示例订阅');
+  await expect(quota(page).getByRole('combobox').first()).toContainText('不限量');
+  await expect(quota(page)).toContainText('长期有效');
+  await page.goto('/subs');
+  await openQuota(page, 'ByWave · 示例订阅');
+  await expect(quota(page).getByRole('spinbutton', { name: '总流量（GB）', exact: true })).toHaveValue('10');
+  await expect(quota(page).getByRole('spinbutton', { name: '已用流量（GB）', exact: true })).toHaveValue('4');
+  await expect(quota(page)).toContainText('长期有效');
 });
 
 for (const [kind, name, path, display] of [
@@ -136,8 +143,11 @@ for (const [kind, name, path, display] of [
     const { requests } = await installBackend(page);
     await page.goto("/subs");
     await card(page, display).getByRole("button", { name: "删除订阅", exact: true }).click();
-    await expect(page.getByText("归档", { exact: true }).last()).toBeVisible();
-    await page.locator(".nut-dialog__footer-ok").filter({ hasText: "彻底删除" }).click();
+    await expect(page.locator(".nut-dialog__footer-cancel:visible")).toHaveText("取消");
+    await expect(page.getByText("归档", { exact: true })).toHaveCount(0);
+    const deleted = page.waitForRequest((r) => r.method() === "DELETE" && new URL(r.url()).pathname === path);
+    await page.locator(".nut-dialog__footer-ok").filter({ hasText: "确认删除" }).click();
+    expect(new URL((await deleted).url()).searchParams.has("mode")).toBe(false);
     await expect.poll(() => requests.some((r) => r.method === "DELETE" && r.path === path)).toBe(true);
     await expect(page).toHaveURL(/\/subs$/);
     await expect(card(page, display)).toHaveCount(0);

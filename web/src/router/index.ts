@@ -83,6 +83,7 @@ declare module 'vue-router' {
     supportsListViewMode?: boolean;
     supportsListSearch?: boolean;
     hideSideBarInWideScreenNarrowMode?: boolean;
+    inlineSettings?: boolean;
   }
 }
 
@@ -147,10 +148,12 @@ const router = createRouter({
           },
         },
         {
-          path: '/my',
+          path: '/settings/:group(github|requests|request|cache|frontend|frontEnd|appearance|backends|backup|language|about)?',
+          alias: '/my/:group?',
           component: My,
           meta: {
             title: 'my',
+            inlineSettings: true,
             needTabBar: true,
             needNavBack: false,
           },
@@ -164,18 +167,6 @@ const router = createRouter({
             needNavBack: false,
             supportsListViewMode: true,
             supportsListSearch: true,
-          },
-        },
-        {
-          path: '/archives',
-          component: () => import('@/views/archive/Archive.vue'),
-          meta: {
-            title: 'archive',
-            needTabBar: false,
-            needNavBack: true,
-            supportsListViewMode: true,
-            supportsListSearch: true,
-            hideSideBarInWideScreenNarrowMode: true,
           },
         },
         {
@@ -244,7 +235,7 @@ const router = createRouter({
         // },
         {
           path: '/settings/more',
-          component: () => import('@/views/settings/moreSetting.vue'),
+          redirect: '/settings/appearance',
           meta: {
             title: 'moreSetting',
             needTabBar: false,
@@ -254,7 +245,7 @@ const router = createRouter({
         },
         {
           path: '/settings/api',
-          component: () => import('@/views/settings/APISetting.vue'),
+          redirect: '/settings/backends',
           meta: {
             title: 'apiSetting',
             needTabBar: false,

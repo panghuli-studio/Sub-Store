@@ -2,33 +2,28 @@ import { test, expect } from "@playwright/test";
 import { installBackend } from "./fixtures";
 
 for (const simple of [false, true]) {
-  test(`subscription usage and collection sources remain visible (simple=${simple})`, async ({ page }) => {
+  test(`compact subscription cards omit type and summary rows (simple=${simple})`, async ({ page }) => {
     const { db } = await installBackend(page);
     db.settings.appearanceSetting.isSimpleMode = simple;
-    db.settings.appearanceSetting.isSimpleShowRemark = false;
-    db.subs[0].noFlow = false;
-    await page.route("**/api/sub/flow/**", route => route.fulfill({ json: {
-      status: "success", data: { total: 107374182400, usage: { upload: 1073741824, download: 1073741824 }, expires: 1893456000, remainingDays: 30, planName: "Plan A" },
-    }}));
-    await page.goto("/subs");
-    const remote = page.locator(".studio-card").filter({ has: page.getByRole("heading", { name: "JMS · 示例订阅", exact: true }) });
-    await expect(remote).toContainText("2 GB");
-    await expect(remote).toContainText("100 GB");
-    await expect(remote).toContainText("2030-01-01");
-    const collection = page.locator(".studio-card").filter({ has: page.getByRole("heading", { name: "全部来源 · 示例组合", exact: true }) });
-    await expect(collection).toContainText("JMS · 示例订阅");
-    await expect(collection).toContainText("ByWave · 示例订阅");
+    db.settings.appearanceSetting.isSimpleShowRemark = true;
+    db.subs[0].remark = 'A remark that belongs in the editor';
+    await page.goto('/subs');
+    await expect(page.locator('.studio-card')).toHaveCount(3);
+    await expect(page.locator('.studio-card-type, .studio-card-detail, .studio-card-footer')).toHaveCount(0);
+    await expect(page.locator('.studio-card').first()).not.toContainText(db.subs[0].remark);
+    await page.getByRole('button', { name: 'JMS · 示例订阅', exact: true }).click();
+    await expect(page.locator('.studio-route-dialog')).toBeVisible();
   });
-  test(`sync source and execution time survive remarks (simple=${simple})`, async ({ page }) => {
+  test(`compact sync cards expose the real switch without a description row (simple=${simple})`, async ({ page }) => {
     const { db } = await installBackend(page);
     db.settings.appearanceSetting.isSimpleMode = simple;
-    db.settings.appearanceSetting.isSimpleShowRemark = false;
-    db.artifacts[0].remark = "Important note";
-    db.artifacts[0].updated = Date.now();
-    await page.goto("/sync");
-    await expect(page.locator(".studio-card").first()).toContainText("Stash configuration");
-    await expect(page.locator(".studio-card").first()).toContainText("自动同步已关闭");
-    await expect(page.locator(".studio-card").first()).toContainText(simple ? /秒|刚刚/ : "上次执行");
+    db.settings.appearanceSetting.isSimpleShowRemark = true;
+    db.artifacts[0].remark = 'A sync remark';
+    await page.goto('/sync');
+    const card = page.locator('.studio-card').first();
+    await expect(card.getByRole('checkbox')).not.toBeChecked();
+    await expect(card.locator('.studio-card-type, .studio-card-detail, .studio-card-footer')).toHaveCount(0);
+    await expect(card).not.toContainText(db.artifacts[0].remark);
   });
 }
 
@@ -54,25 +49,12 @@ test("saved collapsed sections can be restored without opening management", asyn
 
 test("language preference remains reachable from settings", async ({ page }) => {
   await installBackend(page);
-  await page.goto("/my");
-  await page.getByRole("button", { name: /语言.*界面语言/ }).click();
-  await expect(page.locator(".language-switch-popup:visible")).toBeVisible();
-  await page.locator(".language-switch-popup:visible").getByText("English", { exact: true }).click();
-  await expect(page.locator(".studio-settings")).toContainText("Language");
+  await page.goto('/settings/language');
+  await page.locator('.studio-settings-inline').getByRole('combobox').click();
+  await page.getByRole('option', { name: 'English', exact: true }).click();
+  await page.locator('.studio-settings-inline .save-btn').click();
+  await expect(page.locator('#settings-detail-title')).toContainText('Language');
 });
-
-for (const simple of [false, true]) {
-  test(`archive context and remarks remain visible (simple=${simple})`, async ({ page }) => {
-    const { db } = await installBackend(page);
-    db.settings.appearanceSetting.isSimpleMode = simple;
-    db.settings.appearanceSetting.isSimpleShowRemark = true;
-    db.archives[0].remark = "保留这个版本";
-    await page.goto("/archives");
-    const card = page.locator(".studio-card").filter({ has: page.getByRole("heading", { name: "旧版手机配置", exact: true }) });
-    await expect(card).toContainText("归档:");
-    await expect(card).toContainText("保留这个版本");
-  });
-}
 
 test("sync management keeps the upstream platform and empty-list guards", async ({ page }) => {
   const { db } = await installBackend(page);
@@ -104,27 +86,20 @@ test("mobile search can expose both a source filter and collapsed state", async 
   await expect(page.locator(".studio-card")).toHaveCount(1);
 });
 
-test("management can select one resource type independently", async ({ page }) => {
-  await installBackend(page);
-  await page.goto("/archives");
-  await page.getByRole("button", { name: "筛选与批量管理", exact: true }).click();
-  const management = page.locator(".studio-management");
-  await management.getByRole("button", { name: "全选文件", exact: true }).click({ timeout: 1500 });
-  const selected = management.locator(".studio-management-item").filter({ has: page.locator(".nut-icon-checked") });
-  await expect(selected).toHaveCount(1);
-  await expect(selected.first()).toContainText("旧版手机配置");
-  await management.getByRole("button", { name: "取消文件全选", exact: true }).click();
-  await expect(selected).toHaveCount(0);
-  await management.getByRole("button", { name: "全选单条订阅", exact: true }).click();
-  await expect(selected).toHaveCount(1);
-  await expect(selected.first()).toContainText("旅行备用订阅");
-});
-
 test("sharing is gone from navigation, and its routes are not pages", async ({ page }) => {
   await installBackend(page);
   await page.goto("/subs");
   await expect(page.getByRole("link", { name: "分享", exact: true })).toHaveCount(0);
   await page.goto("/shares");
+  await expect(page.locator(".studio-card")).toHaveCount(0);
+  await expect(page.locator(".studio-detail-heading")).toHaveCount(0);
+});
+
+test("archive is gone from navigation, and its route is not a page", async ({ page }) => {
+  await installBackend(page);
+  await page.goto("/subs");
+  await expect(page.getByRole("link", { name: "归档", exact: true })).toHaveCount(0);
+  await page.goto("/archives");
   await expect(page.locator(".studio-card")).toHaveCount(0);
   await expect(page.locator(".studio-detail-heading")).toHaveCount(0);
 });

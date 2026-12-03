@@ -2,9 +2,6 @@
   "src/components/AgeKeyHelper.vue": {
     "button": 3
   },
-  "src/components/ArchiveListItem.vue": {
-    "button": 2
-  },
   "src/components/ArtifactsListItem.vue": {
     "button": 8
   },
@@ -63,8 +60,7 @@
     "button": 3
   },
   "src/views/My.vue": {
-    "button": 1,
-    "input": 3,
+    "input": 2,
     "label": 1
   },
   "src/views/Sub.vue": {
@@ -76,9 +72,6 @@
   },
   "src/views/SyncEditor.vue": {
     "button": 1
-  },
-  "src/views/archive/Archive.vue": {
-    "button": 6
   },
   "src/views/editCode/cmView.vue": {
     "button": 11,
@@ -99,9 +92,6 @@
   },
   "src/views/editor/components/Script.vue": {
     "button": 4
-  },
-  "src/views/settings/APISetting.vue": {
-    "button": 5
   },
   "src/views/share/Share.vue": {
     "button": 5

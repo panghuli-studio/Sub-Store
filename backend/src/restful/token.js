@@ -9,7 +9,7 @@ import {
 } from '@/restful/errors';
 import { insertByPosition } from '@/utils/database';
 import { getCreateItemPosition } from '@/utils/create-item-position';
-import { archiveShare } from '@/utils/archive';
+import { rejectUnsupportedDeleteMode } from '@/restful/delete-mode';
 import { normalizeAgePublicKeyConfig } from '@/utils/age';
 import ms from 'ms';
 import { customAlphabet, urlAlphabet } from 'nanoid';
@@ -41,6 +41,7 @@ function generateShareToken() {
 }
 
 function deleteToken(req, res) {
+    if (rejectUnsupportedDeleteMode(req, res)) return;
     try {
         let { token } = req.params;
         const { type, name } = req.query;
@@ -51,9 +52,6 @@ function deleteToken(req, res) {
             );
         }
         $.info(`正在删除...\ntoken: ${token}, 类型：${type}, 名称：${name}`);
-        if (shouldArchiveDeletion(req.query.mode)) {
-            archiveShare(token, type, name);
-        }
         deleteTokenItem(token, type, name);
         success(res);
     } catch (error) {
@@ -548,19 +546,6 @@ function findShareToken(query) {
         allTokens.find(
             (item) => matchesShareToken(item, query) && isShareTokenUsable(item),
         ) || null
-    );
-}
-
-function shouldArchiveDeletion(mode) {
-    if (mode == null || mode === '' || mode === 'permanent') {
-        return false;
-    }
-    if (mode === 'archive') {
-        return true;
-    }
-    throw new RequestInvalidError(
-        'INVALID_DELETE_MODE',
-        `Unsupported delete mode: ${mode}`,
     );
 }
 

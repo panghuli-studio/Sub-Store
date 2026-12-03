@@ -45,6 +45,7 @@ export default {
     },
   },
   "navBar": {
+    "backToSettings": "Назад к настройкам",
     "langSwitcher": {
       "cellTitle": "Нажмите на язык для переключения",
       "zh": "简体中文",
@@ -82,7 +83,6 @@ export default {
       "fileEditor": "Редактор файлов",
       "syncEditor": "Редактор синхронизации",
       "preview": "Предпросмотр",
-      "archive": "Архив",
       "logs": "Логи бэкенда",
       "themeSetting": "Настройки темы",
       "moreSetting": "Дополнительные настройки",
@@ -110,7 +110,6 @@ export default {
     "sync": "Синхрониз.",
     "my": "Профиль",
     "file": "Файлы",
-    "archive": "Архив"
   },
   "notFoundPage": {
     "title": "Ой! Ошибка URL!",
@@ -873,6 +872,11 @@ export default {
     }
   },
   "myPage": {
+    "backendForm": {"switch": "Переключить", "add": "Добавить сервер", "name": "Имя сервера", "url": "Адрес сервера", "check": "Проверить соединение", "deleteConfirm": "Удалить сервер {name}?"},
+    "backupForm": {"mode": "Режим хранения", "githubNotice": "Укажите токен GitHub для синхронизации с Gist."},
+    "appearanceGroups": {"theme": "Тема", "cards": "Карточки и значки", "editor": "Редактор", "navigation": "Списки и навигация"},
+    "appearanceOptions": {"single": "Одна колонка", "dual": "Две колонки", "layout": "Макет списка", "narrowLayout": "Макет с узкой навигацией"},
+    "settingLabels": {"githubUser": "Имя пользователя GitHub", "gistToken": "Токен GitHub", "gistAgeSecretKey": "Ключ расшифровки резервной копии age", "githubApiUrl": "Адрес API GitHub", "githubApiTimeout": "Тайм-аут API GitHub (мс)", "artifactSyncBatchSize": "Размер пакета загрузки", "githubProxy": "Прокси GitHub", "githubProxyRegex": "Шаблон адресов прокси", "defaultProxy": "Прокси / политика по умолчанию", "defaultUserAgent": "User-Agent по умолчанию", "defaultFlowUserAgent": "User-Agent для квоты", "defaultTimeout": "Тайм-аут запроса (мс)", "backendRequestConcurrency": "Параллельные запросы сервера", "backendRequestConcurrencyWaitTime": "Задержка запросов сервера (мс)", "cacheThreshold": "Порог кеша (КБ)", "resourceCacheTtl": "Кеш ресурсов (сек.)", "headersCacheTtl": "Кеш заголовков (сек.)", "scriptCacheTtl": "Кеш скриптов (сек.)", "logsMaxCount": "Максимум записей журнала", "concurrency": "Параллельные запросы клиента", "concurrencyWaitTime": "Задержка запросов (мс)", "apiCheckTimeout": "Тайм-аут проверки API (мс)", "apiRequestTimeout": "Тайм-аут запроса клиента (мс)"},
     "placeholder": {
       "name": "Синхронизация через Gist не настроена",
       "des": "Настройте GitHub Token для включения синхронизации данных",
@@ -1093,7 +1097,6 @@ export default {
     "deleteArt": {
       "title": "Удалить конфигурацию синхронизации",
       "desc": "Вы уверены, что хотите удалить конфигурацию синхронизации {displayName}? \nУдаленное невозможно восстановить!\n\n⚠️ Если этот элемент ранее выгружался в облако, будет предпринята попытка удалить файлы gist с исходным и закодированным именами файлов.",
-      "archiveExtra": "⚠️ Если эта конфигурация синхронизации ранее выгружалась в облако, оригинальное и закодированное имена файлов по возможности все равно будут удалены из gist.",
       "succeedNotify": "Успешно удалено!",
       "remotePlaceholderNotice": "Удаленный файл конфигурации был удален, но оставлен файл-пустышка, чтобы Gist не стал полностью пустым.",
       "remoteDeleteFailedNotice": "Конфигурация синхронизации удалена, но не удалось удалить удаленный файл конфигурации. Подробности смотрите в логах.",
@@ -1180,57 +1183,6 @@ export default {
     "download": {
       "content": "⚠️ Эта функция добавит в конфигурацию синхронизации только те файлы, которых там еще нет.\nВам нужно будет вручную указать для них источник.",
       "confirm": "Восстановить из Gist"
-    }
-  },
-  "archivePage": {
-    "empty": {
-      "title": "В архиве пока ничего нет",
-      "desc": "Архивированные элементы будут отображаться здесь",
-      "btn": "На главную"
-    },
-    "liveDelete": {
-      "title": "Удалить",
-      "desc": "Что сделать с элементом {displayName}?",
-      "batchDesc": "Что сделать с выбранными элементами ({count} шт. типа {type})?",
-      "succeedNotify": "Архивировано",
-      "btn": {
-        "archive": "В архив",
-        "permanent": "Удалить"
-      }
-    },
-    "entry": {
-      "archivedAt": "Архивировано: {time}",
-      "restore": "Восстановить",
-      "delete": "Удалить"
-    },
-    "selectMode": {
-      "enter": "Выбрать",
-      "cancel": "Отмена",
-      "selectedCount": "Выбрано: {count}",
-      "selectAll": "Выбрать все",
-      "selectTypeAll": "Выбрать все типа {type}",
-      "clearAll": "Снять выделение",
-      "clearTypeAll": "Снять выделение со всех {type}",
-      "restore": "Восстановить",
-      "delete": "Удалить навсегда"
-    },
-    "restore": {
-      "succeedNotify": "Успешно восстановлено!",
-      "failNotify": "Некоторые выбранные элементы не удалось восстановить",
-      "result": "Восстановлено: {success}, ошибок: {failed}"
-    },
-    "delete": {
-      "title": "Удалить навсегда",
-      "desc": "Вы уверены, что хотите навсегда удалить {displayName}? Это действие нельзя отменить.",
-      "batchTitle": "Навсегда удалить выбранные архивы",
-      "batchDesc": "Вы уверены, что хотите навсегда удалить выбранные архивные элементы ({count} шт.)? Это действие нельзя отменить.",
-      "succeedNotify": "Удалено навсегда!",
-      "failNotify": "Некоторые элементы не удалось удалить навсегда",
-      "result": "Удалено: {success}, ошибок: {failed}",
-      "btn": {
-        "confirm": "Удалить навсегда",
-        "cancel": "Отмена"
-      }
     }
   },
   "iconCollectionPage": {
@@ -1338,7 +1290,6 @@ export default {
     },
     "hideOfficialSiteButton": "Скрыть кнопку официального сайта подписки",
     "moreSettingTitle": "Дополнительные настройки",
-    "archiveTitle": "Архив",
     "clearData": {
       "label": "Очистить данные бэкенда",
       "title": "Удаление данных на стороне бэкенда",

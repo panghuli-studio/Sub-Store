@@ -103,12 +103,10 @@ export function useSubsApi() {
     deleteSub: (
       type: string,
       name: string,
-      mode?: DeleteMode,
     ): AxiosPromise<MyAxiosRes> => {
       return request({
         url: `/api/${type}/${encodeURIComponent(name)}`,
         method: 'delete',
-        params: mode ? { mode } : undefined,
       });
     },
     compareSub: (
@@ -133,7 +131,7 @@ export function useSubsApi() {
     },
     newSortSub: (
       type: string,
-      data: Sub | Collection | Artifacts
+      data: string[]
     ): AxiosPromise<MyAxiosRes> => {
       return request({
         url: `/api/sort/${type}`,

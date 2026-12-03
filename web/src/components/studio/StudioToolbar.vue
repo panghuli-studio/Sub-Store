@@ -18,7 +18,6 @@
                   '/subs': 'studio.groupSub',
                   '/files': 'studio.groupFile',
                   '/sync': 'studio.groupArtifact',
-                  '/archives': 'tabBar.archive',
                 }[activePath],
               )
             : '')
@@ -31,7 +30,7 @@
         class="studio-active-filter"
         v-tooltip="{ content: t('studio.clearFilter', { filter: activeFilter }) }"
         :aria-label="t('studio.clearFilter', { filter: activeFilter })"
-        @click="studio.filters?.set('all')"
+        @click="clearFilters"
       >
         <span>{{ activeFilter }}</span>
         <font-awesome-icon icon="fa-solid fa-xmark" aria-hidden="true" />
@@ -54,7 +53,6 @@
         icon="sliders"
         @activate="studio.managementOpen = true"
       /><UiIconButton
-        v-if="activePath !== '/archives'"
         :label="t('studio.add')"
         icon="plus"
         @activate="add"
@@ -75,6 +73,13 @@
     :lock-scroll="true"
     ><h2>{{ t("studio.manage") }}</h2>
     <p v-if="studio.description">{{ studio.description }}</p>
+    <UiSelect
+      v-if="studio.typeFilter"
+      :label="studio.typeFilter.label"
+      :model-value="studio.typeFilter.value.value"
+      :options="studio.typeFilter.options.value"
+      @update:model-value="studio.typeFilter.set($event)"
+    />
     <nut-radiogroup
       v-if="studio.filters"
       :model-value="studio.filters.value.value"
@@ -94,48 +99,14 @@
         :icon="action.icon"
         :disabled="action.disabled"
         @activate="action.run"
-      /><template v-if="studio.selection"
-        ><UiIconButton
-          :label="t('studio.selectAll')"
-          icon="check-double"
-          @activate="studio.selection.all"
-        /><UiIconButton
-          v-for="action in studio.selection.groups"
-          :key="action.label"
-          :label="action.label"
-          :icon="action.icon"
-          @activate="action.run"
-        /><UiIconButton
-          v-if="studio.selection.expired"
-          :label="t('studio.selectExpired')"
-          icon="filter"
-          @activate="studio.selection.expired"
-        /><UiIconButton
-          v-if="studio.selection.restore"
-          :label="t('studio.restore')"
-          icon="reply"
-          :disabled="!studio.selection.count()"
-          @activate="studio.selection.restore"
-        /><UiIconButton
-          :label="t('studio.delete')"
-          icon="trash-can"
-          danger
-          :disabled="!studio.selection.count()"
-          @activate="studio.selection.remove"
-        /><span>{{ studio.selection.count() }}</span></template
-      >
+      />
     </div>
     <article
       v-for="(resource, key) in studio.resources"
       :key="key"
       class="studio-management-item"
     >
-      <nut-checkbox
-        v-if="studio.selection && resource.data"
-        :model-value="studio.selection.isSelected(resource.data)"
-        @update:model-value="studio.selection.toggle(resource.data)"
-        >{{ resource.name }}</nut-checkbox
-      ><strong v-else>{{ resource.name }}</strong>
+      <strong>{{ resource.name }}</strong>
       <div v-if="resource.tags?.length" class="studio-resource-tags">
         <nut-tag v-for="tag in resource.tags" :key="tag">{{ tag }}</nut-tag>
       </div>
@@ -185,11 +156,14 @@ const studio = useStudioStore();
 const collapsedGroups = computed(() => studio.groups.filter(group => group.isCollapsed()));
 const activeFilter = computed(() => {
   const filters = studio.filters;
-  if (!filters || filters.value.value === "all") return "";
+  const type = studio.typeFilter;
+  const typeLabel = type && type.value.value !== 'all'
+    ? type.options.value[type.value.value] : '';
+  if (!filters || filters.value.value === "all") return typeLabel;
   const option = filters.options.value.find(
     (option) => option.value === filters.value.value,
   );
-  return option?.label || option?.text || "";
+  return [typeLabel, option?.label || option?.text].filter(Boolean).join(" · ");
 });
 const { showListViewToggle, effectiveListViewMode, toggleListViewMode } =
   useListViewMode();
@@ -208,6 +182,10 @@ watch(
   },
   { immediate: true },
 );
+function clearFilters() {
+  studio.filters?.set('all');
+  studio.typeFilter?.set('all');
+}
 function add() {
   methods.invokeMethod(
     { "/subs": "addSub", "/files": "addFile", "/sync": "addSync" }[route.path],

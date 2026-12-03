@@ -12,22 +12,21 @@ for (const width of [375, 1280])
         "/subs",
         "/files",
         "/sync",
-        "/archives",
         "/my",
       ]) {
         await page.goto(path);
         await expect(
           page
-            .locator(path === "/my" ? ".studio-setting-card" : ".studio-card")
+            .locator(path === "/my" ? (width === 375 ? ".studio-setting-card" : "#settings-detail-title") : ".studio-card")
             .first(),
         ).toBeVisible();
-        if (path === "/my")
+        if (path === "/my" && width === 375)
           await expect(
             page.locator(".studio-setting-card").first(),
           ).toBeEnabled();
         if(path!=='/my'){
           await expect(page.getByRole('button',{name:'筛选与批量管理',exact:true})).toHaveCount(path==='/subs'?0:1);
-          if(path!=='/archives')await expect(page.getByRole('button',{name:'新建条目',exact:true})).toBeVisible();
+          await expect(page.getByRole('button',{name:'新建条目',exact:true})).toBeVisible();
         }
         await preparePageForReview(page, theme);
         await page.screenshot({

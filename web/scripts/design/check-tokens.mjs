@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 const source = fs.readFileSync("../docs/design/mockups/site/proto.css", "utf8");
 const fileColor = source.match(/\.file-symbol\{[^}]*color:(#[a-f0-9]+)/i)[1];
 const groupColor = source.match(
-  /\.type-remote,\.type-collection\{color:(#[a-f0-9]+)/i,
+  /\.type-remote,\.type-collection,\.type-config\{color:(#[a-f0-9]+)/i,
 )[1];
 const blocks =
   source

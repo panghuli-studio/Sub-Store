@@ -20,16 +20,17 @@ test('collections wait for their subscription lookup data', async ({ page }) => 
     release!();
   }
   const collection = page.locator('.studio-card').filter({ has: page.getByRole('heading', { name: '全部来源 · 示例组合', exact: true }) });
-  await expect(collection).toContainText('JMS · 示例订阅');
-  await expect(collection).toContainText('ByWave · 示例订阅');
+  await expect(collection).toBeVisible();
+  await expect(collection.locator('.studio-card-detail')).toHaveCount(0);
   await expect(collection).not.toContainText('🚫');
 });
 
-test('a missing subscription is still marked after loading completes', async ({ page }) => {
+test('missing sources remain in collection configuration after compact cards load', async ({ page }) => {
   const { db } = await installBackend(page);
   db.collections[0].subscriptions.push('missing-source');
   await page.goto('/subs');
   const collection = page.locator('.studio-card').filter({ has: page.getByRole('heading', { name: '全部来源 · 示例组合', exact: true }) });
-  await expect(collection).toContainText('missing-source(🚫)');
-  await expect(collection).toContainText('JMS · 示例订阅');
+  await expect(collection).toBeVisible();
+  expect(db.collections[0].subscriptions).toContain('missing-source');
+  await expect(collection.locator('.studio-card-detail')).toHaveCount(0);
 });

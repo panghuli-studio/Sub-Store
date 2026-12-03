@@ -47,6 +47,7 @@ export default {
   },
   // 顶部标题栏
   navBar: {
+    backToSettings: "返回设置",
     langSwitcher: {
       cellTitle: '轻点语言以切换',
       zh: '简体中文',
@@ -84,7 +85,6 @@ export default {
       fileEditor: '文件编辑',
       syncEditor: '同步编辑',
       preview: '预览',
-      archive: '已归档',
       logs: '后端日志',
       themeSetting: '主题设置',
       moreSetting: '更多设置',
@@ -113,7 +113,6 @@ export default {
     sync: '同步',
     my: '我的',
     file: '文件',
-    archive: '归档',
   },
   // 404 页
   notFoundPage: {
@@ -781,6 +780,35 @@ export default {
     },
   },
   myPage: {
+    backupForm: {"mode": "管理方式", "githubNotice": "配置 GitHub 令牌后可使用 Gist 同步。"},
+    backendForm: {"switch": "切换", "add": "新建后端", "name": "后端名称", "url": "后端地址", "check": "检查连接", "deleteConfirm": "确认删除后端 {name}？"},
+    appearanceGroups: {"theme": "主题", "cards": "卡片与图标", "editor": "编辑器", "navigation": "列表与导航"},
+    appearanceOptions: {"single": "单列", "dual": "双列", "layout": "列表布局", "narrowLayout": "宽屏窄导航时的列表布局"},
+    settingLabels: {
+      "githubUser": "GitHub 用户名",
+      "gistToken": "GitHub 令牌",
+      "gistAgeSecretKey": "age 备份解密私钥",
+      "githubApiUrl": "GitHub API 地址",
+      "githubApiTimeout": "GitHub API 超时（毫秒）",
+      "artifactSyncBatchSize": "同步上传分批大小",
+      "githubProxy": "GitHub 加速代理",
+      "githubProxyRegex": "加速代理匹配正则",
+      "defaultProxy": "默认代理／策略",
+      "defaultUserAgent": "默认 User-Agent",
+      "defaultFlowUserAgent": "流量信息 User-Agent",
+      "defaultTimeout": "默认请求超时（毫秒）",
+      "backendRequestConcurrency": "后端请求并发数",
+      "backendRequestConcurrencyWaitTime": "后端并发等待（毫秒）",
+      "cacheThreshold": "缓存阈值（KB）",
+      "resourceCacheTtl": "资源缓存（秒）",
+      "headersCacheTtl": "响应头缓存（秒）",
+      "scriptCacheTtl": "脚本缓存（秒）",
+      "logsMaxCount": "最大日志条数",
+      "concurrency": "前端请求并发数",
+      "concurrencyWaitTime": "并发等待（毫秒）",
+      "apiCheckTimeout": "API 检测超时（毫秒）",
+      "apiRequestTimeout": "前端请求超时（毫秒）"
+},
     placeholder: {
       name: '未设置 GitHub 同步',
       des: '配置 GitHub Token 启用同步',
@@ -1001,7 +1029,6 @@ export default {
     deleteArt: {
       title: '删除同步配置',
       desc: '是否确认删除同步配置 {displayName}？删除后不可恢复！\n\n⚠️ 若当前同步配置上传过, 将尝试原文件名和编码后的文件名对应的文件',
-      archiveExtra: '⚠️ 若当前同步配置上传过, 仍会继续尝试删除原文件名和编码后的文件名对应的文件',
       succeedNotify: '删除同步配置成功！',
       remotePlaceholderNotice: '远端配置文件已删除，并保留占位文件防止 Gist 被删空',
       remoteDeleteFailedNotice: '同步配置已删除，但远端配置文件删除失败，详情请查看日志',
@@ -1089,58 +1116,6 @@ export default {
       content: '⚠️ 只会获取不在同步配置中的 gist 文件\n你需要手动设置来源',
       confirm: '从 gist 恢复',
     }
-  },
-  archivePage: {
-    empty: {
-      title: '还没有已归档内容',
-      desc: '归档的项目会显示在这里',
-      btn: '返回首页',
-    },
-    liveDelete: {
-      title: '删除',
-      desc: '是否继续处理 {displayName}？',
-      batchDesc:
-        '是否继续处理选中的 {count} 项{type}？',
-      succeedNotify: '已归档',
-      btn: {
-        archive: '归档',
-        permanent: '彻底删除',
-      },
-    },
-    entry: {
-      archivedAt: '归档: {time}',
-      restore: '恢复',
-      delete: '彻底删除',
-    },
-    selectMode: {
-      enter: '多选',
-      cancel: '取消多选',
-      selectedCount: '已选 {count} 项',
-      selectAll: '全选',
-      selectTypeAll: '全选{type}',
-      clearAll: '取消全选',
-      clearTypeAll: '取消{type}全选',
-      restore: '恢复',
-      delete: '彻底删除',
-    },
-    restore: {
-      succeedNotify: '恢复成功！',
-      failNotify: '批量恢复部分失败',
-      result: '成功恢复 {success} 项，失败 {failed} 项',
-    },
-    delete: {
-      title: '彻底删除',
-      desc: '是否确认彻底删除 {displayName}？删除后不可恢复！',
-      batchTitle: '批量彻底删除',
-      batchDesc: '是否确认彻底删除选中的 {count} 项已归档内容？删除后不可恢复！',
-      succeedNotify: '彻底删除成功！',
-      failNotify: '批量彻底删除部分失败',
-      result: '成功删除 {success} 项，失败 {failed} 项',
-      btn: {
-        confirm: '彻底删除',
-        cancel: '取消',
-      },
-    },
   },
   // 图标仓库页
   iconCollectionPage: {
@@ -1249,7 +1224,6 @@ export default {
     },
     hideOfficialSiteButton: '隐藏订阅官网按钮',
     moreSettingTitle: '更多设置',
-    archiveTitle: '已归档',
     clearData: {
       label: '清除后端数据',
       title: '清除后端数据',
