@@ -9,7 +9,7 @@ const tip=ref();
 const group=useId();
 const dismissed=ref(false);
 const accessibleLabel=computed(()=>props.disabled?t(props.label)+'：'+t('disabled'):t(props.label));
-async function resume(e){const wasDismissed=dismissed.value;dismissed.value=false;if(wasDismissed||e.type==='focusin'){await nextTick();tip.value.show({skipDelay:e.type==='focusin'})}}
+async function resume(e){const wasDismissed=dismissed.value;dismissed.value=false;if(wasDismissed||e.type==='focusin'){await nextTick();tip.value?.show({skipDelay:e.type==='focusin'})}}
 const dismiss=e=>{if(e.key==='Escape')dismissed.value=true};
 onMounted(()=>document.addEventListener('keydown',dismiss,true));
 onBeforeUnmount(()=>document.removeEventListener('keydown',dismiss,true));
