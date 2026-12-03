@@ -1,6 +1,9 @@
 export const studioMessages = {
   zh: {
     moreActions: "更多操作",
+    refreshNow: "立即更新",
+    refreshUpdatedAt: "立即更新 · 上次更新 {time}",
+    refreshNever: "立即更新 · 尚未更新",
     downloadArtifact: "下载远端同步产物",
     downloadArtifactFailed: "下载失败：{reason}",
     subQr: '订阅二维码',
@@ -138,6 +141,9 @@ export const studioMessages = {
   },
   en: {
     moreActions: "More actions",
+    refreshNow: "Update now",
+    refreshUpdatedAt: "Update now · Last updated {time}",
+    refreshNever: "Update now · Never updated",
     downloadArtifact: "Download remote sync artifact",
     downloadArtifactFailed: "Download failed: {reason}",
     subQr: 'Subscription QR code',
@@ -275,6 +281,9 @@ export const studioMessages = {
   },
   ru: {
     moreActions: "Другие действия",
+    refreshNow: "Обновить сейчас",
+    refreshUpdatedAt: "Обновить сейчас · Обновлено {time}",
+    refreshNever: "Обновить сейчас · Ещё не обновлялось",
     downloadArtifact: "Скачать удалённый файл синхронизации",
     downloadArtifactFailed: "Не удалось скачать: {reason}",
     subQr: 'QR-код подписки',

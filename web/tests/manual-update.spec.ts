@@ -45,14 +45,14 @@ test("a manual card shows its last update and updates only through its button", 
   const { state } = await manualBackend(page, { updatedAt: null, hasContent: false });
   await page.goto("/subs");
   const target = card(page, NAME);
-  await expect(target.getByRole("button", { name: /手动更新.*仅手动 · 尚未更新/ })).toBeVisible();
+  await expect(target.getByRole("button", { name: /^立即更新 · 尚未更新$/ })).toBeVisible();
   expect(state.updates).toBe(0);
 
-  const button = target.getByRole("button", { name: /手动更新/ });
+  const button = target.getByRole("button", { name: /^立即更新/ });
   await button.click();
   await expect(target.locator(".studio-refresh-split")).toHaveAttribute("aria-busy", "true");
   await expect(page.getByText("已更新", { exact: true })).toBeVisible();
-  await expect(button).toHaveAccessibleName(/手动更新.*仅手动 · 更新于 11\/2[78] \d\d:\d\d/);
+  await expect(button).toHaveAccessibleName(/^立即更新 · 上次更新 /);
   expect(state.updates).toBe(1);
   expect(downloads).toEqual([]);
   await expect(page).toHaveURL(/\/subs$/);
@@ -64,7 +64,7 @@ test("a failed manual update says why and that the old content stays", async ({ 
   state.fail = "未返回有效节点";
   await page.goto("/subs");
   const target = card(page, NAME);
-  const button = target.getByRole("button", { name: /手动更新/ });
+  const button = target.getByRole("button", { name: /^立即更新/ });
   const before = await button.getAttribute("aria-label");
   await button.click();
   await expect(page.getByText("更新失败：未返回有效节点，已保留上次内容")).toBeVisible();
@@ -83,7 +83,7 @@ const cardPatch = (requests: any[]) =>
 test("automatic subscriptions look and behave as before", async ({ page }) => {
   const { requests } = await installBackend(page);
   await page.goto("/subs");
-  await expect(card(page, NAME).getByRole("button", { name: "更新订阅" })).toBeVisible();
+  await expect(card(page, NAME).getByRole("button", { name: "立即更新" })).toBeVisible();
   await expect(page.locator(".studio-card-update")).toHaveCount(0);
   await expect(pill(page)).not.toHaveClass(/off/);
   await expect(interval(page)).toContainText("1h");

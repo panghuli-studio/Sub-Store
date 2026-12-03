@@ -75,6 +75,7 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 
 import { useSubsApi } from "@/api/subs";
+import { butifyDate } from "@/utils/butifyDate";
 import { isManualSub } from "@/utils/manualUpdate";
 import logoIcon from "@/assets/icons/logo.png";
 import AutoUpdatePill from "@/components/studio/AutoUpdatePill.vue";
@@ -406,43 +407,28 @@ const onClickDelete = () => {
   });
 };
 
-const refreshCollection = async () => {
-  Toast.loading(t("globalNotify.refresh.loading"), {
-    cover: true,
-    id: "refresh",
-  });
-  try {
-    await service.get("/download/collection/" + encodeURIComponent(name), {
-      params: { noCache: true },
-    });
-    showNotify({ title: t("globalNotify.refresh.succeed") });
-  } finally {
-    Toast.hide("refresh");
-  }
-};
-
 const onClickRefresh = async () => {
   Toast.loading(t("globalNotify.refresh.loading"), {
     cover: true,
     id: "refresh",
   });
   try {
-    await subsApi.downloadOne(name, { noCache: true });
-  } catch (e) {
-    console.error(e);
+    const response = props.type === "sub"
+      ? await subsApi.downloadOne(name, { noCache: true })
+      : await service.get("/download/collection/" + encodeURIComponent(name), { params: { noCache: true } });
+    if (!response || response.status < 200 || response.status >= 300) return;
+    await refreshSubFlowsIfNeeded();
+    showNotify({ title: t("globalNotify.refresh.succeed") });
+  } catch {
+    // The request interceptor already reports network errors.
+  } finally {
+    Toast.hide("refresh");
   }
-  await refreshSubFlowsIfNeeded();
-  Toast.hide("refresh");
-  showNotify({ title: t("globalNotify.refresh.succeed") });
 };
 
 const isManual = computed(
   () => props.type === "sub" && isManualSub(props.sub),
 );
-const manualUpdatedAt = computed(() => {
-  const at = subsStore.manualStatus[name]?.updatedAt;
-  return at ? dayjs(at).format("MM/DD HH:mm") : "";
-});
 const updating = ref(false);
 
 const autoMode = ref<Sub["updateMode"]>(props.sub?.updateMode);
@@ -523,17 +509,18 @@ const refreshSubFlowsIfNeeded = async () => {
 };
 
 const refreshLabel = computed(() => {
-  const status = isManual.value
-    ? manualUpdatedAt.value ? t('studio.manualUpdatedAt', { time: manualUpdatedAt.value }) : t('studio.manualNever')
-    : '';
-  return [isManual.value ? t('studio.manualRefresh') : t('studio.refresh'), status].filter(Boolean).join(' · ');
+  if (!isManual.value) return t('studio.refreshNow');
+  const at = subsStore.manualStatus[name]?.updatedAt;
+  return at
+    ? t('studio.refreshUpdatedAt', { time: butifyDate(dayjs(at).valueOf()) })
+    : t('studio.refreshNever');
 });
 const refreshCard = async () => {
   if (isManual.value) return onClickManualUpdate();
   if (updating.value) return;
   updating.value = true;
   try {
-    await (props.type === 'sub' ? onClickRefresh() : refreshCollection());
+    await onClickRefresh();
   } finally {
     updating.value = false;
   }
