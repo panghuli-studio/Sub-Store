@@ -30,7 +30,7 @@
         class="studio-active-filter"
         v-tooltip="{ content: t('studio.clearFilter', { filter: activeFilter }) }"
         :aria-label="t('studio.clearFilter', { filter: activeFilter })"
-        @click="studio.filters?.set('all')"
+        @click="clearFilters"
       >
         <span>{{ activeFilter }}</span>
         <font-awesome-icon icon="fa-solid fa-xmark" aria-hidden="true" />
@@ -73,6 +73,13 @@
     :lock-scroll="true"
     ><h2>{{ t("studio.manage") }}</h2>
     <p v-if="studio.description">{{ studio.description }}</p>
+    <UiSelect
+      v-if="studio.typeFilter"
+      :label="studio.typeFilter.label"
+      :model-value="studio.typeFilter.value.value"
+      :options="studio.typeFilter.options.value"
+      @update:model-value="studio.typeFilter.set($event)"
+    />
     <nut-radiogroup
       v-if="studio.filters"
       :model-value="studio.filters.value.value"
@@ -149,11 +156,14 @@ const studio = useStudioStore();
 const collapsedGroups = computed(() => studio.groups.filter(group => group.isCollapsed()));
 const activeFilter = computed(() => {
   const filters = studio.filters;
-  if (!filters || filters.value.value === "all") return "";
+  const type = studio.typeFilter;
+  const typeLabel = type && type.value.value !== 'all'
+    ? type.options.value[type.value.value] : '';
+  if (!filters || filters.value.value === "all") return typeLabel;
   const option = filters.options.value.find(
     (option) => option.value === filters.value.value,
   );
-  return option?.label || option?.text || "";
+  return [typeLabel, option?.label || option?.text].filter(Boolean).join(" · ");
 });
 const { showListViewToggle, effectiveListViewMode, toggleListViewMode } =
   useListViewMode();
@@ -172,6 +182,10 @@ watch(
   },
   { immediate: true },
 );
+function clearFilters() {
+  studio.filters?.set('all');
+  studio.typeFilter?.set('all');
+}
 function add() {
   methods.invokeMethod(
     { "/subs": "addSub", "/files": "addFile", "/sync": "addSync" }[route.path],

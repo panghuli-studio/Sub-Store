@@ -102,10 +102,11 @@ test.describe("isolated real backend", () => {
   test("file categories keep all resources reachable", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("locale", "zh"));
     await page.goto("/files");
+    await expect(page.locator(".studio-card")).toHaveCount(5);
+    await expect(page.locator(".studio-file-tabs")).toHaveCount(0);
+    await page.getByRole("searchbox").fill("nodes");
     await expect(page.locator(".studio-card")).toHaveCount(2);
-    await page.getByText("节点文件", { exact: true }).first().click();
-    await expect(page.locator(".studio-card")).toHaveCount(2);
-    await page.getByText("普通文件", { exact: true }).first().click();
+    await page.getByRole("searchbox").fill("import-urls");
     await expect(page.locator(".studio-card")).toHaveCount(1);
   });
 });

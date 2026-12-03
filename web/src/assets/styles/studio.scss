@@ -358,7 +358,7 @@ body {
 .studio-page .list-draggable {
   display: grid !important;
   grid-template-columns: 1fr;
-  gap: 20px !important;
+  gap: 12px !important;
   margin: 0 !important;
   padding: 0 !important;
 }
@@ -674,38 +674,10 @@ body {
   background: var(--surface);
   color: var(--text);
 }
-.studio-file-tabs {
-  margin: 0 0 24px;
-  background: transparent;
-}
-.studio-file-tabs .nut-tabs__titles {
-  background: transparent !important;
-  color: var(--muted);
-  justify-content: flex-start;
-  gap: 16px;
-  padding: 0;
-  height: 52px;
-}
-.studio-file-tabs .nut-tabs__titles-item {
-  flex: none;
-  min-width: 90px;
-  font-size: 14px;
-}
-.studio-file-tabs .nut-tabs__titles-item.active {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-radius: 10px;
-}
-.studio-file-tabs .nut-tabs__titles-item__line {
-  background: var(--accent);
-}
-.studio-file-tabs .nut-tabs__content {
-  display: none;
-}
 .studio-page .files-draggable-list {
   display: grid !important;
   grid-template-columns: 1fr;
-  gap: 20px !important;
+  gap: 12px !important;
   margin: 0 !important;
   padding: 0 !important;
 }
@@ -742,9 +714,7 @@ body {
 .studio-card-title .nut-button__warp > view {
   display: block;
 }
-.studio-page .studio-file-tabs .nut-tabs__titles-item.active {
-  color: var(--accent);
-}
+
 @media (max-width: 700px) {
   .studio-page.page-body {
     width: 100% !important;
@@ -762,7 +732,7 @@ body {
 .studio-page .sync-draggable-list {
   display: grid !important;
   grid-template-columns: 1fr;
-  gap: 20px !important;
+  gap: 12px !important;
 }
 .studio-page .sync-draggable-list.dual-column {
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -1332,7 +1302,7 @@ body {
 .studio-page .draggable-list {
   display: grid !important;
   grid-template-columns: 1fr;
-  gap: 20px !important;
+  gap: 12px !important;
   padding: 0 !important;
   margin: 0 !important;
 }

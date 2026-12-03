@@ -105,7 +105,6 @@
       </div>
     </Teleport>
 
-    <nut-tabs v-model="fileCategory" class="studio-file-tabs"><nut-tabpane :title="t('studio.config')" pane-key="config"/><nut-tabpane :title="t('studio.nodes')" pane-key="nodes"/><nut-tabpane :title="t('studio.other')" pane-key="other"/></nut-tabs>
     <!-- 页面内容 -->
     <!-- 有数据 -->
     <div class="subs-list-wrapper" :class="{ 'dual-column-mode': isDualColumnMode }">
@@ -247,7 +246,13 @@ const editFile = () => {
   addSubBtnIsVisible.value = true;
 };
 
-const fileCategory=ref('config');
+const fileCategory = ref('all');
+const categoryOptions = computed(() => ({
+  all: t('specificWord.all'),
+  config: t('studio.config'),
+  nodes: t('studio.nodes'),
+  other: t('studio.other'),
+}));
 const { env } = useBackend();
 const { showNotify } = useAppNotifyStore();
 const subApi = useSubsApi();
@@ -476,7 +481,7 @@ const shouldShowElementByTag = (element) => {
   return element.tag?.includes(tag.value);
 };
 const shouldShowElement = (element) => {
-  return getFileCategory(element)===fileCategory.value && shouldShowElementByTag(element)
+  return (fileCategory.value === 'all' || getFileCategory(element) === fileCategory.value) && shouldShowElementByTag(element)
     && listItemMatchesSearch(element, listSearchStore.normalizedQuery, {
       includeRemark: shouldSearchListRemark(appearanceSetting.value),
     });
@@ -486,6 +491,14 @@ const filteredFiles = useFilteredDraggableList(files, shouldShowElement);
 const studio=useStudioStore();
 studioWatchEffect(()=>{studio.pageActions=[{label:t('studio.import'),icon:'file-import',run:upload}];});
 studioWatchEffect(()=>{studio.filters={options:tags,value:tag,set:setTag};});
+studioWatchEffect(() => {
+  studio.typeFilter = {
+    label: t('studio.groupFile'),
+    options: categoryOptions,
+    value: fileCategory,
+    set: (value) => { fileCategory.value = value; },
+  };
+});
 </script>
 
 <style lang="scss" scoped>

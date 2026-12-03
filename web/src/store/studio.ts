@@ -34,10 +34,17 @@ export const useStudioStore = defineStore("studio", () => {
     value: any;
     set: (value: any) => void;
   } | null>(null);
+  const typeFilter = shallowRef<{
+    label: string;
+    options: any;
+    value: any;
+    set: (value: string) => void;
+  } | null>(null);
   function clear() {
     managementOpen.value = false;
     Object.keys(resources).forEach((key) => delete resources[key]);
     filters.value = null;
+    typeFilter.value = null;
     groups.value = [];
     pageActions.value = [];
     description.value = "";
@@ -47,6 +54,7 @@ export const useStudioStore = defineStore("studio", () => {
     managementOpen,
     resources,
     filters,
+    typeFilter,
     groups,
     pageActions,
     clear,
