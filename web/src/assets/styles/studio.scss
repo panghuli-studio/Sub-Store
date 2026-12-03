@@ -338,24 +338,21 @@ body {
   display: inline-flex;
 }
 .studio-page .subs-list-wrapper,
-.studio-page .link-list-wrapper,
-.studio-page .archive-list-wrapper {
+.studio-page .link-list-wrapper {
   padding: 0 !important;
   max-width: none !important;
   width: 100% !important;
   margin: 0 !important;
 }
 .studio-page .subs-list-container,
-.studio-page .link-list-container,
-.studio-page .archive-list-container {
+.studio-page .link-list-container {
   padding: 0 !important;
   margin: 0 !important;
   width: 100% !important;
   max-width: none !important;
 }
 .studio-page .subs-list-content,
-.studio-page .link-list-content,
-.studio-page .archive-list-content {
+.studio-page .link-list-content {
   margin: 0 0 20px !important;
 }
 .studio-page .list-draggable {
@@ -376,8 +373,7 @@ body {
 }
 .studio-page .subs-list-wrapper > .radio-wrapper,
 .studio-page .title-wrappers,
-.studio-page .link-nav-action-layer,
-.studio-page .archive-nav-action-layer {
+.studio-page .link-nav-action-layer {
   display: none !important;
 }
 .studio-management .nut-radio-group {
@@ -1327,12 +1323,10 @@ body {
 }
 
 .link-nav-action-layer,
-.archive-nav-action-layer,
 .studio-page .sync-title {
   display: none !important;
 }
-.studio-page .link-page-content,
-.studio-page .archive-page-content {
+.studio-page .link-page-content {
   padding-top: 0 !important;
 }
 .studio-page .draggable-list {
@@ -1348,27 +1342,8 @@ body {
 .studio-page .link-section {
   margin: 0 0 20px !important;
 }
-.studio-page .dual-column-mode .archive-page-content {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-.studio-page .archive-section {
-  margin: 0 !important;
-  min-width: 0;
-}
-.studio-page
-  .archive-section:has(> .draggable-list > .draggable-item:nth-child(2)) {
-  grid-column: 1/-1;
-}
-.studio-page
-  .archive-section:not(:has(> .draggable-list > .draggable-item:nth-child(2)))
-  > .draggable-list {
-  grid-template-columns: 1fr !important;
-}
 @media (max-width: 700px) {
-  .studio-page .draggable-list.dual-column,
-  .studio-page .dual-column-mode .archive-page-content {
+  .studio-page .draggable-list.dual-column {
     grid-template-columns: 1fr !important;
   }
 }

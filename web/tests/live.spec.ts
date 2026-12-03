@@ -83,11 +83,9 @@ test.describe("isolated real backend", () => {
     await expect(card).toContainText("4 GB / 10 GB");
 
     await card.getByRole("button", { name: "删除订阅", exact: true }).click();
-    await page.locator(".nut-dialog__footer-cancel").filter({ hasText: "归档" }).click();
+    await page.locator(".nut-dialog__footer-ok").filter({ hasText: "确认删除" }).click();
     await expect(card).toHaveCount(0);
     expect((await request.get(`/api/sub/flow/${name}`)).status()).toBe(404);
-    const archives = await (await request.get("/api/archives")).json();
-    expect(archives.data.some((entry: any) => entry.name === name && entry.snapshot.quota.total === 10)).toBe(true);
   });
   test("a local subscription's node QR code comes from the real backend", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("locale", "zh"));
@@ -112,17 +110,31 @@ test.describe("isolated real backend", () => {
   });
 });
 
-test.describe("isolated archive lifecycle", () => {
+test.describe("isolated permanent deletion", () => {
   test.skip(
     !process.env.LIVE_BACKEND_URL,
     "Requires an isolated localhost backend",
   );
   test.use({ baseURL: process.env.LIVE_BACKEND_URL });
-  test("file archive and restore persist through original endpoints", async ({
+  test("archive APIs and the advertised capability are absent", async ({ request }) => {
+    const env = await (await request.get("/api/utils/env")).json();
+    expect(env.data.feature?.archive).toBeUndefined();
+    for (const [method, path] of [
+      ["GET", "/api/archives"],
+      ["GET", "/api/archives/legacy"],
+      ["DELETE", "/api/archives/legacy"],
+      ["POST", "/api/archives/legacy/restore"],
+      ["POST", "/api/sort/archives"],
+    ]) {
+      const res = await request.fetch(path, { method });
+      expect(res.status()).toBe(404);
+    }
+  });
+  test("deleting a file is permanent and the archive mode is rejected", async ({
     page,
     request,
   }) => {
-    const name = "ui-archive-check";
+    const name = "ui-delete-check";
     await request.post("/api/files", {
       data: {
         name,
@@ -138,31 +150,20 @@ test.describe("isolated archive lifecycle", () => {
     const card = page
       .locator(".studio-card")
       .filter({ has: page.getByRole("heading", { name, exact: true }) });
+    const rejected = await request.delete(`/api/file/${name}?mode=archive`);
+    expect(rejected.status()).toBe(400);
+    expect((await rejected.json()).error.code).toBe("INVALID_DELETE_MODE");
+    await expect(card).toHaveCount(1);
     await card.getByRole("button", { name: "删除", exact: true }).click();
-    const archived = page.waitForResponse(
+    const deleted = page.waitForResponse(
       (r) =>
         r.request().method() === "DELETE" &&
         r.url().includes("/api/file/" + name),
     );
-    await page.locator(".nut-dialog__footer-cancel").click();
-    expect((await (await archived).json()).status).toBe("success");
-    await page.goto("/archives");
-    const archive = page
-      .locator(".studio-card")
-      .filter({ has: page.getByRole("heading", { name, exact: true }) });
-    await expect(archive).toHaveCount(1);
-    const restored = page.waitForResponse(
-      (r) => r.request().method() === "POST" && r.url().endsWith("/restore"),
-    );
-    await archive
-      .getByRole("button", { name: "恢复", exact: true })
-      .last()
-      .click();
-    expect((await (await restored).json()).status).toBe("success");
+    await page.locator(".nut-dialog__footer-ok").filter({ hasText: "确认删除" }).click();
+    expect((await (await deleted).json()).status).toBe("success");
+    await expect(card).toHaveCount(0);
     const files = await (await request.get("/api/wholeFiles")).json();
-    expect(files.data.find((file: any) => file.name === name).content).toBe(
-      "mode: rule",
-    );
-    await request.delete("/api/file/" + name);
+    expect(files.data.some((file: any) => file.name === name)).toBe(false);
   });
 });

@@ -119,7 +119,7 @@ import { getString } from "@/utils/flowTransfer";
 import { createGithubProxyUrlRewriter } from "@/utils/githubProxy";
 import { resolveImageFit } from "@/utils/iconFit";
 import { isMobile } from "@/utils/isMobile";
-import { openManagedDeleteDialog } from "@/utils/archive";
+import { openDeleteDialog } from "@/utils/deleteDialog";
 import FilePreview from "@/views/FilePreview.vue";
 import { Dialog, Toast } from "@nutui/nutui";
 import dayjs from "dayjs";
@@ -129,17 +129,12 @@ import { copyText } from "@/utils/clipboard";
 import { useI18n } from "vue-i18n";
 import { useRouter, useRoute } from "vue-router";
 import { useHostAPI } from "@/hooks/useHostAPI";
-import { useBackend } from "@/hooks/useBackend";
 import clashmetaIcon from "@/assets/icons/clashmeta_color.png";
 import { isMihomoConfigFileType } from "@/utils/fileType";
 import { formatPreviewError } from "@/utils/previewError";
 import { downloadBlobResponse } from "@/utils/download";
 
 const { t } = useI18n();
-const { env } = useBackend();
-const isArchiveEnabled = computed(() => {
-  return env.value?.feature?.archive;
-});
 
 const props = defineProps<{
   type: "sub" | "collection" | "file";
@@ -434,8 +429,8 @@ const handleContentClick = (event) => {
   }
 };
 
-const onDeleteConfirm = async (mode: DeleteMode = "permanent") => {
-  await subsStore.deleteFile(name, mode);
+const onDeleteConfirm = async () => {
+  await subsStore.deleteFile(name);
   // Notify.danger(t('subPage.deleteSub.succeedNotify'), { duration: 1500 });
 };
 
@@ -463,18 +458,12 @@ const onClickEdit = () => {
 };
 
 const onClickDelete = () => {
-  openManagedDeleteDialog({
-    enabled: isArchiveEnabled.value,
-    managedTitle: t("archivePage.liveDelete.title"),
-    managedContent: t("archivePage.liveDelete.desc", { displayName }),
-    managedCancelText: t("archivePage.liveDelete.btn.archive"),
-    managedOkText: t("archivePage.liveDelete.btn.permanent"),
-    legacyTitle: t("subPage.deleteSub.title"),
-    legacyContent: t("subPage.deleteSub.desc", { displayName }),
-    legacyCancelText: t("subPage.deleteSub.btn.cancel"),
-    legacyOkText: t("subPage.deleteSub.btn.confirm"),
-    onArchive: () => onDeleteConfirm("archive"),
-    onPermanent: () => onDeleteConfirm("permanent"),
+  openDeleteDialog({
+    title: t("subPage.deleteSub.title"),
+    content: t("subPage.deleteSub.desc", { displayName }),
+    cancelText: t("subPage.deleteSub.btn.cancel"),
+    okText: t("subPage.deleteSub.btn.confirm"),
+    onOk: onDeleteConfirm,
   });
 };
 

@@ -49,12 +49,10 @@ import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useSettingsStore } from "@/store/settings";
-import { useGlobalStore } from "@/store/global";
 const { isWideScreenNarrowModeActive } = useWideScreenNarrowMode();
 const route = useRoute();
 const { t } = useI18n();
 const settings = useSettingsStore();
-const global = useGlobalStore();
 const navigation = computed(() =>
   [
     { path: "/subs", label: "tabBar.sub", icon: "link" },
@@ -69,12 +67,6 @@ const navigation = computed(() =>
       label: "tabBar.sync",
       icon: "arrows-rotate",
       hidden: settings.appearanceSetting.istabBar,
-    },
-    {
-      path: "/archives",
-      label: "tabBar.archive",
-      icon: "box-archive",
-      hidden: global.env.feature?.archive === false,
     },
     { path: "/my", label: "studio.settings", icon: "gear" },
   ].filter((item) => !item.hidden),

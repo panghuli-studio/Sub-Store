@@ -2,12 +2,7 @@ import http from 'http';
 import { expect } from 'chai';
 import { after, before, beforeEach, describe, it } from 'mocha';
 
-import {
-    ARCHIVES_KEY,
-    COLLECTIONS_KEY,
-    MANUAL_SUBS_KEY,
-    SUBS_KEY,
-} from '@/constants';
+import { COLLECTIONS_KEY, MANUAL_SUBS_KEY, SUBS_KEY } from '@/constants';
 
 const UUID = '11111111-1111-4111-8111-111111111111';
 const node = (name) => `vless://${UUID}@192.0.2.1:443?security=tls#${name}`;
@@ -162,7 +157,6 @@ describe('manual-only subscription updates', function () {
         require('@/restful/subscriptions').default(app);
         require('@/restful/download').default(app);
         require('@/restful/preview').default(app);
-        require('@/restful/archives').default(app);
     });
 
     after(function () {
@@ -175,7 +169,6 @@ describe('manual-only subscription updates', function () {
         state = {
             [SUBS_KEY]: [manualSub()],
             [COLLECTIONS_KEY]: [{ name: 'col', subscriptions: ['manual'] }],
-            [ARCHIVES_KEY]: [],
             [MANUAL_SUBS_KEY]: {},
         };
         $.read = (key) => state[key];
@@ -315,7 +308,7 @@ describe('manual-only subscription updates', function () {
         expect(hits).to.equal(0);
     });
 
-    it('keeps the nodes across rename, archive and restore, and drops them on delete', async function () {
+    it('keeps the nodes across rename and drops them on delete', async function () {
         await update();
         await call('PATCH /api/sub/:name', {
             params: { name: 'manual' },
@@ -324,28 +317,42 @@ describe('manual-only subscription updates', function () {
         expect(snapshot('renamed')).to.be.an('object');
         expect(snapshot()).to.equal(undefined);
 
-        await call('DELETE /api/sub/:name', {
-            params: { name: 'renamed' },
-            query: { mode: 'archive' },
-        });
-        await call('POST /api/archives/:id/restore', {
-            params: { id: state[ARCHIVES_KEY][0].id },
-        });
-        expect(snapshot('renamed')).to.be.an('object');
-
-        await call('DELETE /api/sub/:name', {
+        const res = await call('DELETE /api/sub/:name', {
             params: { name: 'renamed' },
             query: {},
         });
+        expect(res.statusCode).to.equal(200);
+        expect(subs()).to.deep.equal([]);
         expect(snapshot('renamed')).to.equal(undefined);
     });
 
-    it('does not hand an archived subscription’s nodes to a new one of the same name', async function () {
+    it('drops the nodes when deleting with mode=permanent', async function () {
         await update();
         await call('DELETE /api/sub/:name', {
             params: { name: 'manual' },
+            query: { mode: 'permanent' },
+        });
+
+        expect(subs()).to.deep.equal([]);
+        expect(snapshot()).to.equal(undefined);
+    });
+
+    it('rejects mode=archive with 400 and deletes nothing', async function () {
+        await update();
+        const res = await call('DELETE /api/sub/:name', {
+            params: { name: 'manual' },
             query: { mode: 'archive' },
         });
+
+        expect(res.statusCode).to.equal(400);
+        expect(res.sent.error.code).to.equal('INVALID_DELETE_MODE');
+        expect(subs().map((sub) => sub.name)).to.deep.equal(['manual']);
+        expect(snapshot()).to.be.an('object');
+    });
+
+    it('does not hand nodes left by an archived subscription to a new one of the same name', async function () {
+        await update();
+        state[SUBS_KEY] = [];
         await call('POST /api/subs', {
             body: manualSub({ url: `${origin}/different` }),
         });

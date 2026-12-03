@@ -167,18 +167,6 @@ const router = createRouter({
           },
         },
         {
-          path: '/archives',
-          component: () => import('@/views/archive/Archive.vue'),
-          meta: {
-            title: 'archive',
-            needTabBar: false,
-            needNavBack: true,
-            supportsListViewMode: true,
-            supportsListSearch: true,
-            hideSideBarInWideScreenNarrowMode: true,
-          },
-        },
-        {
           path: '/logs',
           component: () => import('@/views/Logs.vue'),
           meta: {

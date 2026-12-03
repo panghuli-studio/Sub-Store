@@ -23,4 +23,4 @@ for (let attempt=0; attempt<80; attempt++) {
 throw Error('The isolated backend did not start');
 JS
 node tests/seed-live.mjs
-pnpm exec playwright test tests/live.spec.ts --project chromium --workers=1
+pnpm exec playwright test tests/live.spec.ts --project chromium --workers=1 --output "$UI_BACKEND_DATA/test-results"

@@ -50,12 +50,11 @@ export const useArtifactsStore = defineStore('artifactsStore', {
     },
     async deleteArtifact(
       name: string,
-      mode?: DeleteMode,
       isShowNotify: boolean = true,
     ) {
       const { showNotify } = useAppNotifyStore();
 
-      const { data } = await artifactsApi.deleteArtifact(name, mode);
+      const { data } = await artifactsApi.deleteArtifact(name);
       if (data.status === 'success') {
         await this.fetchArtifactsData();
         const remote = data.data?.remote;
@@ -66,17 +65,9 @@ export const useArtifactsStore = defineStore('artifactsStore', {
               ? t('syncPage.deleteArt.remoteDeleteFailedNotice')
               : '';
         isShowNotify && showNotify({
-          title:
-            mode === 'archive'
-              ? t('archivePage.liveDelete.succeedNotify')
-              : t('syncPage.deleteArt.succeedNotify'),
+          title: t('syncPage.deleteArt.succeedNotify'),
           content: remoteNotice,
-          type:
-            remote?.status === 'failed'
-              ? 'warning'
-              : mode === 'archive'
-                ? 'success'
-                : 'danger',
+          type: remote?.status === 'failed' ? 'warning' : 'danger',
           duration: remoteNotice ? 5000 : undefined,
         });
         return true;

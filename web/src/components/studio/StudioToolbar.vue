@@ -18,7 +18,6 @@
                   '/subs': 'studio.groupSub',
                   '/files': 'studio.groupFile',
                   '/sync': 'studio.groupArtifact',
-                  '/archives': 'tabBar.archive',
                 }[activePath],
               )
             : '')
@@ -54,7 +53,6 @@
         icon="sliders"
         @activate="studio.managementOpen = true"
       /><UiIconButton
-        v-if="activePath !== '/archives'"
         :label="t('studio.add')"
         icon="plus"
         @activate="add"
@@ -94,48 +92,14 @@
         :icon="action.icon"
         :disabled="action.disabled"
         @activate="action.run"
-      /><template v-if="studio.selection"
-        ><UiIconButton
-          :label="t('studio.selectAll')"
-          icon="check-double"
-          @activate="studio.selection.all"
-        /><UiIconButton
-          v-for="action in studio.selection.groups"
-          :key="action.label"
-          :label="action.label"
-          :icon="action.icon"
-          @activate="action.run"
-        /><UiIconButton
-          v-if="studio.selection.expired"
-          :label="t('studio.selectExpired')"
-          icon="filter"
-          @activate="studio.selection.expired"
-        /><UiIconButton
-          v-if="studio.selection.restore"
-          :label="t('studio.restore')"
-          icon="reply"
-          :disabled="!studio.selection.count()"
-          @activate="studio.selection.restore"
-        /><UiIconButton
-          :label="t('studio.delete')"
-          icon="trash-can"
-          danger
-          :disabled="!studio.selection.count()"
-          @activate="studio.selection.remove"
-        /><span>{{ studio.selection.count() }}</span></template
-      >
+      />
     </div>
     <article
       v-for="(resource, key) in studio.resources"
       :key="key"
       class="studio-management-item"
     >
-      <nut-checkbox
-        v-if="studio.selection && resource.data"
-        :model-value="studio.selection.isSelected(resource.data)"
-        @update:model-value="studio.selection.toggle(resource.data)"
-        >{{ resource.name }}</nut-checkbox
-      ><strong v-else>{{ resource.name }}</strong>
+      <strong>{{ resource.name }}</strong>
       <div v-if="resource.tags?.length" class="studio-resource-tags">
         <nut-tag v-for="tag in resource.tags" :key="tag">{{ tag }}</nut-tag>
       </div>

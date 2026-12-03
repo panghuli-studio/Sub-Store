@@ -133,7 +133,7 @@ test("a session expiring while the app is open reaches the login page", async ({
 }) => {
   await openApp(page);
   expired = "everywhere";
-  await navigateInApp(page, "/archives");
+  await navigateInApp(page, "/logs");
   await expect(page).toHaveURL(loginOrigin + "/login");
 });
 

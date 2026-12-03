@@ -84,7 +84,6 @@ export default {
       fileEditor: "File Editor",
       syncEditor: "Sync Editor",
       preview: 'Preview',
-      archive: "Archived",
       logs: "Backend Logs",
       themeSetting: "Theme Setting",
       moreSetting: "More Setting",
@@ -113,7 +112,6 @@ export default {
     sync: "Sync",
     my: "Profile",
     file: "File",
-    archive: "Archived",
   },
   // 404 页
   notFoundPage: {
@@ -1040,7 +1038,6 @@ export default {
     deleteArt: {
       title: "Delete Sync Configuration",
       desc: "Are you sure to delete sync configuration {displayName}? \nDeleted cannot be restored!\n\n⚠️ If the current item has been uploaded before, an attempt will be made to delete gist files with the original filename and the encoded filename.",
-      archiveExtra: "⚠️ If this sync configuration has been uploaded before, the original filename and encoded filename will still be removed from gist when possible.",
       succeedNotify: "Successfully deleted!",
       remotePlaceholderNotice: "The remote configuration file was deleted, and a placeholder file was kept to prevent the Gist from becoming empty.",
       remoteDeleteFailedNotice: "The sync configuration was deleted, but deleting the remote configuration file failed. Check logs for details.",
@@ -1134,58 +1131,6 @@ export default {
       content:
         "⚠️ This feature will only add files to the sync configuration that are not already in the sync configuration.\nYou need to manually set the source.",
       confirm: "Restore From Gist",
-    },
-  },
-  archivePage: {
-    empty: {
-      title: "No archived items yet",
-      desc: "Archived items will appear here",
-      btn: "Back Home",
-    },
-    liveDelete: {
-      title: "Delete",
-      desc: "Continue with {displayName}?",
-      batchDesc:
-        "Continue with the selected {count} {type} item(s)?",
-      succeedNotify: "Archived",
-      btn: {
-        archive: "Archive",
-        permanent: "Delete",
-      },
-    },
-    entry: {
-      archivedAt: "Archived: {time}",
-      restore: "Restore",
-      delete: "Delete",
-    },
-    selectMode: {
-      enter: "Select",
-      cancel: "Cancel",
-      selectedCount: "{count} selected",
-      selectAll: "Select All",
-      selectTypeAll: "Select all {type}",
-      clearAll: "Clear All",
-      clearTypeAll: "Clear all {type}",
-      restore: "Restore",
-      delete: "Delete permanently",
-    },
-    restore: {
-      succeedNotify: "Restored successfully!",
-      failNotify: "Some selected items failed to restore",
-      result: "Restored {success}, failed {failed}",
-    },
-    delete: {
-      title: "Delete Permanently",
-      desc: "Are you sure you want to permanently delete {displayName}? This cannot be undone.",
-      batchTitle: "Delete Selected Archives",
-      batchDesc: "Are you sure you want to permanently delete the selected {count} archived item(s)? This cannot be undone.",
-      succeedNotify: "Deleted permanently!",
-      failNotify: "Some selected items failed to delete permanently",
-      result: "Deleted {success}, failed {failed}",
-      btn: {
-        confirm: "Delete permanently",
-        cancel: "Cancel",
-      },
     },
   },
   // 图标仓库页
@@ -1296,7 +1241,6 @@ export default {
     },
     hideOfficialSiteButton: "Hide subscription official site button",
     moreSettingTitle: "More Setting",
-    archiveTitle: 'Archived',
     clearData: {
       label: "Clear Backend Data",
       title: "Clear Backend Data",

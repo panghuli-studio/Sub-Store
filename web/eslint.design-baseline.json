@@ -2,9 +2,6 @@
   "src/components/AgeKeyHelper.vue": {
     "button": 3
   },
-  "src/components/ArchiveListItem.vue": {
-    "button": 2
-  },
   "src/components/ArtifactsListItem.vue": {
     "button": 8
   },
@@ -76,9 +73,6 @@
   },
   "src/views/SyncEditor.vue": {
     "button": 1
-  },
-  "src/views/archive/Archive.vue": {
-    "button": 6
   },
   "src/views/editCode/cmView.vue": {
     "button": 11,

@@ -31,19 +31,9 @@
           <span class="label" v-show="isExpanded">{{ $t('tabBar.sync') }}</span>
         </div>
 
-        <div 
-          v-show="env?.feature?.archive"
-          class="menu-item" 
-          :class="{ active: activeTab === 3 }" 
-          @click="router.push('/archives')"
-        >
-          <font-awesome-icon v-tooltip="{content: $t('studio.close')}" icon="fa-solid fa-box-archive" style="font-size: 20px; width: 22px; height: 22px;" />
-          <span class="label" v-show="isExpanded">{{ $t('tabBar.archive') }}</span>
-        </div>
-
-        <div 
-          class="menu-item" 
-          :class="{ active: activeTab === 4 }" 
+        <div
+          class="menu-item"
+          :class="{ active: activeTab === 3 }"
           @click="router.push('/my')"
         >
           <div class="icon-container">
@@ -69,7 +59,7 @@ import { useWindowSize } from '@vueuse/core';
 
 const route = useRoute();
 const router = useRouter();
-const routeList = ['/subs', '/files', '/sync', '/archives', '/my'];
+const routeList = ['/subs', '/files', '/sync', '/my'];
 const activeTab = ref(routeList.indexOf(route.path));
 
 watch(
@@ -80,8 +70,7 @@ watch(
       if (newPath.includes('/files')) matchedIndex = 1;
       else if (newPath.includes('/subs')) matchedIndex = 0;
       else if (newPath.includes('/sync')) matchedIndex = 2;
-      else if (newPath.includes('/archives')) matchedIndex = 3;
-      else if (newPath.includes('/my')) matchedIndex = 4;
+      else if (newPath.includes('/my')) matchedIndex = 3;
     }
     if (matchedIndex !== -1) {
       activeTab.value = matchedIndex;

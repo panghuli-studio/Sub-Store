@@ -136,8 +136,11 @@ for (const [kind, name, path, display] of [
     const { requests } = await installBackend(page);
     await page.goto("/subs");
     await card(page, display).getByRole("button", { name: "删除订阅", exact: true }).click();
-    await expect(page.getByText("归档", { exact: true }).last()).toBeVisible();
-    await page.locator(".nut-dialog__footer-ok").filter({ hasText: "彻底删除" }).click();
+    await expect(page.locator(".nut-dialog__footer-cancel:visible")).toHaveText("取消");
+    await expect(page.getByText("归档", { exact: true })).toHaveCount(0);
+    const deleted = page.waitForRequest((r) => r.method() === "DELETE" && new URL(r.url()).pathname === path);
+    await page.locator(".nut-dialog__footer-ok").filter({ hasText: "确认删除" }).click();
+    expect(new URL((await deleted).url()).searchParams.has("mode")).toBe(false);
     await expect.poll(() => requests.some((r) => r.method === "DELETE" && r.path === path)).toBe(true);
     await expect(page).toHaveURL(/\/subs$/);
     await expect(card(page, display)).toHaveCount(0);
