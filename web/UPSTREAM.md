@@ -52,3 +52,14 @@ Complete authentication when redirected, then reopen the application. Verify tha
 `tests/pwa.spec.ts` serves the production build and uses native service workers to check authentication callback routing, activation with an existing client, and offline application navigation. `tests/login-expiry.spec.ts` does the same for expired sessions. Neither stubs browser cache APIs or intercepts page requests. Run them after `pnpm build`.
 
 References: [Workbox navigation routing](https://developer.chrome.com/docs/workbox/modules/workbox-routing), [Vite PWA update behavior](https://vite-pwa-org.netlify.app/guide/auto-update).
+
+
+### Updating open clients
+
+`registerType: autoUpdate` activates the new worker and updates caches, but does not reload an already-open application by itself. `src/utils/appUpdates.ts` uses the existing Workbox Window 7.4.1 lifecycle integration to reload list pages when an updated worker takes control. Resource editors and settings routes defer the reload until navigation leaves the draft-bearing route. First installation does not reload the page. The generated registration script is disabled so that Workbox owns registration.
+
+An already-open client from before this integration has no update listener. Reload it once to receive the integration; clearing its saved backend settings or caches is unnecessary when the current same-origin API is healthy.
+
+`tests/pwa.spec.ts` checks both worker activation and the actual application build loaded after an update, including preservation of a settings draft. Worker activation alone does not prove that the visible application changed.
+
+References: [Vite PWA automatic reload](https://vite-pwa-org.netlify.app/guide/auto-update), [Workbox Window lifecycle events](https://developer.chrome.com/docs/workbox/modules/workbox-window).

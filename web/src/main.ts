@@ -19,6 +19,7 @@ import 'virtual:svg-icons-register';
 import { createApp } from 'vue';
 
 import App from './App.vue';
+import { registerAppUpdates } from '@/utils/appUpdates';
 import {actionKeyboard,editorTabsKeyboard} from '@/plugin/actionKeyboard';
 import FloatingVue from 'floating-vue';
 import 'floating-vue/dist/style.css';
@@ -63,4 +64,5 @@ export function initializeApp() {
   app.component('font-awesome-icon', FontAwesomeIcon);
   app.component('svg-icon', SvgIcon);
   app.mount('#app');
+  registerAppUpdates(router);
 }

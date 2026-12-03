@@ -37,12 +37,20 @@ test.beforeAll(async () => {
       res.end("Authentication callback reached the network");
       return;
     }
+    if (path.startsWith("/api/")) {
+      res.setHeader("Content-Type", "application/json");
+      const data = path === "/api/utils/env"
+        ? { backend: "Node", version: "2.0.0" }
+        : path === "/api/settings" ? {} : [];
+      res.end(JSON.stringify({ status: "success", data }));
+      return;
+    }
     if (path === "/") {
       res.setHeader("Content-Type", "text/html");
       res.end("<!doctype html><title>Worker test bootstrap</title>");
       return;
     }
-    const file = resolve(dist, "." + path);
+    const file = resolve(dist, "." + (extname(path) ? path : "/index.html"));
     if (!file.startsWith(dist + "/")) {
       res.writeHead(404).end();
       return;
@@ -58,6 +66,8 @@ test.beforeAll(async () => {
           data.toString() +
             `\nself.addEventListener('message', e => {if(e.data === 'BUILD')e.ports[0].postMessage(${version})});`,
         );
+      } else if (file.endsWith("/index.html")) {
+        res.end(data.toString().replace("<head>", `<head><script>document.documentElement.dataset.testBuild="${version}"</script>`));
       } else res.end(data);
     } catch {
       res.writeHead(404).end();
@@ -68,6 +78,12 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => {
   await new Promise<void>((done) => server.close(() => done()));
+});
+
+test.beforeEach(() => {
+  version = 1;
+  callbackHits = 0;
+  offline = false;
 });
 
 async function activate(page: Page) {
@@ -130,4 +146,43 @@ test("normal application navigation remains available offline", async ({
   const response = await page.goto(origin + "/subs");
   expect(response?.status()).toBe(200);
   expect(await response!.text()).toContain('<div id="app">');
+});
+
+
+test("an open application loads the new build when its worker takes control", async ({ page }) => {
+  await page.goto(origin + "/subs");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect(page.locator("main[aria-busy=false]")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-test-build", "1");
+  const sibling = await page.context().newPage();
+  await sibling.goto(origin + "/subs");
+  await expect(sibling.locator("html")).toHaveAttribute("data-test-build", "1");
+  await expect(sibling.locator("main[aria-busy=false]")).toBeVisible();
+  version = 2;
+  await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.update());
+  await expect(page.locator("html")).toHaveAttribute("data-test-build", "2");
+  await expect(sibling.locator("html")).toHaveAttribute("data-test-build", "2");
+  await expect(page.locator(".magic-path-container")).not.toBeVisible();
+});
+
+test("an update preserves an open settings draft until the user leaves", async ({ page }) => {
+  await page.goto(origin + "/settings/requests");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  const timeout = page.locator("#timeoutInput");
+  await timeout.fill("12345");
+  version = 2;
+  await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.update());
+  await expect.poll(() => page.evaluate(() => new Promise<number>(done => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = event => done(event.data);
+    navigator.serviceWorker.controller!.postMessage("BUILD", [channel.port2]);
+  }))).toBe(2);
+  await expect(timeout).toHaveValue("12345");
+  await expect(page.locator("html")).toHaveAttribute("data-test-build", "1");
+  await page.evaluate(() => {
+    history.pushState({}, "", "/subs");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect(page.locator("html")).toHaveAttribute("data-test-build", "2");
 });

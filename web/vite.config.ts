@@ -63,6 +63,7 @@ const viteConfig = defineConfig((mode: ConfigEnv) => {
         outDir: "dist",
         strategies: "generateSW",
         registerType: "autoUpdate",
+        injectRegister: false,
         // minify: true,
         // includeAssets: ['favicon.svg'],
         manifest: {
@@ -110,6 +111,9 @@ const viteConfig = defineConfig((mode: ConfigEnv) => {
           ],
         },
         workbox: {
+          // Manual registration disables the plugin's automatic activation defaults.
+          skipWaiting: true,
+          clientsClaim: true,
           globPatterns: ["**/*.{js,css,html,ico,png,svg,webmanifest,json}"],
           // Navigations must reach the network so that an authentication proxy can
           // redirect to its login page. Both must stay null: each default answers
