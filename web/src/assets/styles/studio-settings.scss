@@ -1,0 +1,343 @@
+.studio-settings-inline {
+  width: 100%;
+  max-width: 680px;
+  color: var(--text);
+  .studio-settings-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 28px;
+  }
+  .studio-settings-heading h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    outline: none;
+  }
+  .studio-settings-form {
+    display: grid;
+    gap: 24px;
+  }
+  .studio-settings-field {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 24px;
+    min-width: 0;
+  }
+  .studio-settings-form .studio-settings-field {
+    margin-bottom: 0;
+  }
+  .studio-settings-field label {
+    display: block;
+    color: var(--text);
+    font-size: 14px;
+  }
+  .studio-settings-label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 22px;
+    padding-right: 40px;
+  }
+  .studio-settings-label .studio-icon-button {
+    position: absolute;
+    top: -7px;
+    right: 0;
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+  .studio-settings-field .studio-input,
+  .studio-settings-field .studio-select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font-size: 16px;
+  }
+  .studio-settings-field .studio-select {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 12px;
+  }
+  .studio-settings-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 28px;
+  }
+  .studio-settings-actions .studio-button {
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-hover);
+    color: var(--text);
+    font-size: 14px;
+  }
+  .studio-settings-actions .save-btn {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .page-wrapper {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+  .profile-block {
+    background: transparent;
+    padding: 0;
+  }
+}
+.studio-sidebar {
+  overflow-y: auto;
+}
+.studio-settings-subnav {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 0 16px;
+}
+.studio-settings-subnav .studio-nav-link {
+  min-height: 36px;
+  height: 36px;
+  gap: 18px;
+  padding: 0 16px;
+  border: 0;
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+}
+.studio-settings-subnav .studio-nav-link > svg {
+  width: 20px;
+  height: 18px;
+}
+.studio-settings-subnav .studio-button.studio-nav-link {
+  width: 100%;
+  justify-content: flex-start;
+  background: transparent;
+  font-weight: inherit;
+  text-align: left;
+}
+.studio-settings-list.studio-settings {
+  display: block;
+  max-width: 680px;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.studio-settings-list .studio-setting-card.studio-button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 0;
+  padding: 0 16px;
+  font-size: 14px;
+  background: var(--surface);
+}
+.studio-settings-list .studio-setting-card + .studio-setting-card {
+  border-top: 1px solid var(--line);
+}
+.studio-settings-list .studio-setting-card .studio-setting-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+.studio-settings-list .studio-setting-card > strong {
+  flex: 1;
+}
+.studio-settings-list .studio-setting-card > svg:last-child {
+  width: 12px;
+  color: var(--muted);
+}
+@media (max-width: 700px) {
+  .studio-settings-inline .studio-settings-heading {
+    margin-bottom: 28px;
+  }
+  .studio-settings-inline .studio-settings-heading h2 {
+    font-size: 18px;
+  }
+  .studio-settings-inline .studio-settings-heading .studio-icon-button {
+    width: 44px;
+    height: 44px;
+    margin-left: -2px;
+  }
+  .studio-settings-inline {
+    padding-bottom: 32px;
+  }
+}
+
+.studio-settings-subnav .studio-nav-link span {
+  white-space: nowrap;
+}
+.studio-settings-subnav .studio-nav-link svg {
+  flex-shrink: 0;
+}
+.studio-settings-inline .studio-settings-section h3 {
+  font-size: 15px;
+  margin: 28px 0 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.studio-settings-inline .studio-checkbox-row {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 2px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.studio-settings-inline .studio-settings-checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  margin-left: -8px;
+  border: 0;
+  background: transparent;
+  flex-shrink: 0;
+}
+.studio-settings-inline .studio-checkbox-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  color: var(--on-accent);
+}
+.studio-settings-inline
+  .studio-settings-checkbox[data-state="checked"]
+  .studio-checkbox-mark {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.studio-settings-inline .studio-checkbox-mark svg {
+  width: 12px;
+  height: 12px;
+}
+.studio-settings-inline .studio-settings-checkbox:focus-visible {
+  outline: 2px solid var(--focus);
+  border-radius: var(--radius-sm);
+}
+.studio-settings-danger {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.studio-settings-danger .studio-button {
+  min-height: 44px;
+  padding: 8px 12px;
+  background: var(--surface-hover);
+  border-radius: var(--radius-sm);
+  color: var(--danger);
+}
+.studio-settings-backend {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.studio-settings-backend strong {
+  font-size: 15px;
+}
+.studio-settings-backend p {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.studio-settings-current {
+  margin-left: 12px;
+  color: var(--accent);
+  font-size: 11px;
+}
+.studio-settings-backend-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.studio-settings-backend-actions > .studio-button:first-child {
+  margin-right: auto;
+  background: var(--surface-hover);
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+}
+.studio-backend-add {
+  margin-top: 20px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.studio-backend-form {
+  margin-top: 24px;
+}
+.studio-settings-address {
+  margin: 16px 0;
+  padding: 12px;
+  color: var(--muted);
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.studio-settings-error {
+  color: var(--danger);
+  font-size: 13px;
+}
+.studio-settings-backup-actions {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.studio-settings-backup-actions > p,
+.studio-settings-note {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 12px 0;
+}
+.studio-settings-text-link {
+  min-height: 44px;
+  color: var(--accent);
+  background: transparent;
+  padding: 8px 0;
+}
+.studio-settings-about > p {
+  margin-bottom: 12px;
+}
+.studio-settings-about-links {
+  display: grid;
+  gap: 8px;
+}
+.studio-settings-about-links a {
+  min-height: 44px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 14px;
+}
+.studio-settings-inline .studio-backend-add.studio-button {
+  color: var(--on-accent);
+}
+.studio-page.page-body[data-page="/settings"],
+.studio-page.page-body[data-page^="/settings/"],
+.studio-page.page-body[data-page^="/my"] {
+  padding-top: 40px !important;
+}
+@media (max-width: 700px) {
+  .studio-page.page-body[data-page="/settings"],
+  .studio-page.page-body[data-page^="/settings/"],
+  .studio-page.page-body[data-page^="/my"] {
+    padding-top: 24px !important;
+  }
+}

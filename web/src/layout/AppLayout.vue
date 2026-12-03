@@ -81,7 +81,7 @@ const router = useRouter();
 const { t } = useI18n();
 const isDetail = computed(
   () =>
-    /^\/(edit|settings)\//.test(route.path) ||
+    (!route.meta.inlineSettings && /^\/(edit|settings)\//.test(route.path)) ||
     ["/aboutUs", "/logs", "/preview"].includes(route.path),
 );
 const hideTitle = computed(() =>

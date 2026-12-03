@@ -47,6 +47,7 @@ export default {
   },
   // 顶部标题栏
   navBar: {
+    backToSettings: "返回设置",
     langSwitcher: {
       cellTitle: '轻点语言以切换',
       zh: '简体中文',
@@ -779,6 +780,35 @@ export default {
     },
   },
   myPage: {
+    backupForm: {"mode": "管理方式", "githubNotice": "配置 GitHub 令牌后可使用 Gist 同步。"},
+    backendForm: {"switch": "切换", "add": "新建后端", "name": "后端名称", "url": "后端地址", "check": "检查连接", "deleteConfirm": "确认删除后端 {name}？"},
+    appearanceGroups: {"theme": "主题", "cards": "卡片与图标", "editor": "编辑器", "navigation": "列表与导航"},
+    appearanceOptions: {"single": "单列", "dual": "双列", "layout": "列表布局", "narrowLayout": "宽屏窄导航时的列表布局"},
+    settingLabels: {
+      "githubUser": "GitHub 用户名",
+      "gistToken": "GitHub 令牌",
+      "gistAgeSecretKey": "age 备份解密私钥",
+      "githubApiUrl": "GitHub API 地址",
+      "githubApiTimeout": "GitHub API 超时（毫秒）",
+      "artifactSyncBatchSize": "同步上传分批大小",
+      "githubProxy": "GitHub 加速代理",
+      "githubProxyRegex": "加速代理匹配正则",
+      "defaultProxy": "默认代理／策略",
+      "defaultUserAgent": "默认 User-Agent",
+      "defaultFlowUserAgent": "流量信息 User-Agent",
+      "defaultTimeout": "默认请求超时（毫秒）",
+      "backendRequestConcurrency": "后端请求并发数",
+      "backendRequestConcurrencyWaitTime": "后端并发等待（毫秒）",
+      "cacheThreshold": "缓存阈值（KB）",
+      "resourceCacheTtl": "资源缓存（秒）",
+      "headersCacheTtl": "响应头缓存（秒）",
+      "scriptCacheTtl": "脚本缓存（秒）",
+      "logsMaxCount": "最大日志条数",
+      "concurrency": "前端请求并发数",
+      "concurrencyWaitTime": "并发等待（毫秒）",
+      "apiCheckTimeout": "API 检测超时（毫秒）",
+      "apiRequestTimeout": "前端请求超时（毫秒）"
+},
     placeholder: {
       name: '未设置 GitHub 同步',
       des: '配置 GitHub Token 启用同步',

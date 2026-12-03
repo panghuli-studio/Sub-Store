@@ -47,6 +47,7 @@ export default {
   },
   // Title Bar
   navBar: {
+    backToSettings: "Back to settings",
     langSwitcher: {
       cellTitle: "Tap a language to switch",
       zh: "简体中文",
@@ -817,6 +818,35 @@ export default {
     },
   },
   myPage: {
+    backupForm: {"mode": "Storage mode", "githubNotice": "Configure a GitHub token to use Gist sync."},
+    backendForm: {"switch": "Switch", "add": "Add backend", "name": "Backend name", "url": "Backend URL", "check": "Check connection", "deleteConfirm": "Delete backend {name}?"},
+    appearanceGroups: {"theme": "Theme", "cards": "Cards and icons", "editor": "Editor", "navigation": "Lists and navigation"},
+    appearanceOptions: {"single": "Single column", "dual": "Two columns", "layout": "List layout", "narrowLayout": "List layout with narrow navigation"},
+    settingLabels: {
+      "githubUser": "GitHub username",
+      "gistToken": "GitHub token",
+      "gistAgeSecretKey": "age backup decryption key",
+      "githubApiUrl": "GitHub API URL",
+      "githubApiTimeout": "GitHub API timeout (ms)",
+      "artifactSyncBatchSize": "Sync upload batch size",
+      "githubProxy": "GitHub proxy",
+      "githubProxyRegex": "Proxy URL pattern",
+      "defaultProxy": "Default proxy / policy",
+      "defaultUserAgent": "Default User-Agent",
+      "defaultFlowUserAgent": "Quota User-Agent",
+      "defaultTimeout": "Default request timeout (ms)",
+      "backendRequestConcurrency": "Backend request concurrency",
+      "backendRequestConcurrencyWaitTime": "Backend concurrency delay (ms)",
+      "cacheThreshold": "Cache threshold (KB)",
+      "resourceCacheTtl": "Resource cache (seconds)",
+      "headersCacheTtl": "Header cache (seconds)",
+      "scriptCacheTtl": "Script cache (seconds)",
+      "logsMaxCount": "Maximum log entries",
+      "concurrency": "Frontend request concurrency",
+      "concurrencyWaitTime": "Concurrency delay (ms)",
+      "apiCheckTimeout": "API check timeout (ms)",
+      "apiRequestTimeout": "Frontend request timeout (ms)"
+},
     placeholder: {
       name: "Gist Sync not set",
       des: "Configure GitHub Token to enable sync",

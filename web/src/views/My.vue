@@ -1,806 +1,624 @@
 <template>
-  <section class="studio-settings">
+  <section
+    v-if="!settingPanel"
+    class="studio-settings studio-settings-list"
+    :aria-label="$t('studio.settings')"
+  >
     <UiButton
       v-for="card in studioCards"
       :key="card.key"
       class="studio-setting-card"
       :disabled="storeIsLoading"
       @click="openStudioSetting(card.key)"
-      ><font-awesome-icon
+    >
+      <font-awesome-icon
         class="studio-setting-icon"
         :icon="'fa-solid fa-' + card.icon"
-        aria-hidden="true" /><span class="studio-setting-content"
-        ><strong>{{ $t("studio." + card.label) }}</strong
-        ><small>{{ $t("studio." + card.key + "Description") }}</small></span
-      ><font-awesome-icon icon="fa-solid fa-chevron-right" aria-hidden="true"
-    /></UiButton>
+        aria-hidden="true"
+      />
+      <strong>{{ $t("studio." + card.label) }}</strong>
+      <font-awesome-icon icon="fa-solid fa-chevron-right" aria-hidden="true" />
+    </UiButton>
   </section>
-  <nut-popup
-    v-model:visible="settingOpen"
-    position="center"
-    pop-class="studio-dialog studio-settings-detail"
-    round
-    closeable
-    @closed="closeStudioSetting"
-    ><h2>
-      {{
-        $t(
-          "studio." +
-            (studioCards.find((card) => card.key === settingPanel)?.label ||
-              "settings"),
-        )
-      }}
-    </h2>
-    <section v-if="settingPanel === 'github'">
-      <div class="config-card">
-        <div
-          class="title-wrapper"
-          @click="
-            isGitHubConfigEditing
-              ? exitEditMode('github')
-              : toggleEditMode('github')
-          "
-        >
-          <h1>{{ $t(`myPage.githubConfig`) }}</h1>
-          <div class="config-btn-wrapper">
-            <nut-button
-              v-ui-action
-              v-tooltip="{ content: $t('studio.close') }"
-              :aria-label="$t('studio.close')"
-              v-if="isGitHubConfigEditing"
-              class="cancel-btn"
-              plain
-              type="info"
-              size="mini"
-              @click.stop="exitEditMode('github')"
-              :disabled="isEditLoading"
-            >
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.close') }"
-                icon="fa-solid fa-ban"
-              />
-              {{ $t(`myPage.btn.cancel`) }}
-            </nut-button>
-            <nut-button
-              v-ui-action
-              v-tooltip="{ content: $t('studio.save') }"
-              :aria-label="$t('studio.save')"
-              v-if="isGitHubConfigEditing"
-              class="save-btn"
-              type="primary"
-              size="mini"
-              @click.stop="toggleEditMode('github')"
-              :loading="isEditLoading"
-            >
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.edit') }"
-                v-if="!isGitHubConfigEditing"
-                icon="fa-solid fa-pen-to-square"
-              />
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.save') }"
-                v-else-if="!isEditLoading && isGitHubConfigEditing"
-                icon="fa-solid fa-floppy-disk"
-              />
-              {{
-                !isGitHubConfigEditing
-                  ? $t(`myPage.btn.edit`)
-                  : $t(`myPage.btn.save`)
-              }}
-            </nut-button>
-            <nut-icon v-else class="right-icon" name="right"></nut-icon>
-          </div>
+  <section
+    v-else
+    class="studio-settings-detail studio-settings-inline"
+    aria-labelledby="settings-detail-title"
+    :aria-busy="storeIsLoading"
+  >
+    <div class="studio-settings-heading">
+      <UiIconButton
+        v-if="narrow"
+        :label="$t('navBar.backToSettings')"
+        icon="arrow-left"
+        @activate="closeStudioSetting"
+      />
+      <h2 id="settings-detail-title" ref="settingHeading" tabindex="-1">
+        {{ $t("studio." + activeGroup.label) }}
+      </h2>
+    </div>
+    <section v-if="settingPanel === 'github'" class="studio-settings-form">
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="userInput">{{
+            $t("myPage.settingLabels.githubUser")
+          }}</Label>
         </div>
-        <div class="config-input-wrapper" v-if="isGitHubConfigEditing">
-          <nut-input
-            class="input input-small-left-icon"
-            v-model="userInput"
-            :disabled="!isGitHubConfigEditing"
-            :placeholder="$t(`myPage.placeholder.githubUser`)"
-            type="text"
-            input-align="left"
-            :left-icon="iconUser"
-          >
-            <!-- <template #button>
-              <nut-button v-ui-action :disabled="!isGitHubConfigEditing" :plain="!isGitHubConfigEditing" size="mini" :type="isGitHubConfigEditing ? 'primary' : 'info' " @click="toggleSyncPlatform">{{ syncPlatformInput === 'gitlab' ? ( isGitHubConfigEditing ?'切换回 Gist' : 'GitLab Snippet (β)') : ( isGitHubConfigEditing ?'切换到 GitLab Snippet (β)' : 'Gist') }}</nut-button>
-            </template> -->
-          </nut-input>
-          <nut-input
-            class="input input-small-left-icon"
-            v-model="tokenInput"
-            :disabled="!isGitHubConfigEditing"
-            :placeholder="$t(`myPage.placeholder.gistToken`)"
-            type="text"
-            input-align="left"
-            :left-icon="iconKey"
-            :label="$t(`myPage.placeholder.githubUser`)"
-          />
-          <nut-input
-            class="input picker-input"
-            :model-value="gistUploadName"
-            readonly
-            :placeholder="$t(`moreSettingPage.gistUpload.title`)"
-            type="text"
-            input-align="left"
-            :left-icon="iconGistUpload"
-            right-icon="rect-right"
-            @click="openGistUploadPicker"
-            @click-right-icon="openGistUploadPicker"
-            :label="$t(`moreSettingPage.gistUpload.title`)"
-          />
-          <DesktopPicker
-            v-model="gistUploadPickerValue"
-            v-model:visible="showGistUploadPicker"
-            :columns="gistUploadColumns"
-            :title="$t(`moreSettingPage.gistUpload.title`)"
-            @confirm="handleGistUploadConfirm"
-          />
-          <nut-input
-            class="input picker-input"
-            :model-value="downloadTokenStrategyName"
-            readonly
-            :placeholder="$t(`myPage.downloadTokenStrategy.label`)"
-            type="text"
-            input-align="left"
-            :left-icon="iconKey"
-            right-icon="rect-right"
-            @click="openDownloadTokenStrategyPicker"
-            @click-right-icon="openDownloadTokenStrategyPicker"
-            :label="$t(`myPage.downloadTokenStrategy.label`)"
-          />
-          <DesktopPicker
-            v-model="downloadTokenStrategyPickerValue"
-            v-model:visible="showDownloadTokenStrategyPicker"
-            :columns="downloadTokenStrategyColumns"
-            :title="$t(`myPage.downloadTokenStrategy.label`)"
-            @confirm="handleDownloadTokenStrategyConfirm"
-          />
-          <nut-input
-            v-if="isGistBackupAgeMode"
-            class="input"
-            v-model="ageSecretKeyInput"
-            :disabled="!isGitHubConfigEditing"
-            :placeholder="$t(`myPage.placeholder.gistAgeSecretKey`)"
-            type="text"
-            input-align="left"
-            :left-icon="iconEncryption"
-          >
-            <template #button>
-              <div class="input-action-icons">
-                <AgeKeyHelper
-                  v-if="isGitHubConfigEditing"
-                  v-model="ageSecretKeyInput"
-                  apply-mode="secret"
-                  :label="$t(`myPage.placeholder.gistAgeSecretKey`)"
-                />
-                <button
-                  v-tooltip="{ content: $t('studio.help') }"
-                  :aria-label="$t('studio.help')"
-                  type="button"
-                  class="input-action-icon"
-                  @click="gistAgeSecretKeyTips"
-                >
-                  <nut-icon
-                    v-tooltip="{ content: $t('studio.help') }"
-                    name="tips"
-                  />
-                </button>
-              </div>
-            </template>
-          </nut-input>
-          <nut-input
-            class="input"
-            v-model="githubApiUrlInput"
-            :disabled="!isGitHubConfigEditing"
-            :placeholder="$t(`myPage.placeholder.githubApiUrl`)"
-            type="text"
-            input-align="left"
-            :left-icon="icongithubProxy"
-            right-icon="tips"
-            @click-right-icon="githubApiUrlTips"
-            :label="$t(`myPage.placeholder.githubApiUrl`)"
-          />
-          <nut-input
-            class="input"
-            v-model="githubApiTimeoutInput"
-            :disabled="!isGitHubConfigEditing"
-            :placeholder="$t(`myPage.placeholder.githubApiTimeout`)"
-            type="number"
-            input-align="left"
-            :left-icon="iconTimeout"
-            right-icon="tips"
-            @click-right-icon="githubApiTimeoutTips"
-            :label="$t(`myPage.placeholder.githubApiTimeout`)"
-          />
-          <nut-input
-            class="input"
-            v-model="artifactSyncBatchSizeInput"
-            :disabled="!isGitHubConfigEditing"
-            :placeholder="$t(`myPage.placeholder.artifactSyncBatchSize`)"
-            type="number"
-            input-align="left"
-            :left-icon="iconConcurrency"
-            right-icon="tips"
-            @click-right-icon="artifactSyncBatchSizeTips"
-            :label="$t(`myPage.placeholder.artifactSyncBatchSize`)"
-          />
-          <nut-input
-            class="input"
-            v-model="githubProxyInput"
-            :disabled="!isGitHubConfigEditing"
-            :placeholder="$t(`myPage.placeholder.githubProxy`)"
-            type="text"
-            input-align="left"
-            :left-icon="icongithubProxy"
-            right-icon="tips"
-            @click-right-icon="githubProxyTips"
-            :label="$t(`myPage.placeholder.githubProxy`)"
-          />
-          <nut-input
-            class="input"
-            v-model="githubProxyRegexInput"
-            :disabled="!isGitHubConfigEditing"
-            :placeholder="$t(`myPage.placeholder.githubProxyRegex`)"
-            type="text"
-            input-align="left"
-            :left-icon="icongithubProxy"
-            right-icon="tips"
-            @click-right-icon="githubProxyRegexTips"
-            :label="$t(`myPage.placeholder.githubProxyRegex`)"
-          />
-        </div>
+        <UiInput
+          id="userInput"
+          v-model="userInput"
+          type="text"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.githubUser')"
+        />
       </div>
-    </section>
-    <section v-if="settingPanel === 'request'">
-      <div class="config-card">
-        <div
-          class="title-wrapper"
-          @click="
-            isRequestConfigEditing
-              ? exitEditMode('request')
-              : toggleEditMode('request')
-          "
-        >
-          <h1>{{ $t(`myPage.requestConfig`) }}</h1>
-          <div class="config-btn-wrapper">
-            <nut-button
-              v-ui-action
-              v-tooltip="{ content: $t('studio.close') }"
-              :aria-label="$t('studio.close')"
-              v-if="isRequestConfigEditing"
-              class="cancel-btn"
-              plain
-              type="info"
-              size="mini"
-              @click.stop="exitEditMode('request')"
-              :disabled="isEditLoading"
-            >
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.close') }"
-                icon="fa-solid fa-ban"
-              />
-              {{ $t(`myPage.btn.cancel`) }}
-            </nut-button>
-            <nut-button
-              v-ui-action
-              v-tooltip="{ content: $t('studio.save') }"
-              :aria-label="$t('studio.save')"
-              v-if="isRequestConfigEditing"
-              class="save-btn"
-              type="primary"
-              size="mini"
-              @click.stop="toggleEditMode('request')"
-              :loading="isEditLoading"
-            >
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.edit') }"
-                v-if="!isRequestConfigEditing"
-                icon="fa-solid fa-pen-to-square"
-              />
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.save') }"
-                v-else-if="!isEditLoading && isRequestConfigEditing"
-                icon="fa-solid fa-floppy-disk"
-              />
-              {{
-                !isRequestConfigEditing
-                  ? $t(`myPage.btn.edit`)
-                  : $t(`myPage.btn.save`)
-              }}
-            </nut-button>
-            <nut-icon v-else class="right-icon" name="right"></nut-icon>
-          </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="tokenInput">{{
+            $t("myPage.settingLabels.gistToken")
+          }}</Label>
         </div>
-        <div class="config-input-wrapper" v-if="isRequestConfigEditing">
-          <nut-input
-            class="input"
-            v-model="proxyInput"
-            :disabled="!isRequestConfigEditing"
-            :placeholder="$t(`myPage.placeholder.defaultProxy`)"
-            type="text"
-            input-align="left"
-            :left-icon="iconProxy"
-            right-icon="tips"
-            @click-right-icon="proxyTips"
-            :label="$t(`myPage.placeholder.defaultProxy`)"
-          />
-          <nut-input
-            class="input"
-            v-model="uaInput"
-            :disabled="!isRequestConfigEditing"
-            :placeholder="$t(`myPage.placeholder.defaultUserAgent`)"
-            type="text"
-            input-align="left"
-            :left-icon="iconUA"
-            right-icon="tips"
-            @click-right-icon="uaTips"
-            :label="$t(`myPage.placeholder.defaultUserAgent`)"
-          />
-          <nut-input
-            class="input"
-            v-model="flowUaInput"
-            :disabled="!isRequestConfigEditing"
-            :placeholder="$t(`myPage.placeholder.defaultFlowUserAgent`)"
-            type="text"
-            input-align="left"
-            :left-icon="iconUA"
-            right-icon="tips"
-            @click-right-icon="flowUaTips"
-            :label="$t(`myPage.placeholder.defaultFlowUserAgent`)"
-          />
-          <nut-input
-            class="input"
-            v-model="timeoutInput"
-            :disabled="!isRequestConfigEditing"
-            :placeholder="$t(`myPage.placeholder.defaultTimeout`)"
-            type="number"
-            input-align="left"
-            :left-icon="iconTimeout"
-            right-icon="tips"
-            @click-right-icon="timeoutTips"
-            :label="$t(`myPage.placeholder.defaultTimeout`)"
-          />
-          <nut-input
-            class="input"
-            v-model="githubApiTimeoutInput"
-            :disabled="!isRequestConfigEditing"
-            :placeholder="$t(`myPage.placeholder.githubApiTimeout`)"
-            type="number"
-            input-align="left"
-            :left-icon="iconTimeout"
-            right-icon="tips"
-            @click-right-icon="githubApiTimeoutTips"
-            :label="$t(`myPage.placeholder.githubApiTimeout`)"
-          />
-          <nut-input
-            class="input"
-            v-model="backendRequestConcurrencyInput"
-            :disabled="!isRequestConfigEditing"
-            :placeholder="$t(`myPage.placeholder.backendRequestConcurrency`)"
-            type="number"
-            input-align="left"
-            :left-icon="iconConcurrency"
-            right-icon="tips"
-            @click-right-icon="backendRequestConcurrencyTips"
-            :label="$t(`myPage.placeholder.backendRequestConcurrency`)"
-          />
-          <nut-input
-            class="input"
-            v-model="backendRequestConcurrencyWaitTimeInput"
-            :disabled="!isRequestConfigEditing"
-            :placeholder="
-              $t(`myPage.placeholder.backendRequestConcurrencyWaitTime`)
-            "
-            type="number"
-            input-align="left"
-            :left-icon="iconTimeout"
-            right-icon="tips"
-            @click-right-icon="backendRequestConcurrencyWaitTimeTips"
-            :label="$t(`myPage.placeholder.backendRequestConcurrencyWaitTime`)"
-          />
-        </div>
+        <UiInput
+          id="tokenInput"
+          v-model="tokenInput"
+          type="password"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.gistToken')"
+        />
       </div>
-    </section>
-    <section v-if="settingPanel === 'cache'">
-      <div class="config-card">
-        <div
-          class="title-wrapper"
-          @click="
-            isCacheConfigEditing
-              ? exitEditMode('cache')
-              : toggleEditMode('cache')
-          "
-        >
-          <h1>{{ $t(`myPage.cacheConfig`) }}</h1>
-          <div class="config-btn-wrapper">
-            <nut-button
-              v-ui-action
-              v-tooltip="{ content: $t('studio.close') }"
-              :aria-label="$t('studio.close')"
-              v-if="isCacheConfigEditing"
-              class="cancel-btn"
-              plain
-              type="info"
-              size="mini"
-              @click.stop="exitEditMode('cache')"
-              :disabled="isEditLoading"
-            >
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.close') }"
-                icon="fa-solid fa-ban"
-              />
-              {{ $t(`myPage.btn.cancel`) }}
-            </nut-button>
-            <nut-button
-              v-ui-action
-              v-tooltip="{ content: $t('studio.save') }"
-              :aria-label="$t('studio.save')"
-              v-if="isCacheConfigEditing"
-              class="save-btn"
-              type="primary"
-              size="mini"
-              @click.stop="toggleEditMode('cache')"
-              :loading="isEditLoading"
-            >
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.edit') }"
-                v-if="!isCacheConfigEditing"
-                icon="fa-solid fa-pen-to-square"
-              />
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.save') }"
-                v-else-if="!isEditLoading && isCacheConfigEditing"
-                icon="fa-solid fa-floppy-disk"
-              />
-              {{
-                !isCacheConfigEditing
-                  ? $t(`myPage.btn.edit`)
-                  : $t(`myPage.btn.save`)
-              }}
-            </nut-button>
-            <nut-icon v-else class="right-icon" name="right"></nut-icon>
-          </div>
-        </div>
-        <div class="config-input-wrapper" v-if="isCacheConfigEditing">
-          <nut-input
-            class="input"
-            v-model="cacheThresholdInput"
-            :disabled="!isCacheConfigEditing"
-            :placeholder="$t(`myPage.placeholder.cacheThreshold`)"
-            type="number"
-            input-align="left"
-            :left-icon="iconMax"
-            right-icon="tips"
-            @click-right-icon="cacheThresholdTips"
-            :label="$t(`myPage.placeholder.cacheThreshold`)"
-          />
-          <nut-input
-            class="input"
-            v-model="resourceCacheTtlInput"
-            :disabled="!isCacheConfigEditing"
-            :placeholder="$t(`myPage.placeholder.resourceCacheTtl`)"
-            type="number"
-            input-align="left"
-            :left-icon="iconResourceCacheTtl"
-            right-icon="tips"
-            @click-right-icon="resourceCacheTtlTips"
-            :label="$t(`myPage.placeholder.resourceCacheTtl`)"
-          />
-          <nut-input
-            class="input"
-            v-model="headersCacheTtlInput"
-            :disabled="!isCacheConfigEditing"
-            :placeholder="$t(`myPage.placeholder.headersCacheTtl`)"
-            type="number"
-            input-align="left"
-            :left-icon="iconHeadersCacheTtl"
-            right-icon="tips"
-            @click-right-icon="headersCacheTtlTips"
-            :label="$t(`myPage.placeholder.headersCacheTtl`)"
-          />
-          <nut-input
-            class="input"
-            v-model="scriptCacheTtlInput"
-            :disabled="!isCacheConfigEditing"
-            :placeholder="$t(`myPage.placeholder.scriptCacheTtl`)"
-            type="number"
-            input-align="left"
-            :left-icon="iconScriptCacheTtl"
-            right-icon="tips"
-            @click-right-icon="scriptCacheTtlTips"
-            :label="$t(`myPage.placeholder.scriptCacheTtl`)"
-          />
-          <nut-input
-            class="input"
-            v-model="logsMaxCountInput"
-            :disabled="!isCacheConfigEditing"
-            :placeholder="$t(`myPage.placeholder.logsMaxCount`)"
-            type="number"
-            input-align="left"
-            :left-icon="iconLogsMaxCount"
-            right-icon="tips"
-            @click-right-icon="logsMaxCountTips"
-            :label="$t(`myPage.placeholder.logsMaxCount`)"
-          />
-        </div>
+      <div class="studio-settings-field">
+        <Label>{{ $t("moreSettingPage.gistUpload.title") }}</Label
+        ><UiSelect
+          v-model="gistUploadInput"
+          :label="$t('moreSettingPage.gistUpload.title')"
+          :options="gistUploadOptions"
+          :disabled="storeIsLoading || isEditLoading"
+        />
       </div>
-    </section>
-    <section v-if="settingPanel === 'frontEnd'">
-      <div class="config-card">
-        <div
-          class="title-wrapper"
-          @click="
-            isFrontEndConfigEditing
-              ? exitEditMode('frontEnd')
-              : toggleEditMode('frontEnd')
-          "
-        >
-          <h1>{{ $t(`myPage.frontEndConfig`) }}</h1>
-          <div class="config-btn-wrapper">
-            <nut-button
-              v-ui-action
-              v-tooltip="{ content: $t('studio.close') }"
-              :aria-label="$t('studio.close')"
-              v-if="isFrontEndConfigEditing"
-              class="cancel-btn"
-              plain
-              type="info"
-              size="mini"
-              @click.stop="exitEditMode('frontEnd')"
-              :disabled="isEditLoading"
-            >
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.close') }"
-                icon="fa-solid fa-ban"
-              />
-              {{ $t(`myPage.btn.cancel`) }}
-            </nut-button>
-            <nut-button
-              v-ui-action
-              v-tooltip="{ content: $t('studio.save') }"
-              :aria-label="$t('studio.save')"
-              v-if="isFrontEndConfigEditing"
-              class="save-btn"
-              type="primary"
-              size="mini"
-              @click.stop="toggleEditMode('frontEnd')"
-              :loading="isEditLoading"
-            >
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.edit') }"
-                v-if="!isFrontEndConfigEditing"
-                icon="fa-solid fa-pen-to-square"
-              />
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.save') }"
-                v-else-if="!isEditLoading && isFrontEndConfigEditing"
-                icon="fa-solid fa-floppy-disk"
-              />
-              {{
-                !isFrontEndConfigEditing
-                  ? $t(`myPage.btn.edit`)
-                  : $t(`myPage.btn.save`)
-              }}
-            </nut-button>
-            <nut-icon v-else class="right-icon" name="right"></nut-icon>
-          </div>
-        </div>
-        <div class="config-input-wrapper" v-if="isFrontEndConfigEditing">
-          <nut-input
-            class="input"
-            v-model="concurrencyInput"
-            :disabled="!isFrontEndConfigEditing"
-            :placeholder="$t(`myPage.placeholder.concurrency`)"
-            type="number"
-            input-align="left"
-            :left-icon="iconConcurrency"
-            right-icon="tips"
-            @click-right-icon="concurrencyTips"
-            :label="$t(`myPage.placeholder.concurrency`)"
-          />
-          <nut-input
-            class="input"
-            v-model="concurrencyWaitTimeInput"
-            :disabled="!isFrontEndConfigEditing"
-            :placeholder="$t(`myPage.placeholder.concurrencyWaitTime`)"
-            type="number"
-            input-align="left"
-            :left-icon="iconTimeout"
-            right-icon="tips"
-            @click-right-icon="concurrencyWaitTimeTips"
-            :label="$t(`myPage.placeholder.concurrencyWaitTime`)"
-          />
-          <nut-input
-            class="input"
-            v-model="apiCheckTimeoutInput"
-            :disabled="!isFrontEndConfigEditing"
-            :placeholder="$t(`myPage.placeholder.apiCheckTimeout`)"
-            type="number"
-            input-align="left"
-            :left-icon="iconTimeout"
-            right-icon="tips"
-            @click-right-icon="apiCheckTimeoutTips"
-            :label="$t(`myPage.placeholder.apiCheckTimeout`)"
-          />
-          <nut-input
-            class="input"
-            v-model="apiRequestTimeoutInput"
-            :disabled="!isFrontEndConfigEditing"
-            :placeholder="$t(`myPage.placeholder.apiRequestTimeout`)"
-            type="number"
-            input-align="left"
-            :left-icon="iconTimeout"
-            right-icon="tips"
-            @click-right-icon="apiRequestTimeoutTips"
-            :label="$t(`myPage.placeholder.apiRequestTimeout`)"
-          />
-        </div>
+      <div class="studio-settings-field">
+        <Label>{{ $t("myPage.downloadTokenStrategy.label") }}</Label
+        ><UiSelect
+          :model-value="downloadTokenStrategyInput"
+          :label="$t('myPage.downloadTokenStrategy.label')"
+          :options="downloadTokenStrategyOptions"
+          :disabled="storeIsLoading || isEditLoading"
+          @update:model-value="setDownloadTokenStrategyInput($event)"
+        />
       </div>
-      <div class="studio-card-actions">
-        <UiIconButton
-          :label="$t('studio.rebuildCache')"
-          icon="arrows-rotate"
-          @activate="resetPwaCacheAndReload({ notify: showNotify, t })"
+      <div v-if="isGistBackupAgeMode" class="studio-settings-field">
+        <Label for="ageSecretKeyInput">{{
+          $t("myPage.settingLabels.gistAgeSecretKey")
+        }}</Label
+        ><UiInput
+          id="ageSecretKeyInput"
+          v-model="ageSecretKeyInput"
+          type="password"
+          :disabled="storeIsLoading || isEditLoading"
+        /><AgeKeyHelper
+          v-model="ageSecretKeyInput"
+          apply-mode="secret"
+          :label="$t('myPage.settingLabels.gistAgeSecretKey')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="githubApiUrlInput">{{
+            $t("myPage.settingLabels.githubApiUrl")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="githubApiUrlTips"
+          />
+        </div>
+        <UiInput
+          id="githubApiUrlInput"
+          v-model="githubApiUrlInput"
+          type="text"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.githubApiUrl')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="githubApiTimeoutInput">{{
+            $t("myPage.settingLabels.githubApiTimeout")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="githubApiTimeoutTips"
+          />
+        </div>
+        <UiInput
+          id="githubApiTimeoutInput"
+          v-model="githubApiTimeoutInput"
+          type="number"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.githubApiTimeout')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="artifactSyncBatchSizeInput">{{
+            $t("myPage.settingLabels.artifactSyncBatchSize")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="artifactSyncBatchSizeTips"
+          />
+        </div>
+        <UiInput
+          id="artifactSyncBatchSizeInput"
+          v-model="artifactSyncBatchSizeInput"
+          type="number"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.artifactSyncBatchSize')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="githubProxyInput">{{
+            $t("myPage.settingLabels.githubProxy")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="githubProxyTips"
+          />
+        </div>
+        <UiInput
+          id="githubProxyInput"
+          v-model="githubProxyInput"
+          type="text"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.githubProxy')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="githubProxyRegexInput">{{
+            $t("myPage.settingLabels.githubProxyRegex")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="githubProxyRegexTips"
+          />
+        </div>
+        <UiInput
+          id="githubProxyRegexInput"
+          v-model="githubProxyRegexInput"
+          type="text"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.githubProxyRegex')"
         />
       </div>
     </section>
-    <section v-if="settingPanel === 'backup'" class="studio-backup">
-      <div class="profile-block">
-        <div class="radio-wrapper">
-          <span
-            v-for="i in [{ value: 'gist' }, { value: 'manual' }]"
-            :class="{ tag: true, current: i.value === storageType }"
-            @click="setTag(i.value)"
-            >{{ $t(`myPage.storage.${i.value}.label`) }}</span
-          >
-          <div class="storage-language-switch">
-            <LanguageSwitcherButton />
-          </div>
+    <section v-if="settingPanel === 'request'" class="studio-settings-form">
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="proxyInput">{{
+            $t("myPage.settingLabels.defaultProxy")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="proxyTips"
+          />
         </div>
-        <!-- <div class="radio-wrapper" >
-        <nut-radiogroup v-model="storageType" direction="horizontal">
-          <nut-radio shape="button" label="gist">{{ $t(`myPage.storage.gist.label`) }}</nut-radio>
-          <nut-radio shape="button" label="manual">{{ $t(`myPage.storage.manual.label`) }}</nut-radio>
-        </nut-radiogroup>
-      </div> -->
-
-        <div class="info">
-          <div v-if="storageType === 'manual'" class="avatar-wrapper">
-            <nut-avatar
-              :key="avatarDisplayKey"
-              :class="{ 'avatar-fallback': isAvatarFallback }"
-              size="72"
-              bg-color="var(--card-color)"
-              :url="remoteAvatarUrl"
-              :icon="displayAvatarIcon"
-              @on-error="handleAvatarError"
-            />
-            <div class="name">
-              <p class="title">
-                {{ $t(`myPage.storage.manual.label`) }}
-              </p>
-              <p class="des">
-                <span class="des-line1">{{
-                  $t(`myPage.storage.manual.desc`)
-                }}</span>
-                <!-- <span class="des-line2" v-if="desText.length === 2">
-                {{ desText[1] }}
-              </span> -->
-              </p>
-            </div>
-          </div>
-          <div v-else class="avatar-wrapper gist-avatar-wrapper">
-            <nut-avatar
-              :key="avatarDisplayKey"
-              :class="{ 'avatar-fallback': isAvatarFallback }"
-              size="72"
-              bg-color="var(--card-color)"
-              :url="remoteAvatarUrl"
-              :icon="displayAvatarIcon"
-              @on-error="handleAvatarError"
-            />
-            <div class="name">
-              <p class="title">
-                {{ gistProfileTitle }}
-              </p>
-              <p class="des">
-                <span class="des-line1">{{ desText[0] }}</span>
-                <span class="des-line2" v-if="desText.length === 2">
-                  {{ desText[1] }}
-                </span>
-              </p>
-            </div>
-          </div>
-          <div v-if="storageType === 'manual'" class="actions">
-            <!-- <input type="file" @change="uploadFile" /> -->
-            <!-- accept="application/json,text/json,.json"  -->
-            <input
-              type="file"
-              ref="fileInput"
-              @change="fileChange"
-              style="display: none"
-            />
-            <nut-button
-              v-ui-action
-              v-tooltip="{ content: $t('studio.upload') }"
-              :aria-label="$t('studio.upload')"
-              class="upload-btn"
-              plain
-              type="primary"
-              :disabled="restoreIsLoading"
-              size="small"
-              :loading="restoreIsLoading"
-              @click="upload()"
-            >
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.upload') }"
-                icon="fa-solid fa-cloud-arrow-up"
-                v-if="!uploadIsLoading"
-              />
-              {{ $t(`myPage.storage.manual.restore`) }}
-            </nut-button>
-            <nut-button
-              v-ui-action
-              v-tooltip="{ content: $t('studio.download') }"
-              :aria-label="$t('studio.download')"
-              class="download-btn"
-              type="primary"
-              size="small"
-              :disabled="backupIsLoading"
-              :loading="backupIsLoading"
-              @click="downloadBackup"
-            >
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.download') }"
-                v-if="!backupIsLoading"
-                icon="fa-solid fa-cloud-arrow-down"
-              />
-              {{ $t(`myPage.storage.manual.backup`) }}
-            </nut-button>
-          </div>
-          <div v-else class="actions">
-            <nut-button
-              v-ui-action
-              v-tooltip="{ content: $t('studio.upload') }"
-              :aria-label="$t('studio.upload')"
-              class="upload-btn"
-              plain
-              type="primary"
-              :disabled="syncIsDisabled"
-              size="small"
-              :loading="uploadIsLoading"
-              @click="uploadBtn"
-            >
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.upload') }"
-                icon="fa-solid fa-cloud-arrow-up"
-                v-if="!uploadIsLoading"
-              />
-              {{ $t(`myPage.btn.upload`) }}
-            </nut-button>
-            <nut-button
-              v-ui-action
-              v-tooltip="{ content: $t('studio.download') }"
-              :aria-label="$t('studio.download')"
-              class="download-btn"
-              type="primary"
-              size="small"
-              :disabled="syncIsDisabled"
-              :loading="downloadIsLoading"
-              @click="downloadBtn"
-            >
-              <font-awesome-icon
-                v-tooltip="{ content: $t('studio.download') }"
-                v-if="!downloadIsLoading"
-                icon="fa-solid fa-cloud-arrow-down"
-              />
-              {{ $t(`myPage.btn.download`) }}
-            </nut-button>
-          </div>
+        <UiInput
+          id="proxyInput"
+          v-model="proxyInput"
+          type="text"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.defaultProxy')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="uaInput">{{
+            $t("myPage.settingLabels.defaultUserAgent")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="uaTips"
+          />
+        </div>
+        <UiInput
+          id="uaInput"
+          v-model="uaInput"
+          type="text"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.defaultUserAgent')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="flowUaInput">{{
+            $t("myPage.settingLabels.defaultFlowUserAgent")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="flowUaTips"
+          />
+        </div>
+        <UiInput
+          id="flowUaInput"
+          v-model="flowUaInput"
+          type="text"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.defaultFlowUserAgent')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="timeoutInput">{{
+            $t("myPage.settingLabels.defaultTimeout")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="timeoutTips"
+          />
+        </div>
+        <UiInput
+          id="timeoutInput"
+          v-model="timeoutInput"
+          type="number"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.defaultTimeout')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="githubApiTimeoutInput">{{
+            $t("myPage.settingLabels.githubApiTimeout")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="githubApiTimeoutTips"
+          />
+        </div>
+        <UiInput
+          id="githubApiTimeoutInput"
+          v-model="githubApiTimeoutInput"
+          type="number"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.githubApiTimeout')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="backendRequestConcurrencyInput">{{
+            $t("myPage.settingLabels.backendRequestConcurrency")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="backendRequestConcurrencyTips"
+          />
+        </div>
+        <UiInput
+          id="backendRequestConcurrencyInput"
+          v-model="backendRequestConcurrencyInput"
+          type="number"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.backendRequestConcurrency')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="backendRequestConcurrencyWaitTimeInput">{{
+            $t("myPage.settingLabels.backendRequestConcurrencyWaitTime")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="backendRequestConcurrencyWaitTimeTips"
+          />
+        </div>
+        <UiInput
+          id="backendRequestConcurrencyWaitTimeInput"
+          v-model="backendRequestConcurrencyWaitTimeInput"
+          type="number"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="
+            $t('myPage.settingLabels.backendRequestConcurrencyWaitTime')
+          "
+        />
+      </div>
+    </section>
+    <section v-if="settingPanel === 'cache'" class="studio-settings-form">
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="cacheThresholdInput">{{
+            $t("myPage.settingLabels.cacheThreshold")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="cacheThresholdTips"
+          />
+        </div>
+        <UiInput
+          id="cacheThresholdInput"
+          v-model="cacheThresholdInput"
+          type="number"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.cacheThreshold')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="resourceCacheTtlInput">{{
+            $t("myPage.settingLabels.resourceCacheTtl")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="resourceCacheTtlTips"
+          />
+        </div>
+        <UiInput
+          id="resourceCacheTtlInput"
+          v-model="resourceCacheTtlInput"
+          type="number"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.resourceCacheTtl')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="headersCacheTtlInput">{{
+            $t("myPage.settingLabels.headersCacheTtl")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="headersCacheTtlTips"
+          />
+        </div>
+        <UiInput
+          id="headersCacheTtlInput"
+          v-model="headersCacheTtlInput"
+          type="number"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.headersCacheTtl')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="scriptCacheTtlInput">{{
+            $t("myPage.settingLabels.scriptCacheTtl")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="scriptCacheTtlTips"
+          />
+        </div>
+        <UiInput
+          id="scriptCacheTtlInput"
+          v-model="scriptCacheTtlInput"
+          type="number"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.scriptCacheTtl')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="logsMaxCountInput">{{
+            $t("myPage.settingLabels.logsMaxCount")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="logsMaxCountTips"
+          />
+        </div>
+        <UiInput
+          id="logsMaxCountInput"
+          v-model="logsMaxCountInput"
+          type="number"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.logsMaxCount')"
+        />
+      </div>
+    </section>
+    <section v-if="settingPanel === 'frontEnd'" class="studio-settings-form">
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="concurrencyInput">{{
+            $t("myPage.settingLabels.concurrency")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="concurrencyTips"
+          />
+        </div>
+        <UiInput
+          id="concurrencyInput"
+          v-model="concurrencyInput"
+          type="number"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.concurrency')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="concurrencyWaitTimeInput">{{
+            $t("myPage.settingLabels.concurrencyWaitTime")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="concurrencyWaitTimeTips"
+          />
+        </div>
+        <UiInput
+          id="concurrencyWaitTimeInput"
+          v-model="concurrencyWaitTimeInput"
+          type="number"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.concurrencyWaitTime')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="apiCheckTimeoutInput">{{
+            $t("myPage.settingLabels.apiCheckTimeout")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="apiCheckTimeoutTips"
+          />
+        </div>
+        <UiInput
+          id="apiCheckTimeoutInput"
+          v-model="apiCheckTimeoutInput"
+          type="number"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.apiCheckTimeout')"
+        />
+      </div>
+      <div class="studio-settings-field">
+        <div class="studio-settings-label">
+          <Label for="apiRequestTimeoutInput">{{
+            $t("myPage.settingLabels.apiRequestTimeout")
+          }}</Label
+          ><UiIconButton
+            :label="$t('studio.help')"
+            icon="circle-info"
+            @activate="apiRequestTimeoutTips"
+          />
+        </div>
+        <UiInput
+          id="apiRequestTimeoutInput"
+          v-model="apiRequestTimeoutInput"
+          type="number"
+          :disabled="storeIsLoading || isEditLoading"
+          :aria-label="$t('myPage.settingLabels.apiRequestTimeout')"
+        />
+      </div>
+    </section>
+    <div v-if="isBasicSetting" class="studio-settings-actions">
+      <UiButton
+        class="cancel-btn"
+        :disabled="isEditLoading || storeIsLoading"
+        @click="cancelStudioSetting"
+        >{{ $t("myPage.btn.cancel") }}</UiButton
+      >
+      <UiButton
+        class="save-btn"
+        :disabled="isEditLoading || storeIsLoading"
+        @click="toggleEditMode(settingPanel)"
+        >{{ $t("myPage.btn.save") }}</UiButton
+      >
+    </div>
+    <div v-if="settingPanel === 'frontEnd'" class="studio-settings-actions">
+      <UiIconButton
+        :label="$t('studio.rebuildCache')"
+        icon="arrows-rotate"
+        @activate="resetPwaCacheAndReload({ notify: showNotify, t })"
+      />
+    </div>
+    <MoreSetting v-if="settingPanel === 'appearance'" />
+    <APISetting v-if="settingPanel === 'backends'" />
+    <AboutUs v-if="settingPanel === 'about'" />
+    <div v-if="settingPanel === 'language'" class="studio-settings-field">
+      <Label>{{ $t("navBar.langSwitcher.cellTitle") }}</Label
+      ><UiSelect
+        :model-value="draftLanguage"
+        :label="$t('navBar.langSwitcher.cellTitle')"
+        :options="languageOptions"
+        @update:model-value="draftLanguage = $event"
+      />
+    </div>
+    <div v-if="settingPanel === 'language'" class="studio-settings-actions">
+      <UiButton class="cancel-btn" @click="draftLanguage = String(locale)">{{
+        $t("myPage.btn.cancel")
+      }}</UiButton
+      ><UiButton class="save-btn" @click="changeLanguage(draftLanguage)">{{
+        $t("myPage.btn.save")
+      }}</UiButton>
+    </div>
+    <section v-if="settingPanel === 'backup'" class="studio-backup">
+      <div class="studio-settings-field">
+        <Label>{{ $t("myPage.backupForm.mode") }}</Label
+        ><UiSelect
+          v-model="storageTypeDraft"
+          :label="$t('myPage.backupForm.mode')"
+          :options="storageOptions"
+        />
+      </div>
+      <div class="studio-settings-actions">
+        <UiButton class="cancel-btn" @click="storageTypeDraft = storageType">{{
+          $t("myPage.btn.cancel")
+        }}</UiButton
+        ><UiButton class="save-btn" @click="saveStorageType">{{
+          $t("myPage.btn.save")
+        }}</UiButton>
+      </div>
+      <div class="studio-settings-backup-actions" v-if="storageType === 'gist'">
+        <p>{{ $t("myPage.backupForm.githubNotice") }}</p>
+        <UiButton
+          class="studio-settings-text-link"
+          @click="openStudioSetting('github')"
+          >{{ $t("studio.github") }}</UiButton
+        >
+        <p class="studio-settings-note">
+          {{ githubUser }} ·
+          {{
+            syncTime
+              ? butifyDate(syncTime)
+              : $t("myPage.placeholder.haveNotDownload")
+          }}
+        </p>
+        <div class="studio-settings-actions">
+          <UiButton :disabled="syncIsDisabled" @click="uploadBtn">{{
+            $t("myPage.btn.upload")
+          }}</UiButton
+          ><UiButton
+            class="save-btn"
+            :disabled="syncIsDisabled"
+            @click="downloadBtn"
+            >{{ $t("myPage.btn.download") }}</UiButton
+          >
         </div>
       </div>
-    </section></nut-popup
-  >
+      <div class="studio-settings-backup-actions" v-else>
+        <p class="studio-settings-note">
+          {{ $t("myPage.storage.manual.desc") }}
+        </p>
+        <UiButton
+          class="studio-backend-add"
+          :disabled="backupIsLoading"
+          @click="downloadBackup"
+          >{{ $t("myPage.storage.manual.backup") }}</UiButton
+        >
+        <div class="studio-settings-field">
+          <Label for="settings-backup-file">{{
+            $t("myPage.storage.manual.restore")
+          }}</Label
+          ><input
+            id="settings-backup-file"
+            ref="fileInput"
+            type="file"
+            accept="application/json,.json"
+            :disabled="restoreIsLoading"
+            @change="fileChange"
+          />
+        </div>
+      </div>
+    </section>
+  </section>
   <LanguageSwitcherButton ref="studioLanguage" :show-trigger="false" />
   <nut-dialog
     v-model:visible="showDownloadTokenDialog"
@@ -856,9 +674,20 @@ import { createGithubProxyUrlRewriter } from "@/utils/githubProxy";
 import { initStores } from "@/utils/initApp";
 import { resetPwaCacheAndReload } from "@/utils/pwa";
 import { storeToRefs } from "pinia";
-import { computed, ref, watch, watchEffect } from "vue";
+import { computed, ref, watch, watchEffect, nextTick } from "vue";
+import { useMediaQuery } from "@vueuse/core";
+import { Label } from "reka-ui";
+import {
+  settingsGroups,
+  normalizeSettingsGroup,
+} from "@/utils/settingsNavigation";
+import { SUPPORTED_LOCALES } from "@/locales/languages";
+import { useLogsOverlayStore } from "@/store/logsOverlay";
+import MoreSetting from "@/views/settings/moreSetting.vue";
+import APISetting from "@/views/settings/APISetting.vue";
+import AboutUs from "@/views/settings/AboutUs.vue";
 import { useI18n } from "vue-i18n";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useBackend } from "@/hooks/useBackend";
 import { useHostAPI } from "@/hooks/useHostAPI";
 import LanguageSwitcherButton from "@/components/LanguageSwitcherButton.vue";
@@ -867,10 +696,11 @@ import DesktopPicker from "@/components/DesktopPicker.vue";
 import { AGE_SECRET_KEY } from "@/utils/age";
 import { Dialog, Toast } from "@nutui/nutui";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 // const route = useRoute();
 const router = useRouter();
+const route = useRoute();
 const { showNotify } = useAppNotifyStore();
 const { currentUrl: host } = useHostAPI();
 const settingsStore = useSettingsStore();
@@ -1039,7 +869,18 @@ const isCacheConfigEditing = ref(false);
 const isFrontEndConfigEditing = ref(false);
 const isEditLoading = ref(false);
 const isInit = ref(false);
-const storageType = ref("gist");
+const storageType = ref(
+  localStorage.getItem("settings-backup-mode") === "manual" ? "manual" : "gist",
+);
+const storageTypeDraft = ref(storageType.value);
+const storageOptions = computed(() => ({
+  gist: t("myPage.storage.gist.label"),
+  manual: t("myPage.storage.manual.label"),
+}));
+function saveStorageType() {
+  storageType.value = storageTypeDraft.value;
+  localStorage.setItem("settings-backup-mode", storageType.value);
+}
 const fileInput = ref(null);
 const showGistUploadPicker = ref(false);
 const showDownloadTokenStrategyPicker = ref(false);
@@ -1170,7 +1011,6 @@ const toggleEditMode = async (type) => {
 
       if (saveSucceeded) {
         setDisplayInfo();
-        if (settingPanel.value === type) settingOpen.value = false;
       }
     } else {
       syncPlatformInput.value = syncPlatform.value;
@@ -1895,37 +1735,79 @@ const setTag = (current) => {
   storageType.value = current;
 };
 
-const settingPanel = ref("");
-const settingOpen = ref(false);
 const studioLanguage = ref();
-const studioCards = [
-  { key: "github", label: "github", icon: "cloud-arrow-up" },
-  { key: "request", label: "requests", icon: "arrows-rotate" },
-  { key: "cache", label: "cache", icon: "box-archive" },
-  { key: "frontEnd", label: "frontend", icon: "sliders" },
-  { key: "appearance", label: "appearance", icon: "gear" },
-  { key: "backends", label: "backends", icon: "link" },
-  { key: "backup", label: "backup", icon: "file-export" },
-  { key: "logs", label: "logs", icon: "terminal" },
-  { key: "language", label: "language", icon: "globe" },
-  { key: "about", label: "about", icon: "circle-info" },
-];
-function openStudioSetting(key) {
-  if (key === "appearance") return onClickMore();
-  if (key === "backends") return onClickAPISetting();
-  if (key === "logs") return onClickLogs();
-  if (key === "about") return onClickAbout();
-  if (key === "language") return studioLanguage.value?.open();
-  settingPanel.value = key;
-  if (["github", "request", "cache", "frontEnd"].includes(key))
-    toggleEditMode(key);
-  settingOpen.value = true;
+const draftLanguage = ref(String(locale.value));
+const settingHeading = ref<HTMLElement>();
+const mobileWidth = useMediaQuery("(max-width: 700px)");
+const narrow = computed(
+  () =>
+    mobileWidth.value ||
+    settingsStore.appearanceSetting.useNarrowModeOnWideScreen === true,
+);
+const studioCards = settingsGroups;
+const requestedGroup = computed(() =>
+  normalizeSettingsGroup(route.params.group || route.query.tab),
+);
+const activeGroup = computed(
+  () =>
+    studioCards.find((group) => group.key === requestedGroup.value) ||
+    (narrow.value ? null : studioCards[0]),
+);
+const settingPanel = computed(() =>
+  activeGroup.value ? activeGroup.value.panel || activeGroup.value.key : "",
+);
+const isBasicSetting = computed(() =>
+  ["github", "request", "cache", "frontEnd"].includes(settingPanel.value),
+);
+const gistUploadOptions = computed(() =>
+  Object.fromEntries(
+    gistUploadColumns.value.map((option) => [option.value, option.text]),
+  ),
+);
+const downloadTokenStrategyOptions = computed(() =>
+  Object.fromEntries(
+    downloadTokenStrategyColumns.value.map((option) => [
+      option.value,
+      option.text,
+    ]),
+  ),
+);
+const languageOptions = computed(() =>
+  Object.fromEntries(
+    SUPPORTED_LOCALES.map((item) => [item.key, t(item.labelKey)]),
+  ),
+);
+function changeLanguage(value: string) {
+  locale.value = value;
+  localStorage.setItem("locale", value);
+}
+function openStudioSetting(key: string) {
+  if (key === "logs") return useLogsOverlayStore().open();
+  router.push("/settings/" + key);
 }
 function closeStudioSetting() {
-  if (["github", "request", "cache", "frontEnd"].includes(settingPanel.value))
-    exitEditMode(settingPanel.value);
-  settingPanel.value = "";
+  router.push("/settings");
 }
+function cancelStudioSetting() {
+  exitEditMode(settingPanel.value);
+  toggleEditMode(settingPanel.value);
+}
+watch(
+  [settingPanel, storeIsLoading],
+  async ([key, loading], [previous]) => {
+    if (loading) return;
+    if (previous && previous !== key) exitEditMode(previous);
+    if (["github", "request", "cache", "frontEnd"].includes(key)) {
+      exitEditMode(key);
+      await toggleEditMode(key);
+    }
+    if (key && narrow.value) {
+      await nextTick();
+      settingHeading.value?.focus();
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <style lang="scss" scoped>
@@ -2210,3 +2092,5 @@ function closeStudioSetting() {
   }
 }
 </style>
+
+<style lang="scss" src="@/assets/styles/studio-settings.scss"></style>

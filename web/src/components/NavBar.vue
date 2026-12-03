@@ -1,6 +1,6 @@
 <template>
   <StudioToolbar v-if="['/subs','/files','/sync'].includes(route.path)"/>
-  <template v-else-if="route.path!=='/my'&&!/^\/(edit|settings)\//.test(route.path)&&!['/aboutUs','/logs','/preview'].includes(route.path)">
+  <template v-else-if="!route.meta.inlineSettings&&route.path!=='/my'&&!/^\/(edit|settings)\//.test(route.path)&&!['/aboutUs','/logs','/preview'].includes(route.path)">
   <!-- isPWA 时候顶部边距 -->
   <div v-if="isPWA" class="pwa_top_padding" />
   <div

@@ -45,6 +45,7 @@ export default {
     },
   },
   "navBar": {
+    "backToSettings": "Назад к настройкам",
     "langSwitcher": {
       "cellTitle": "Нажмите на язык для переключения",
       "zh": "简体中文",
@@ -871,6 +872,11 @@ export default {
     }
   },
   "myPage": {
+    "backendForm": {"switch": "Переключить", "add": "Добавить сервер", "name": "Имя сервера", "url": "Адрес сервера", "check": "Проверить соединение", "deleteConfirm": "Удалить сервер {name}?"},
+    "backupForm": {"mode": "Режим хранения", "githubNotice": "Укажите токен GitHub для синхронизации с Gist."},
+    "appearanceGroups": {"theme": "Тема", "cards": "Карточки и значки", "editor": "Редактор", "navigation": "Списки и навигация"},
+    "appearanceOptions": {"single": "Одна колонка", "dual": "Две колонки", "layout": "Макет списка", "narrowLayout": "Макет с узкой навигацией"},
+    "settingLabels": {"githubUser": "Имя пользователя GitHub", "gistToken": "Токен GitHub", "gistAgeSecretKey": "Ключ расшифровки резервной копии age", "githubApiUrl": "Адрес API GitHub", "githubApiTimeout": "Тайм-аут API GitHub (мс)", "artifactSyncBatchSize": "Размер пакета загрузки", "githubProxy": "Прокси GitHub", "githubProxyRegex": "Шаблон адресов прокси", "defaultProxy": "Прокси / политика по умолчанию", "defaultUserAgent": "User-Agent по умолчанию", "defaultFlowUserAgent": "User-Agent для квоты", "defaultTimeout": "Тайм-аут запроса (мс)", "backendRequestConcurrency": "Параллельные запросы сервера", "backendRequestConcurrencyWaitTime": "Задержка запросов сервера (мс)", "cacheThreshold": "Порог кеша (КБ)", "resourceCacheTtl": "Кеш ресурсов (сек.)", "headersCacheTtl": "Кеш заголовков (сек.)", "scriptCacheTtl": "Кеш скриптов (сек.)", "logsMaxCount": "Максимум записей журнала", "concurrency": "Параллельные запросы клиента", "concurrencyWaitTime": "Задержка запросов (мс)", "apiCheckTimeout": "Тайм-аут проверки API (мс)", "apiRequestTimeout": "Тайм-аут запроса клиента (мс)"},
     "placeholder": {
       "name": "Синхронизация через Gist не настроена",
       "des": "Настройте GitHub Token для включения синхронизации данных",
