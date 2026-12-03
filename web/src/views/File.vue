@@ -143,7 +143,6 @@
                   :file="element"
                   type="file"
                   :disabled="swipeDisabled"
-                  :is-dual-column="isDualColumnMode"
                 />
               </div>
             </template>

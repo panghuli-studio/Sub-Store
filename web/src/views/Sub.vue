@@ -148,7 +148,6 @@
                   :sub="element"
                   type="sub"
                   :disabled="swipeDisabled"
-                  :is-dual-column="isDualColumnMode"
                 />
               </div>
             </template>
@@ -190,7 +189,6 @@
                   :collection="element"
                   type="collection"
                   :disabled="swipeDisabled"
-                  :is-dual-column="isDualColumnMode"
                 />
               </div>
             </template>

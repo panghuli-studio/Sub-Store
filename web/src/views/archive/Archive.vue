@@ -101,14 +101,13 @@
                     @click.stop="toggleEntrySelection(element)"
                   />
                   <div class="archive-select-item-content">
-                    <ArchiveListItem :data="element" :disabled="true" :is-dual-column="isDualColumnMode" />
+                    <ArchiveListItem :data="element" :disabled="true" />
                   </div>
                 </div>
                 <ArchiveListItem
                   v-else
                   :data="element"
                   :disabled="dragDisabled"
-                  :is-dual-column="isDualColumnMode"
                   @restore="restoreEntry"
                   @delete="confirmDeleteEntry"
                 />
@@ -177,14 +176,13 @@
                     @click.stop="toggleEntrySelection(element)"
                   />
                   <div class="archive-select-item-content">
-                    <ArchiveListItem :data="element" :disabled="true" :is-dual-column="isDualColumnMode" />
+                    <ArchiveListItem :data="element" :disabled="true" />
                   </div>
                 </div>
                 <ArchiveListItem
                   v-else
                   :data="element"
                   :disabled="dragDisabled"
-                  :is-dual-column="isDualColumnMode"
                   @restore="restoreEntry"
                   @delete="confirmDeleteEntry"
                 />
@@ -253,14 +251,13 @@
                     @click.stop="toggleEntrySelection(element)"
                   />
                   <div class="archive-select-item-content">
-                    <ArchiveListItem :data="element" :disabled="true" :is-dual-column="isDualColumnMode" />
+                    <ArchiveListItem :data="element" :disabled="true" />
                   </div>
                 </div>
                 <ArchiveListItem
                   v-else
                   :data="element"
                   :disabled="dragDisabled"
-                  :is-dual-column="isDualColumnMode"
                   @restore="restoreEntry"
                   @delete="confirmDeleteEntry"
                 />
@@ -329,14 +326,13 @@
                     @click.stop="toggleEntrySelection(element)"
                   />
                   <div class="archive-select-item-content">
-                    <ArchiveListItem :data="element" :disabled="true" :is-dual-column="isDualColumnMode" />
+                    <ArchiveListItem :data="element" :disabled="true" />
                   </div>
                 </div>
                 <ArchiveListItem
                   v-else
                   :data="element"
                   :disabled="dragDisabled"
-                  :is-dual-column="isDualColumnMode"
                   @restore="restoreEntry"
                   @delete="confirmDeleteEntry"
                 />
@@ -405,14 +401,13 @@
                     @click.stop="toggleEntrySelection(element)"
                   />
                   <div class="archive-select-item-content">
-                    <ArchiveListItem :data="element" :disabled="true" :is-dual-column="isDualColumnMode" />
+                    <ArchiveListItem :data="element" :disabled="true" />
                   </div>
                 </div>
                 <ArchiveListItem
                   v-else
                   :data="element"
                   :disabled="dragDisabled"
-                  :is-dual-column="isDualColumnMode"
                   @restore="restoreEntry"
                   @delete="confirmDeleteEntry"
                 />
