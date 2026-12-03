@@ -8,7 +8,7 @@ import ResourceEditor from './ResourceEditor.vue';
 import ResourcePreview from './ResourcePreview.vue';
 import LogsPanel from './LogsPanel.vue';
 import SubQrPanel from './SubQrPanel.vue';
-import AutoUpdatePill from './AutoUpdatePill.vue';
+import RefreshSplit from './RefreshSplit.vue';
 import QRCode from 'qrcode';
 import { t, actionHelp } from './i18n.js';
 import { files as fileFixtures, lists } from './data.js';
@@ -135,7 +135,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
         <IconButton label="shareSource" icon="faLink" :disabled="disabled" @activate="perform('shareSource',item)" /><IconButton label="shareCopy" icon="faClone" :disabled="disabled" @activate="perform('shareCopy',item)" /><IconButton label="shareEdit" icon="faPenNib" :disabled="disabled" @activate="perform('shareEdit',item)" /><IconButton label="shareDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('shareDelete',item)" />
        </div>
        <div class="card-actions" v-else-if="page==='subs'">
-        <span class="refresh-action" :class="{spinning:updating===item.id}" :aria-busy="updating===item.id"><IconButton :label="manual(item)?'subManualUpdate':'subRefresh'" icon="faArrowsRotate" :disabled="disabled" @activate="refreshSub(item)" /></span><AutoUpdatePill v-if="item.type==='remote'" :item="item" :disabled="disabled" @update="patch=>Object.assign(item,patch)" /><IconButton label="preview" icon="faEye" :disabled="disabled" @activate="perform('preview',item)" /><IconButton v-if="item.type!=='collection'" :label="item.type==='local'?'nodeQr':'subQr'" icon="faQrcode" :disabled="disabled" @activate="show('qr',item)" /><IconButton label="subDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('subDelete',item)" />
+        <RefreshSplit :item="item" :busy="updating===item.id" :disabled="disabled" @refresh="refreshSub(item)" @update="patch=>Object.assign(item,patch)" /><IconButton label="preview" icon="faEye" :disabled="disabled" @activate="perform('preview',item)" /><IconButton v-if="item.type!=='collection'" :label="item.type==='local'?'nodeQr':'subQr'" icon="faQrcode" :disabled="disabled" @activate="show('qr',item)" /><IconButton label="subDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('subDelete',item)" />
        </div>
        <div class="card-actions" v-else-if="page==='sync'">
         <label class="item-selection"><input type="checkbox" v-model="item.upload" aria-label="启用此同步产物"/></label><IconButton label="下载远端同步产物" icon="faDownload" @activate="notify('演示：未请求远端下载')"/><IconButton label="预览产物" icon="faEye" @activate="show('preview',item)"/>
