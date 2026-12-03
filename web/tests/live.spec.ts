@@ -36,11 +36,10 @@ test.describe("isolated real backend", () => {
     expect((await (await saved).json()).status).toBe("success");
     const sub = await (await request.get("/api/sub/JMS-demo")).json();
     expect(sub.data.url).toBe("https://example.invalid/updated");
-    await page.goto("/my");
-    await page.getByRole("button", { name: /请求配置/ }).click();
+    await page.goto('/settings/requests');
     const settingsPopup = page.locator(".studio-settings-detail");
     await settingsPopup
-      .getByPlaceholder("默认超时(单位: 毫秒, 默认: 8000)")
+      .locator('#timeoutInput')
       .fill("12345");
     const patched = page.waitForResponse(
       (r) =>
@@ -80,7 +79,13 @@ test.describe("isolated real backend", () => {
       quota: { plan: "cycle", totalSource: "manual", usedSource: "manual", resetSource: "manual", expireSource: "manual", usedStale: false },
     });
     expect(flow.data.quota.usedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    await expect(card).toContainText("4 GB / 10 GB");
+    await expect(card.locator('.studio-card-detail')).toHaveCount(0);
+    await open();
+    await popup.getByRole('tab', { name: '额度', exact: true }).click();
+    await expect(popup.getByRole('spinbutton', { name: '总流量（GB）', exact: true })).toHaveValue('10');
+    await expect(popup.getByRole('spinbutton', { name: '已用流量（GB）', exact: true })).toHaveValue('4');
+    await page.goto('/subs');
+    await expect(popup).toBeHidden();
 
     await card.getByRole("button", { name: "删除订阅", exact: true }).click();
     await page.locator(".nut-dialog__footer-ok").filter({ hasText: "确认删除" }).click();

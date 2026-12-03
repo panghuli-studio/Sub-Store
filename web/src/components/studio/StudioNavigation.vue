@@ -34,6 +34,7 @@
               v-if="group.key === 'logs'"
               class="studio-nav-link"
               :aria-label="t('studio.' + group.label)"
+              v-tooltip="{ content: t('studio.' + group.label) }"
               @click="logs.open()"
             >
               <span class="studio-settings-nav-icon"
@@ -49,6 +50,7 @@
               :class="{ active: activeGroup === group.key }"
               :aria-current="activeGroup === group.key ? 'page' : undefined"
               :aria-label="t('studio.' + group.label)"
+              v-tooltip="{ content: t('studio.' + group.label) }"
             >
               <span class="studio-settings-nav-icon"
                 ><font-awesome-icon

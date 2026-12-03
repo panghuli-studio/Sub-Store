@@ -131,7 +131,7 @@ export function useSubsApi() {
     },
     newSortSub: (
       type: string,
-      data: Sub | Collection | Artifacts
+      data: string[]
     ): AxiosPromise<MyAxiosRes> => {
       return request({
         url: `/api/sort/${type}`,

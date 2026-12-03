@@ -356,3 +356,10 @@
   width: 20px;
   height: 18px;
 }
+
+.studio-settings-subnav .studio-nav-link > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

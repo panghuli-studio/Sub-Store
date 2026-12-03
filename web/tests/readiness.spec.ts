@@ -32,6 +32,6 @@ test("review waits for initialization and can dismiss a paused notification", as
     "paused",
   );
   await preparePageForReview(page, "dark");
-  await expect(page.locator(".studio-setting-card").first()).toBeEnabled();
+  await expect(page.locator(".studio-settings-inline input").first()).toBeEnabled();
   await expect(page.locator(".Toastify__toast")).toHaveCount(0);
 });
