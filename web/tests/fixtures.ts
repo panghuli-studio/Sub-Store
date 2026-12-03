@@ -119,37 +119,6 @@ export async function installBackend(page: Page, theme = "dark") {
         tag: ["桌面"],
       },
     ],
-    archives: [
-      {
-        id: "preview-archive-file",
-        itemType: "file",
-        name: "old-phone",
-        displayName: "旧版手机配置",
-        archivedAt: 1795766400000,
-        tag: ["手机"],
-        snapshot: {
-          name: "old-phone",
-          source: "local",
-          type: "file",
-          content: "mode: rule",
-          process: [],
-        },
-      },
-      {
-        id: "preview-archive-sub",
-        itemType: "sub",
-        name: "old-sub",
-        displayName: "旅行备用订阅",
-        archivedAt: 1795766400000,
-        tag: ["旅行"],
-        snapshot: {
-          name: "old-sub",
-          source: "remote",
-          url: "https://example.com/old",
-          process: [],
-        },
-      },
-    ],
     logs: [
       {
         id: "preview-log-1",
@@ -186,7 +155,7 @@ export async function installBackend(page: Page, theme = "dark") {
       data = {
         backend: "Node",
         version: "2.44.28",
-        feature: { share: true, archive: true },
+        feature: { share: true },
         meta: { node: { env: {} } },
       };
     else if (path === "/api/settings") {
@@ -221,7 +190,6 @@ export async function installBackend(page: Page, theme = "dark") {
         artifact: "artifacts",
         tokens: "tokens",
         token: "tokens",
-        archives: "archives",
       };
       const group = mapping[key];
       if (group) {

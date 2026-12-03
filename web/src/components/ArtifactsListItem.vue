@@ -58,16 +58,12 @@ import { computed, ref, toRaw, watch, watchEffect } from "vue";
 import { copyText } from "@/utils/clipboard";
 import { useI18n } from "vue-i18n";
 import { useHostAPI } from "@/hooks/useHostAPI";
-import { useBackend } from "@/hooks/useBackend";
-import { openManagedDeleteDialog } from "@/utils/archive";
+import { openDeleteDialog } from "@/utils/deleteDialog";
 import ListCard from "@/components/studio/ListCard.vue";
+const globalStore = useGlobalStore();
 
 const { t } = useI18n();
 const { currentUrl: host } = useHostAPI();
-const { env } = useBackend();
-const isArchiveEnabled = computed(() => {
-  return env.value?.feature?.archive;
-});
 
 const props = defineProps<{
   name: string;
@@ -266,7 +262,7 @@ const onClickCopyLink = async () => {
   }
 };
 
-const onDeleteConfirm = async (mode: DeleteMode = "permanent") => {
+const onDeleteConfirm = async () => {
   const shouldShowToast = Boolean(artifactUrl.value);
   if (shouldShowToast) {
     Toast.loading("正在删除...", {
@@ -275,7 +271,7 @@ const onDeleteConfirm = async (mode: DeleteMode = "permanent") => {
     });
   }
 
-  await artifactsStore.deleteArtifact(artifact.value.name, mode);
+  await artifactsStore.deleteArtifact(artifact.value.name);
 
   if (shouldShowToast) {
     Toast.hide("delete-toast");
@@ -297,23 +293,14 @@ const onClickEdit = () => {
 };
 
 const onClickDelete = () => {
-  openManagedDeleteDialog({
-    enabled: isArchiveEnabled.value,
-    managedTitle: t("archivePage.liveDelete.title"),
-    managedContent: [
-      t("archivePage.liveDelete.desc", { displayName: displayName.value }),
-      t("syncPage.deleteArt.archiveExtra"),
-    ].join("\n\n"),
-    managedCancelText: t("archivePage.liveDelete.btn.archive"),
-    managedOkText: t("archivePage.liveDelete.btn.permanent"),
-    legacyTitle: t("syncPage.deleteArt.title"),
-    legacyContent: t("syncPage.deleteArt.desc", {
+  openDeleteDialog({
+    title: t("syncPage.deleteArt.title"),
+    content: t("syncPage.deleteArt.desc", {
       displayName: displayName.value,
     }),
-    legacyCancelText: t("syncPage.deleteArt.btn.cancel"),
-    legacyOkText: t("syncPage.deleteArt.btn.confirm"),
-    onArchive: () => onDeleteConfirm("archive"),
-    onPermanent: () => onDeleteConfirm("permanent"),
+    cancelText: t("syncPage.deleteArt.btn.cancel"),
+    okText: t("syncPage.deleteArt.btn.confirm"),
+    onOk: onDeleteConfirm,
   });
 };
 

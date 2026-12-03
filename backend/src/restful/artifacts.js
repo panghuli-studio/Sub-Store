@@ -19,7 +19,7 @@ import {
     ResourceNotFoundError,
 } from '@/restful/errors';
 import Gist from '@/utils/gist';
-import { archiveArtifact } from '@/utils/archive';
+import { rejectUnsupportedDeleteMode } from '@/restful/delete-mode';
 import {
     normalizeArtifactCron,
     refreshArtifactCronJobs,
@@ -224,12 +224,10 @@ function updateArtifact(req, res) {
 }
 
 async function deleteArtifact(req, res) {
+    if (rejectUnsupportedDeleteMode(req, res)) return;
     try {
         let { name } = req.params;
         $.info(`正在删除远程配置：${name}`);
-        if (shouldArchiveDeletion(req.query.mode)) {
-            archiveArtifact(name);
-        }
         const result = await deleteArtifactItem(name);
         success(res, result);
     } catch (err) {
@@ -328,19 +326,6 @@ async function deleteArtifactItem(name) {
         artifact,
         remote,
     };
-}
-
-function shouldArchiveDeletion(mode) {
-    if (mode == null || mode === '' || mode === 'permanent') {
-        return false;
-    }
-    if (mode === 'archive') {
-        return true;
-    }
-    throw new RequestInvalidError(
-        'INVALID_DELETE_MODE',
-        `Unsupported delete mode: ${mode}`,
-    );
 }
 
 function isArtifactGistPlaceholder(name) {

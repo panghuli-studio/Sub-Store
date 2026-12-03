@@ -986,10 +986,6 @@ const displayBackendIcon = computed(() => {
   );
 });
 
-const archiveVisible = computed(() => {
-  return env.value?.feature?.archive;
-});
-
 const onClickAPISetting = () => {
   router.push(`/settings/api`);
 };
@@ -997,9 +993,6 @@ const onClickLogs = () => {
   router.push(`/logs`);
 };
 
-const onClickArchive = () => {
-  router.push(`/archives`);
-};
 const onClickMore = () => {
   router.push(`/settings/more`);
 };

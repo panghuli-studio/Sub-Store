@@ -15,7 +15,7 @@ import {
     InternalServerError,
 } from '@/restful/errors';
 import { produceArtifact } from '@/restful/sync';
-import { archiveFile } from '@/utils/archive';
+import { rejectUnsupportedDeleteMode } from '@/restful/delete-mode';
 import { formatDateTime } from '@/utils';
 import { applyResponseTransformers } from '@/restful/response-transformer';
 import {
@@ -514,12 +514,10 @@ function updateFile(req, res) {
 }
 
 function deleteFile(req, res) {
+    if (rejectUnsupportedDeleteMode(req, res)) return;
     try {
         let { name } = req.params;
         $.info(`正在删除文件：${name}`);
-        if (shouldArchiveDeletion(req.query.mode)) {
-            archiveFile(name);
-        }
         deleteFileItem(name);
         success(res);
     } catch (error) {
@@ -588,19 +586,6 @@ function deleteFileItem(name) {
     deleteByName(allFiles, name);
     $.write(allFiles, FILES_KEY);
     return file;
-}
-
-function shouldArchiveDeletion(mode) {
-    if (mode == null || mode === '' || mode === 'permanent') {
-        return false;
-    }
-    if (mode === 'archive') {
-        return true;
-    }
-    throw new RequestInvalidError(
-        'INVALID_DELETE_MODE',
-        `Unsupported delete mode: ${mode}`,
-    );
 }
 
 function buildRuntimeFile(

@@ -16,7 +16,7 @@ for (const width of [375, 1280])
       third!.y -
         (width === 375 ? second!.y + second!.height : first!.y + first!.height),
     ).toBeCloseTo(20, 0);
-    for (const path of ["/sync", "/archives"]) {
+    for (const path of ["/sync"]) {
       await page.goto(path);
       await page.locator(".studio-card").first().waitFor();
       const card = await page.locator(".studio-card").first().boundingBox();
