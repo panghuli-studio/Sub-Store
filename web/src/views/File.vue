@@ -201,11 +201,11 @@ import {getFileCategory} from '@/utils/fileCategory';
 import {useStudioStore} from '@/store/studio';
 import {watchEffect as studioWatchEffect} from 'vue';
 import { storeToRefs } from "pinia";
-import { ref, onMounted, computed, watch } from "vue";
+import { ref, onMounted, computed } from "vue";
 import draggable from "vuedraggable";
 
 import { useAppNotifyStore } from "@/store/appNotify";
-import { Dialog, Toast } from '@nutui/nutui';
+import { Dialog } from '@nutui/nutui';
 
 import { useSubsApi } from "@/api/subs";
 import { useFilesApi } from '@/api/files';
@@ -218,15 +218,11 @@ import { useSystemStore } from "@/store/system";
 import { useMethodStore } from '@/store/methodStore';
 import { initStores } from "@/utils/initApp";
 import { useI18n } from "vue-i18n";
-import { useBackend } from "@/hooks/useBackend";
 import { useFilteredDraggableList } from "@/hooks/useFilteredDraggableList";
 import { useListViewMode } from "@/hooks/useListViewMode";
 import { useTagBarHeight } from "@/hooks/useTagBarHeight";
 import { isMobile } from "@/utils/isMobile";
 import { listItemMatchesSearch, shouldSearchListRemark } from "@/utils/listSearch";
-
-import { useRouter } from "vue-router";
-const router = useRouter();
 const methodStore = useMethodStore();
 
 const as = ref(false);
@@ -253,7 +249,6 @@ const categoryOptions = computed(() => ({
   nodes: t('studio.nodes'),
   other: t('studio.other'),
 }));
-const { env } = useBackend();
 const { showNotify } = useAppNotifyStore();
 const subApi = useSubsApi();
 const filesApi = useFilesApi();

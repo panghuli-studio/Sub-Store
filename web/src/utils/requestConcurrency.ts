@@ -13,11 +13,6 @@ type PendingRequestResolver = {
 
 const pendingRequestResolvers: PendingRequestResolver[] = [];
 
-type FrontendRequestTask = {
-  label: string;
-  task: () => Promise<any>;
-};
-
 type FrontendRequestTasksOptions = {
   priority?: number;
   signal?: AbortSignal;
@@ -209,10 +204,3 @@ export const runFrontendRequestTask = async <T>(
     }
   }
 };
-
-export const runFrontendRequestTasks = (
-  tasks: FrontendRequestTask[],
-  options: FrontendRequestTasksOptions = {},
-) => Promise.all(
-  tasks.map(({ label, task }) => runFrontendRequestTask(task, label, options)),
-);

@@ -1,5 +1,4 @@
 <template>
-  <!-- <GlobalNotify /> -->
   <NavBar />
   <StudioNavigation />
   <main class="page-body studio-page" :class="{'studio-narrow':isWideScreenNarrowModeActive}" :data-page="route.path" :aria-busy="globalStore.isLoading || isBackendCheckInProgress">
@@ -14,7 +13,6 @@
 </template>
 
 <script setup lang="ts">
-// import GlobalNotify from '@/components/GlobalNotify.vue';
 import StudioNavigation from "@/components/studio/StudioNavigation.vue";
 import NavBar from "@/components/NavBar.vue";
 import MagicPathDialog from "@/components/MagicPathDialog.vue";
@@ -35,7 +33,7 @@ const globalStore = useGlobalStore();
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
-const { shouldShowSideBar,isWideScreenNarrowModeActive } = useWideScreenNarrowMode();
+const { isWideScreenNarrowModeActive } = useWideScreenNarrowMode();
 
 const { subs, flows } = storeToRefs(subsStore);
 

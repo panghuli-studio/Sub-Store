@@ -80,11 +80,10 @@
   import { Dialog } from '@nutui/nutui';
   import { inject, onMounted, ref, watch, computed } from 'vue';
   import { useI18n } from 'vue-i18n';
-  import { onBeforeRouteLeave, useRouter } from 'vue-router';
+  import { onBeforeRouteLeave } from 'vue-router';
   import draggable from "vuedraggable";
   
   const { t } = useI18n();
-  const router = useRouter();
   const { type, id } = defineProps<{
     type: string;
     id: string;

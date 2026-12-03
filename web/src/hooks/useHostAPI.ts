@@ -1,9 +1,7 @@
 import { ref, watch, computed, onUnmounted } from 'vue';
 import { useGlobalStore } from '@/store/global';
 import { useAppNotifyStore } from '@/store/appNotify';
-import service from '@/api';
 import axios from 'axios';
-import { initStores } from '@/utils/initApp';
 
 const lsKey = 'hostAPI';
 const defaultAPI = import.meta.env.VITE_API_URL || window.location.origin;

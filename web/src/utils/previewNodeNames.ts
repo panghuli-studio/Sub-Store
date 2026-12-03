@@ -163,24 +163,6 @@ export const extractPreviewNodeInfos = (value: unknown) => {
   return nodeInfos;
 };
 
-export const extractPreviewSideNodeInfos = (
-  previewData: any,
-  side: PreviewNodeNameSide,
-) => {
-  const primaryKey = side === 'after' ? 'processed' : 'original';
-  const primaryNodeInfos = extractPreviewNodeInfos(previewData?.[primaryKey]);
-
-  if (primaryNodeInfos.length > 0) {
-    return primaryNodeInfos;
-  }
-
-  if (side === 'after') {
-    return extractPreviewNodeInfos(previewData);
-  }
-
-  return [];
-};
-
 export const formatPreviewNodeInfos = (nodeInfos: PreviewNodeInfo[]) => {
   return nodeInfos
     .map(({ name, type }) => `{ "name": ${JSON.stringify(name)}, "type": ${JSON.stringify(type)} }`)

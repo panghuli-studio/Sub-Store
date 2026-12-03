@@ -382,12 +382,10 @@
   import { useSubsApi } from '@/api/subs';
   import NodeInfoPanel from '@/components/NodeInfoPanel.vue';
   import PreviewNodeNamesDialog from '@/components/PreviewNodeNamesDialog.vue';
-  import { useSubsStore } from '@/store/subs';
   import { extractPreviewNodeInfos, PreviewNodeNameSide } from '@/utils/previewNodeNames';
   import { computed, ref, toRaw, watch } from 'vue';
 
   const { getSubInfo } = useSubsApi();
-  const subsStore = useSubsStore();
   const props = defineProps<{
     compareData: any;
     name: string;
@@ -412,11 +410,6 @@
   const currentIpApiRequestId = ref(0);
   const nodeNamesDialogVisible = ref(false);
   const nodeNamesDialogSide = ref<PreviewNodeNameSide>('after');
-
-  const displayName = computed(() => {
-    const sub = subsStore.getOneSub(props.name) || subsStore.getOneCollection(props.name);
-    return sub?.displayName || sub?.['display-name'] || props.name;
-  });
 
   const toggleVisibility = (
     currentVisible: { value: boolean },

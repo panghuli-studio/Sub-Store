@@ -311,27 +311,9 @@
       <p>{{ t(`editorPage.subConfig.sourceNamePicker.emptyTips`) }}</p>
     </div>
   </DesktopPicker>
-  <DesktopPicker
-    v-model="selectedFileFailureMode"
-    v-model:visible="showFileFailureModePicker"
-    :columns="fileFailureModeColumns"
-    :title="$t(`filePage.ignoreFailedRemoteFile.label`)"
-    :cancel-text="$t(`editorPage.subConfig.sourceNamePicker.cancel`)"
-    :ok-text="$t(`editorPage.subConfig.sourceNamePicker.confirm`)"
-    @confirm="handleFileFailureModeConfirm"
-  />
-  <tag-popup
-    v-model:visible="tagPopupVisible"
-    ref="tagPopupRef"
-    :currentTag="currentTag"
-    @setTag="setTagValue"
-    type="file">
-  </tag-popup>
 </template>
 
 <script lang="ts" setup>
-import logoIcon from "@/assets/icons/logo.png";
-import logoRedIcon from "@/assets/icons/logo-red.png";
 import { useSubsApi } from "@/api/subs";
 import { useFilesApi } from "@/api/files";
 import { usePopupRoute } from "@/hooks/usePopupRoute";
@@ -345,8 +327,6 @@ import { addItem, deleteItem, toggleItem } from "@/utils/actionsOperate";
 import { actionsToProcess } from "@/utils/actionsToPorcess";
 import Script from "@/views/editor/components/Script.vue";
 import AddProxiesFromSubscription from "@/views/editor/components/AddProxiesFromSubscription.vue";
-import TagPopup from "@/components/TagPopup.vue";
-import AgeKeyHelper from "@/components/AgeKeyHelper.vue";
 import FilePreview from "@/views/FilePreview.vue";
 import DesktopPicker from "@/components/DesktopPicker.vue";
 import { initStores } from "@/utils/initApp";
@@ -371,8 +351,6 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import cmView from "@/views/editCode/cmView.vue";
 import { useCodeStore } from "@/store/codeStore";
-import clashmetaIcon from '@/assets/icons/clashmeta_color.png';
-import { createGithubProxyUrlRewriter } from "@/utils/githubProxy";
 import {
   isMihomoConfigFileType,
   MIHOMO_CONFIG_FILE_TYPE,
@@ -382,7 +360,7 @@ import { formatPreviewError } from "@/utils/previewError";
 import { normalizeOptionalImageFit, resolveImageFit } from "@/utils/iconFit";
 
 const cmStore = useCodeStore();
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const FILE_EDITOR_TAB_STORAGE_KEY = "file-editor-active-tab";
@@ -418,8 +396,7 @@ const systemStore = useSystemStore();
 const settingsStore = useSettingsStore();
 const { bottomSafeArea } = storeToRefs(globalStore);
 const { navBarHeight } = storeToRefs(systemStore);
-const { subs, collections } = storeToRefs(subsStore);
-const { appearanceSetting, githubProxy, githubProxyRegex } = storeToRefs(settingsStore);
+const { appearanceSetting } = storeToRefs(settingsStore);
 const padding = bottomSafeArea.value + "px";
 const routeConfigName = computed(() => route.params.id as string);
 const UNTITLED_FILE_NAMES = ["UNTITLED", "UNTITLED-mihomoConfig", "UNTITLED-mihomoProfile"];
@@ -482,96 +459,6 @@ const ruleForm = ref<any>(null);
 const actionsChecked = reactive([]);
 const actionsList = reactive([]);
 const isget = ref(false);
-const hasUntagged = ref(false);
-const tags = computed(() => {
-  if(!subsStore.files || subsStore.files.length === 0) return []
-  const set = new Set()
-  subsStore.files.forEach(file => {
-    if (Array.isArray(file.tag) && file.tag.length > 0) {
-      file.tag.forEach(i => {
-        set.add(i)
-      });
-    } else {
-      hasUntagged.value = true
-    }
-  })
-
-  let tags: any[] = Array.from(set)
-  if(tags.length === 0) return []
-  tags = tags.map(i => ({ label: i, value: i }));
-  const result = [{ label: t("specificWord.all"), value: "all" }, ...tags]
-  if(hasUntagged.value) result.push({ label: t("specificWord.untagged"), value: "untagged" })
-  return result
-});
-const tag = ref('all');
-const tagPopupVisible = ref(false);
-const tagType = ref('tag');
-const tagPopupRef = ref(null);
-const currentTag = computed(() => {
-  return form.tag
-})
-const fileFailureModeOptions = computed(() => {
-  const prefix = "filePage.ignoreFailedRemoteFile";
-  return [
-    {
-      value: "disabled",
-      label: t(`${prefix}.disabled`),
-      note: t(`${prefix}.disabledNote`),
-    },
-    {
-      value: "enabled",
-      label: t(`${prefix}.enabled`),
-      note: t(`${prefix}.enabledNote`),
-    },
-    {
-      value: "quiet",
-      label: t(`${prefix}.quiet`),
-      note: t(`${prefix}.quietNote`),
-    },
-  ];
-});
-const formatFailureModePickerText = (label: string, note?: string) => {
-  if (!note) return label;
-  return locale.value.startsWith("zh")
-    ? `${label}（${note}）`
-    : `${label} (${note})`;
-};
-const fileFailureModeValue = computed(() => {
-  return form.ignoreFailedRemoteFile === false || form.ignoreFailedRemoteFile == null
-    ? "disabled"
-    : form.ignoreFailedRemoteFile;
-});
-const fileFailureModeColumns = computed(() => {
-  return fileFailureModeOptions.value.map((option) => ({
-    text: formatFailureModePickerText(option.label, option.note),
-    value: option.value,
-  }));
-});
-const fileFailureModeLabel = computed(() => {
-  return fileFailureModeOptions.value.find(
-    (option) => option.value === fileFailureModeValue.value
-  )?.label || "";
-});
-const showFileFailureModePicker = ref(false);
-const selectedFileFailureMode = ref<string[]>([]);
-const openFileFailureModePicker = () => {
-  selectedFileFailureMode.value = [fileFailureModeValue.value];
-  showFileFailureModePicker.value = true;
-};
-const handleFileFailureModeConfirm = ({ selectedValue }) => {
-  const nextValue =
-    selectedValue[0] ?? fileFailureModeColumns.value[0]?.value ?? "disabled";
-  selectedFileFailureMode.value = [nextValue];
-  form.ignoreFailedRemoteFile = nextValue;
-  showFileFailureModePicker.value = false;
-};
-const showTagPopup = (type:string) => {
-  tagType.value = type || 'tag'
-  tagPopupVisible.value = true
-};
-const setTagValue = (tag: any) => {
-  form.tag = tag;
-};
 const form = reactive<any>({
   uiCategory: '',
   name: "",
@@ -966,35 +853,10 @@ const submit = () => {
     Toast.hide("submits");
   });
 };
-const proxyTips = () => {
-  Dialog({
-    title: "通过代理/节点/策略获取远程文件",
-    content:
-      '1. Surge/Egern(参数 policy/policy-descriptor)\n\n可设置节点代理 例: Test = snell, 1.2.3.4, 80, psk=password, version=4\n\n或设置策略/节点 例: 国外加速\n\n2. Loon(参数 node)\n\nLoon 官方文档: \n\n指定该请求使用哪一个节点或者策略组（可以是节点名称、策略组名称，也可以是一个 Loon 格式的节点描述，如：shadowsocksr,example.com,1070,chacha20-ietf,"password",protocol=auth_aes128_sha1,protocol-param=test,obfs=plain,obfs-param=edge.microsoft.com）\n\n3. Stash(参数 headers["X-Surge-Policy"])/Shadowrocket(参数 headers.X-Surge-Policy)/QX(参数 opts.policy)\n\n可设置策略/节点\n\n4. Node.js 版(http/https/socks5):\n\n例: socks5://a:b@127.0.0.1:7890\n\n※ 优先级由高到低: 文件配置, 默认配置\n\n完整说明 请查看 https://telegram.me/zhetengsha/1843',
-    popClass: "auto-dialog",
-    textAlign: "left",
-    okText: "OK",
-    noCancelBtn: true,
-    closeOnPopstate: true,
-    lockScroll: false,
-  });
-};
 const includeUnsupportedProxyTips = () => {
   window.open(
     "https://github.com/sub-store-org/Sub-Store/wiki/%E9%93%BE%E6%8E%A5%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E"
   );
-};
-const subInfoUrlTips = () => {
-  Dialog({
-    title: t(`editorPage.subConfig.basic.subInfoUrl.tips.title`),
-    content: t(`editorPage.subConfig.basic.subInfoUrl.tips.content`),
-    popClass: "auto-dialog",
-    textAlign: "left",
-    okText: "OK",
-    noCancelBtn: true,
-    closeOnPopstate: true,
-    lockScroll: false,
-  });
 };
 const fileUrlTips = () => {
   Dialog({
@@ -1008,44 +870,7 @@ const fileUrlTips = () => {
     lockScroll: false,
   });
 };
-const ageOutputTips = () => {
-  Dialog({
-    title: t("ageKey.publicKey.tips.title"),
-    content: t("ageKey.publicKey.tips.content"),
-    popClass: "auto-dialog",
-    textAlign: "left",
-    okText: "OK",
-    noCancelBtn: true,
-    closeOnPopstate: true,
-    lockScroll: false,
-  });
-};
-// 图标
-const fileIcon = computed(() => {
-  if (form.icon) {
-    return rewriteGithubUrl(form.icon);
-  } else {
-    if (isMihomoConfigFile.value) return clashmetaIcon;
-    return rewriteGithubUrl(appearanceSetting.value.isDefaultIcon ? logoIcon : logoRedIcon);
-  }
-});
-const githubUrlRewriter = computed(() => {
-  return createGithubProxyUrlRewriter(githubProxy.value, githubProxyRegex.value);
-});
-const rewriteGithubUrl = (url?: string | null) => {
-  return githubUrlRewriter.value(url);
-};
-const isIconColor = computed(() => {
-  return form.isIconColor;
-});
 const formIconFit = computed(() => resolveImageFit(form.iconFit, appearanceSetting.value.iconFit));
-const iconPopupVisible = ref(false);
-const showIconPopup = () => {
-  iconPopupVisible.value = true;
-};
-const setIcon = (icon: any) => {
-  form.icon = icon.url;
-};
 // 名称验证器
 const nameValidator = (val: string): Promise<boolean> => {
   return new Promise((resolve) => {
