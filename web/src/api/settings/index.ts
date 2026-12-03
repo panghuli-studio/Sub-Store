@@ -16,19 +16,5 @@ export function useSettingsApi() {
         data,
       });
     },
-    downloadBackup: (): AxiosPromise<Blob> => {
-      return request({
-        url: '/api/storage',
-        method: 'get',
-        responseType: 'blob',
-      });
-    },
-    restoreSettings: (data: StoragePostData): AxiosPromise<MyAxiosRes> => {
-      return request({
-        url: '/api/storage',
-        method: 'post',
-        data,
-      });
-    },
   };
 }

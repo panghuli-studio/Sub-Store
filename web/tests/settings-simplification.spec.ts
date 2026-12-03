@@ -1,106 +1,81 @@
 import { test, expect } from "@playwright/test";
 import { installBackend } from "./fixtures";
 
-test("removed sync routes and startup requests are absent", async ({
+test("retired routes, navigation and startup requests stay absent", async ({
   page,
 }) => {
   const { requests } = await installBackend(page);
-  await page.goto("/subs");
-  await expect(page.locator("main.studio-page")).toHaveAttribute(
-    "aria-busy",
-    "false"
-  );
+  await page.goto("/settings");
+  await expect(page.locator("#appearance-theme")).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "同步", exact: true })
+    page.getByRole("link", { name: /同步|备份|日志|高级设置/ }),
   ).toHaveCount(0);
   expect(
     requests.some(
       (r) =>
-        /^\/api\/(artifacts?|sync)(\/|$)/.test(r.path) ||
-        r.path === "/api/utils/backup"
-    )
+        /^\/api\/(artifacts?|sync|logs|storage)(\/|$)/.test(r.path) ||
+        r.path === "/api/utils/backup",
+    ),
   ).toBe(false);
-  for (const path of ["/sync", "/edit/sync/old-task", "/settings/github"]) {
+  for (const path of [
+    "/sync",
+    "/edit/sync/old-task",
+    "/logs",
+    "/settings/logs",
+    "/settings/backup",
+    "/settings/advanced",
+    "/settings/api",
+    "/settings/github",
+  ]) {
     await page.goto(path);
     await expect(
-      page.locator(".studio-card-artifact, .studio-settings-inline")
+      page.locator(
+        ".studio-settings-inline,.logs-page-wrapper,.studio-card-artifact",
+      ),
     ).toHaveCount(0);
   }
 });
 
-test("advanced drafts save browser and backend values without cloud fields", async ({
-  page,
-}) => {
-  const { db, requests } = await installBackend(page);
-  await page.goto("/settings/advanced");
-  await page.locator("#githubProxyInput").fill("https://acceleration.example");
-  await page.locator("#apiCheckTimeoutInput").fill("4567");
-  await page.locator("#concurrencyInput").fill("4");
-  await page.locator(".cancel-btn").click();
-  await expect(page.locator("#githubProxyInput")).toHaveValue("");
-  expect(requests.filter((r) => r.method === "PATCH")).toHaveLength(0);
-  await page.locator("#githubProxyInput").fill("https://acceleration.example");
-  await page.locator("#apiCheckTimeoutInput").fill("4567");
-  await page.locator("#concurrencyInput").fill("4");
-  await page.locator(".save-btn").click();
-  await expect
-    .poll(() => db.settings.githubProxy)
-    .toBe("https://acceleration.example");
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem("timeout")))
-    .toBe("4567");
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem("concurrency")))
-    .toBe("4");
-  const payload = requests.find(
-    (r) => r.method === "PATCH" && r.path === "/api/settings"
-  )!.payload;
-  for (const key of [
-    "gistToken",
-    "githubUser",
-    "githubApiUrl",
-    "syncPlatform",
-    "gistUpload",
-    "concurrency",
-  ])
-    expect(payload).not.toHaveProperty(key);
-  await page.reload();
-  await expect(page.locator("#apiCheckTimeoutInput")).toHaveValue("4567");
-});
-
-test("log retention saves on the logs page and is absent from advanced settings", async ({
+test("legacy appearance preferences cannot hide navigation or change the approved style", async ({
   page,
 }) => {
   const { db } = await installBackend(page);
-  await page.goto("/settings/logs");
-  await page.locator("#logsMaxCountInput").fill("42");
-  await page.locator(".save-btn").click();
-  await expect.poll(() => db.settings.logsMaxCount).toBe("42");
-  await page.goto("/settings/advanced");
-  await expect(page.locator("#logsMaxCountInput")).toHaveCount(0);
+  Object.assign(db.settings.appearanceSetting, {
+    isShowIcon: false,
+    istabBar2: true,
+    useNarrowModeOnWideScreen: true,
+    iconFit: "fill",
+    editorGroupingMode: "disabled",
+  });
+  await page.addInitScript(() => {
+    localStorage.setItem("appearanceSetting.istabBar2", "1");
+    localStorage.setItem("appearanceSetting.useNarrowModeOnWideScreen", "1");
+  });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/files");
+  await expect(page.locator(".studio-sidebar")).toBeVisible();
+  await expect(
+    page
+      .locator(".studio-sidebar")
+      .getByRole("link", { name: "文件", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".studio-symbol").first()).toBeVisible();
+  await expect(page.locator(".studio-symbol").first()).toHaveCSS(
+    "--studio-icon-fit",
+    "contain",
+  );
+  await page.goto("/settings");
+  await expect(page.getByRole("combobox")).toHaveCount(2);
 });
 
-test("local backup export remains reachable and failed imports release the file input", async ({
-  page,
-}) => {
-  await installBackend(page);
-  await page.goto("/settings/backup");
-  await expect(page.getByRole("combobox")).toHaveCount(0);
-  const downloaded = page.waitForEvent("download");
-  await page.getByRole("button", { name: "备份", exact: true }).click();
-  expect((await downloaded).suggestedFilename()).toBe("sub-store_data.json");
-  await page.route("**/api/storage", async (route) => {
-    await route.fulfill({
-      json: { status: "failed", error: { message: "Invalid backup" } },
-    });
-  });
-  const file = page.locator("#settings-backup-file");
-  await file.setInputFiles({
-    name: "broken.json",
-    mimeType: "application/json",
-    buffer: Buffer.from("{broken"),
-  });
-  await expect(file).toBeEnabled();
-  await expect(page.locator(".Toastify__toast--error")).toBeVisible();
-  await expect(page).toHaveURL(/\/settings\/backup$/);
+
+test('retired custom skins fall back to the approved system palettes', async ({page}) => {
+  const {db}=await installBackend(page);
+  db.settings.theme={auto:false,name:'mocha',dark:'monokai',light:'lightblue'};
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.goto('/settings');
+  await expect(page.locator('#appearance-theme')).toHaveText('跟随系统');
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await page.emulateMedia({colorScheme:'light'});
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
 });

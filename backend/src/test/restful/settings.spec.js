@@ -81,23 +81,42 @@ describe('settings routes', function () {
             const settings = await patchSettings(
                 {
                     appearanceSetting: {
-                        isSimpleMode: false,
-                        editorGroupingMode: 'always',
-                        editorCommonDisplayMode: 'collapsed',
+                        listPageViewMode: 'dual-column',
+                        invalidShareFakeNode: true,
+                        isShowIcon: false,
                     },
                 },
                 {
                     appearanceSetting: {
-                        isSimpleMode: true,
+                        listPageViewMode: 'single-column',
                     },
                 },
             );
 
             expect(settings.appearanceSetting).to.deep.equal({
-                isSimpleMode: true,
-                editorGroupingMode: 'always',
-                editorCommonDisplayMode: 'collapsed',
+                listPageViewMode: 'single-column',
+                invalidShareFakeNode: true,
             });
+        });
+        it('drops retired cloud, log and appearance settings on saves', async function () {
+            const settings = await patchSettings(
+                {
+                    gistToken: 'old-token',
+                    logsMaxCount: 100,
+                    defaultTimeout: 8000,
+                },
+                {
+                    logsMaxCount: 200,
+                    appearanceSetting: {
+                        isShowIcon: false,
+                        useNarrowModeOnWideScreen: true,
+                    },
+                },
+            );
+            expect(settings).not.to.have.property('gistToken');
+            expect(settings).not.to.have.property('logsMaxCount');
+            expect(settings.appearanceSetting).to.deep.equal({});
+            expect(settings.defaultTimeout).to.equal(8000);
         });
     });
 

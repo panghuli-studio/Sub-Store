@@ -5,8 +5,7 @@ import { preparePageForReview } from "./pageReady";
 for (const path of [
   "/edit/subs/JMS-demo",
   "/settings/more",
-  "/settings/api",
-  "/logs",
+  "/settings/about",
 ])
   for (const width of [375, 1280])
     for (const theme of ["dark", "light"])

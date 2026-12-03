@@ -11,10 +11,6 @@ type SettingsStoreState = SettingsBase & SettingsPostData;
 
 interface SettingsBase {
   hasFetchedSettings: boolean;
-  hasRemoteAppearanceSetting: boolean;
-  hasRemoteEditorGroupingMode: boolean;
-  hasCachedEditorGroupingMode: boolean;
-  hasCachedAppearanceNavigationSetting: boolean;
   // ishostApi: string;
 }
 
@@ -32,7 +28,6 @@ interface SettingsPostData {
   resourceCacheTtl?: string;
   headersCacheTtl?: string;
   scriptCacheTtl?: string;
-  logsMaxCount?: string;
   theme?: {
     auto: boolean;
     name?: CustomTheme;
@@ -69,8 +64,5 @@ interface SettingsPostData {
   },
 }
 
-interface StoragePostData {
-  content: String;
-}
 
 type CustomTheme = "light" | "dark";

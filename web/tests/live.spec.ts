@@ -10,7 +10,7 @@ test.describe("isolated real backend", () => {
     "Set LIVE_BACKEND_URL to the isolated backend",
   );
   test.use({ baseURL: process.env.LIVE_BACKEND_URL });
-  test("subscription URL and settings save via original endpoints", async ({
+  test("subscription URL and theme save via original endpoints", async ({
     page,
     request,
   }) => {
@@ -36,19 +36,23 @@ test.describe("isolated real backend", () => {
     expect((await (await saved).json()).status).toBe("success");
     const sub = await (await request.get("/api/sub/JMS-demo")).json();
     expect(sub.data.url).toBe("https://example.invalid/updated");
-    await page.goto('/settings/requests');
-    const settingsPopup = page.locator(".studio-settings-detail");
-    await settingsPopup
-      .locator('#defaultTimeoutInput')
-      .fill("12345");
-    const patched = page.waitForResponse(
-      (r) =>
-        r.request().method() === "PATCH" && r.url().endsWith("/api/settings"),
-    );
-    await settingsPopup.locator(".save-btn").click();
-    expect((await (await patched).json()).status).toBe("success");
-    const settings = await (await request.get("/api/settings")).json();
-    expect(Number(settings.data.defaultTimeout)).toBe(12345);
+    await page.goto('/settings');
+    await page.locator('#appearance-theme').click();
+    await page.getByRole('option',{name:'浅色',exact:true}).click();
+    const patched = page.waitForResponse(r=>r.request().method()==='PATCH'&&r.url().endsWith('/api/settings'));
+    await page.locator('.save-btn').click();
+    expect((await (await patched).json()).status).toBe('success');
+    const settings=await (await request.get('/api/settings')).json();
+    expect(settings.data.theme.name).toBe('light');
+  });
+  test("retired management APIs are unavailable", async ({request}) => {
+    for(const path of ['/api/artifacts','/api/sync/artifacts','/api/utils/backup','/api/storage','/api/logs']) {
+      expect((await request.get(path)).status(),path).toBe(404);
+    }
+    expect((await request.post('/api/storage',{data:{content:'{}'}})).status()).toBe(404);
+    expect((await request.delete('/api/logs')).status()).toBe(404);
+    const settings=await (await request.get('/api/settings')).json();
+    expect(settings.data).not.toHaveProperty('logsMaxCount');
   });
   test("quota saves on the real backend and the editor deletes a subscription", async ({
     page,

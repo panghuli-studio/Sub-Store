@@ -22,7 +22,6 @@ import registerSortRoutes from '@/restful/sort';
 import registerFileRoutes from '@/restful/file';
 import registerTokenRoutes from '@/restful/token';
 import registerModuleRoutes from '@/restful/module';
-import registerLogRoutes from '@/restful/logs';
 import registerAgeRoutes from '@/restful/age';
 
 migrate();
@@ -40,7 +39,6 @@ function serve() {
     registerSettingRoutes($app);
     registerSortRoutes($app);
     registerMiscRoutes($app);
-    registerLogRoutes($app);
     registerAgeRoutes($app);
 
     $app.start();

@@ -4,237 +4,139 @@ import { installBackend } from "./fixtures";
 import { preparePageForReview } from "./pageReady";
 
 for (const width of [375, 1280])
-  for (const theme of ["light", "dark"]) {
-    test(`inline settings navigation and saving ${width} ${theme}`, async ({
+  for (const theme of ["dark", "light"]) {
+    test(`two preferences and current about page ${width} ${theme}`, async ({
       page,
     }, info) => {
-      await page.setViewportSize({ width, height: 812 });
-      const { requests, db } = await installBackend(page, theme);
+      await page.setViewportSize({ width, height: 900 });
+      await installBackend(page, theme);
       const errors: string[] = [];
-      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("pageerror", (e) => errors.push(e.message));
       await page.goto("/settings");
       await preparePageForReview(page, theme);
-      if (width === 375) {
-        await expect(page.locator(".studio-setting-card")).toHaveCount(4);
-        await expect(page.locator(".studio-setting-card").first()).toHaveCSS(
-          "height",
-          "56px",
-        );
-        await expect(
-          page.locator(".studio-setting-card strong").first(),
-        ).toHaveCSS("font-size", "15px");
-        await expect(
-          page.locator(".studio-setting-card strong").first(),
-        ).toHaveCSS("font-weight", "500");
-        await page
-          .locator(".studio-setting-card")
-          .filter({ hasText: "高级设置" })
-          .click();
-      } else {
-        await expect(page.locator("#settings-detail-title")).toHaveText(
-          "外观与语言",
-        );
-        await expect(page.locator(".studio-setting-card")).toHaveCount(0);
-        await page
-          .locator(".studio-settings-subnav")
-          .getByRole("link", { name: "高级设置", exact: true })
-          .click();
-      }
-      await expect(page).toHaveURL(/\/settings\/advanced$/);
-      await expect(page.locator(".studio-route-dialog")).toHaveCount(0);
-      const timeout = page.locator("#defaultTimeoutInput");
-      await timeout.fill("12345");
-      await page.locator(".cancel-btn").click();
-      await expect(timeout).toHaveValue("10000");
-      expect(requests.filter((r) => r.method === "PATCH")).toHaveLength(0);
-      await timeout.fill("12345");
-      await page.locator(".save-btn").click();
-      await expect.poll(() => db.settings.defaultTimeout).toBe("12345");
-      await expect(page).toHaveURL(/\/settings\/advanced$/);
-      await page.reload();
-      await expect(timeout).toHaveValue("12345");
-      await preparePageForReview(page, theme);
+      await expect(page.getByRole("combobox")).toHaveCount(2);
+      await expect(page.locator(".studio-settings-subnav")).toHaveCount(0);
+      await expect(page.getByRole("checkbox")).toHaveCount(0);
+      await expect(
+        page.getByRole("button", { name: "清除后端数据", exact: true }),
+      ).toHaveCount(0);
       await page.screenshot({
-        path: info.outputPath(`request-${width}-${theme}.png`),
+        path: info.outputPath(`preferences-${width}-${theme}.png`),
         fullPage: true,
       });
+      const axe = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+        .analyze();
+      expect(axe.violations).toEqual([]);
+      await page.getByRole("link", { name: "关于", exact: true }).click();
+      await expect(page).toHaveURL(/\/settings\/about$/);
+      await expect(
+        page.getByRole("link", { name: "源码与问题反馈", exact: false }),
+      ).toHaveAttribute("href", "https://github.com/panghuli-studio/Sub-Store");
+      await expect(
+        page.getByRole("link", { name: "版本记录", exact: false }),
+      ).toHaveAttribute(
+        "href",
+        "https://github.com/panghuli-studio/Sub-Store/releases",
+      );
+      await expect(page.locator(".studio-about-features")).toContainText(
+        "订阅与组合",
+      );
+      await expect(page.locator(".studio-about-features")).toContainText(
+        "文件",
+      );
+      await expect(page.locator(".studio-settings-about")).not.toContainText(
+        /Gist|GitLab|Telegram|备份|日志/,
+      );
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
-      const axe = await new AxeBuilder({ page })
+      await page.screenshot({
+        path: info.outputPath(`about-${width}-${theme}.png`),
+        fullPage: true,
+      });
+      const aboutAxe = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
         .analyze();
-      expect(axe.violations).toEqual([]);
-      if (width === 375) {
-        await page
-          .locator(".studio-settings-heading")
-          .getByRole("button")
-          .click();
-        await expect(page).toHaveURL(/\/settings$/);
-        await expect(page.locator(".studio-setting-card")).toHaveCount(4);
-        await expect(page.locator('[data-group="advanced"]')).toBeFocused();
-      } else {
-        await page
-          .locator(".studio-settings-subnav")
-          .getByRole("link", { name: "本地备份", exact: true })
-          .click();
-        await page.goBack();
-        await expect(page.locator("#settings-detail-title")).toHaveText(
-          "高级设置",
-        );
-        await page.goForward();
-        await expect(page.locator("#settings-detail-title")).toHaveText(
-          "本地备份",
-        );
-        await page.reload();
-        await expect(page.locator("#settings-detail-title")).toHaveText(
-          "本地备份",
-        );
-      }
+      expect(aboutAxe.violations).toEqual([]);
       expect(errors).toEqual([]);
     });
   }
 
-test("logs stay on the settings route and legacy links enter inline groups", async ({
+test("theme and language remain drafts until save and survive reload", async ({
   page,
 }) => {
-  await installBackend(page);
-  await page.goto("/my?tab=cache");
-  await expect(page.locator("#settings-detail-title")).toHaveText("高级设置");
-  await page.goto("/settings/more");
-  await expect(page).toHaveURL(/\/settings\/appearance$/);
-  await expect(page.locator(".studio-appearance-form")).toBeVisible();
-  await page
-    .locator(".studio-settings-subnav")
-    .getByRole("link", { name: "日志", exact: true })
-    .click();
-  await expect(page.locator(".logs-page-wrapper")).toBeVisible();
-  await expect(page).toHaveURL(/\/settings\/logs$/);
-});
-
-test("appearance settings keep changes as a draft until save", async ({
-  page,
-}) => {
-  const { requests, db } = await installBackend(page);
-  await page.goto("/settings/appearance");
-  const toggle = page.locator("#appearance-useNarrowModeOnWideScreen");
-  const before = db.settings.appearanceSetting.useNarrowModeOnWideScreen;
-  await toggle.click();
-  expect(requests.filter((r) => r.method === "PATCH")).toHaveLength(0);
+  const { db, requests } = await installBackend(page);
+  await page.goto("/settings");
+  await page.locator("#appearance-theme").click();
+  await expect(page.getByRole("option")).toHaveText([
+    "跟随系统",
+    "浅色",
+    "深色",
+  ]);
+  await page.getByRole("option", { name: "浅色", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.locator(".cancel-btn").click();
-  expect(db.settings.appearanceSetting.useNarrowModeOnWideScreen).toBe(before);
-  await toggle.click();
+  await expect(page.locator("#appearance-theme")).toHaveText("深色");
+  expect(requests.filter((r) => r.method === "PATCH")).toHaveLength(0);
+  await page.locator("#appearance-theme").click();
+  await page.getByRole("option", { name: "浅色", exact: true }).click();
+  await page.locator("#appearance-language").click();
+  await page.getByRole("option", { name: "English", exact: true }).click();
   await page.locator(".save-btn").click();
-  await expect
-    .poll(() => db.settings.appearanceSetting.useNarrowModeOnWideScreen)
-    .toBe(true);
+  await expect.poll(() => db.settings.theme.name).toBe("light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("#settings-detail-title")).toHaveText(
+    "Appearance and language",
+  );
+  await page.reload();
+  await expect(page.locator("#appearance-theme")).toHaveText("Light");
+  await expect(page.locator("#appearance-language")).toHaveText("English");
 });
 
-for (const width of [375, 1280])
-  for (const theme of ["light", "dark"]) {
-    test(`all settings groups remain usable ${width} ${theme}`, async ({
-      page,
-    }, info) => {
-      test.setTimeout(120000);
-      await page.setViewportSize({ width, height: 812 });
-      await installBackend(page, theme);
-      const errors: string[] = [];
-      page.on("pageerror", (error) => errors.push(error.message));
-      for (const group of [
-        "advanced",
-        "logs",
-        "appearance",
-        "backup",
-        "about",
-      ]) {
-        await page.goto("/settings/" + group);
-        await preparePageForReview(page, theme);
-        await expect(page.locator("#settings-detail-title")).toBeVisible();
-        await expect(page.locator(".studio-route-dialog")).toHaveCount(0);
-        expect(
-          await page.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth,
-          ),
-        ).toBe(true);
-        await page.screenshot({
-          path: info.outputPath(`${group}-${width}-${theme}.png`),
-          fullPage: true,
-        });
-        const axe = await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-          .analyze();
-        expect(axe.violations, group).toEqual([]);
-      }
-      expect(errors).toEqual([]);
-    });
-  }
-
-test("backend forms check real endpoints, save edits and cancel without changing storage", async ({
+test("system theme follows the OS while a manual theme stays selected", async ({
   page,
 }) => {
   await installBackend(page);
-  await page.goto("/settings/backends");
-  await page.getByRole("button", { name: "新建后端", exact: true }).click();
-  await page.locator("#backend-name").fill("test-backend");
-  await page.locator("#backend-url").fill("http://127.0.0.1:4402");
-  await page.getByRole("button", { name: "检查连接", exact: true }).click();
-  await expect(page.getByRole("status")).toBeVisible();
-  await page.locator(".studio-backend-form .save-btn").click();
-  await expect(
-    page
-      .locator(".studio-settings-backend")
-      .filter({ hasText: "test-backend" }),
-  ).toBeVisible();
-  await page
-    .locator(".studio-settings-backend")
-    .filter({ hasText: "test-backend" })
-    .getByRole("button", { name: "编辑配置", exact: true })
-    .click();
-  await page.locator("#backend-name").fill("discarded-name");
-  await page.locator(".studio-backend-form .cancel-btn").click();
-  await expect(
-    page
-      .locator(".studio-settings-backend")
-      .filter({ hasText: "discarded-name" }),
-  ).toHaveCount(0);
-  await page
-    .locator(".studio-settings-backend")
-    .filter({ hasText: "test-backend" })
-    .getByRole("button", { name: "编辑配置", exact: true })
-    .click();
-  await page.locator("#backend-url").fill("http://localhost:4402");
-  await page.locator(".studio-backend-form .save-btn").click();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          JSON.parse(localStorage.getItem("hostAPI") || "{}").apis?.find(
-            (api) => api.name === "test-backend",
-          )?.url,
-      ),
-    )
-    .toBe("http://localhost:4402");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/settings");
+  await page.locator("#appearance-theme").click();
+  await page.getByRole("option", { name: "跟随系统", exact: true }).click();
+  await page.locator(".save-btn").click();
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.locator("#appearance-theme").click();
+  await page.getByRole("option", { name: "浅色", exact: true }).click();
+  await page.locator(".save-btn").click();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
-test("appearance drafts start with the loaded backend settings", async ({
+test("failed preference saves preserve the current theme and language", async ({
   page,
 }) => {
-  const { db } = await installBackend(page);
-  db.settings.theme.auto = false;
-  db.settings.appearanceSetting.isShowIcon = false;
-  await page.goto("/settings/appearance");
-  await expect(page.locator("main.studio-page")).toHaveAttribute(
-    "aria-busy",
-    "false",
+  await installBackend(page);
+  await page.goto("/settings");
+  await page.locator("#appearance-theme").click();
+  await page.getByRole("option", { name: "浅色", exact: true }).click();
+  await page.locator("#appearance-language").click();
+  await page.getByRole("option", { name: "English", exact: true }).click();
+  await page.route("**/api/settings", (r) =>
+    r.request().method() === "PATCH"
+      ? r.fulfill({
+          status: 500,
+          json: { status: "failed", error: { message: "Save failed" } },
+        })
+      : r.fallback(),
   );
-  await expect(page.locator("#appearance-theme-auto")).toHaveAttribute(
-    "aria-checked",
-    "false",
-  );
-  await expect(page.locator("#appearance-isShowIcon")).toHaveAttribute(
-    "aria-checked",
-    "false",
-  );
+  await page.locator(".save-btn").click();
+  await expect(page.locator(".Toastify__toast--error")).toHaveCount(1);
+  await expect(page.locator(".Toastify__toast--error")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("#settings-detail-title")).toHaveText("外观与语言");
+  await expect(page.locator(".save-btn")).toBeEnabled();
 });

@@ -17,17 +17,6 @@ for (const simple of [false, true]) {
   });
 }
 
-test("log actions are reachable inside the route dialog", async ({ page }) => {
-  await installBackend(page);
-  await page.goto("/logs");
-  await expect(page.locator(".logs-page-wrapper")).toBeVisible();
-  const refresh = page.getByRole("button", { name: "刷新", exact: true });
-  await expect(refresh).toBeEnabled();
-  await refresh.click({ trial: true, timeout: 1500 });
-  await page.getByRole("button", { name: "多选", exact: true }).click();
-  await expect(page.locator(".logs-selection-actions")).toBeVisible();
-});
-
 test("saved collapsed sections can be restored without opening management", async ({ page }) => {
   await installBackend(page);
   await page.addInitScript(() => localStorage.setItem("sub-fold", JSON.stringify({ sub: { all: 1 }, col: { all: 1 } })));

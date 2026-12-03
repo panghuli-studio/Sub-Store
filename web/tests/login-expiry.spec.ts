@@ -128,12 +128,13 @@ test("reloading with an expired session reaches the login page", async ({
   await expect(page).toHaveURL(loginOrigin + "/login");
 });
 
-test("a session expiring while the app is open reaches the login page", async ({
+test("saving settings after session expiry reaches the login page", async ({
   page,
 }) => {
   await openApp(page);
   expired = "everywhere";
-  await navigateInApp(page, "/logs");
+  await navigateInApp(page, "/settings");
+  await page.locator(".save-btn").click();
   await expect(page).toHaveURL(loginOrigin + "/login");
 });
 

@@ -136,7 +136,7 @@ const router = createRouter({
           },
         },
         {
-          path: '/settings/:group(advanced|logs|requests|request|cache|frontend|frontEnd|appearance|backends|backup|language|about)?',
+          path: '/settings/:group(appearance|language|about)?',
           alias: '/my/:group?',
           component: My,
           meta: {
@@ -155,16 +155,6 @@ const router = createRouter({
             needNavBack: false,
             supportsListViewMode: true,
             supportsListSearch: true,
-          },
-        },
-        {
-          path: '/logs',
-          component: () => import('@/views/Logs.vue'),
-          meta: {
-            title: 'logs',
-            needTabBar: false,
-            needNavBack: true,
-            hideSideBarInWideScreenNarrowMode: true,
           },
         },
         // {
@@ -223,18 +213,8 @@ const router = createRouter({
           },
         },
         {
-          path: '/settings/api',
-          redirect: '/settings/advanced',
-          meta: {
-            title: 'apiSetting',
-            needTabBar: false,
-            needNavBack: true,
-            hideSideBarInWideScreenNarrowMode: true,
-          },
-        },
-        {
           path: '/aboutUs',
-          component: () => import('@/views/settings/AboutUs.vue'),
+          redirect: '/settings/about',
           meta: {
             title: 'aboutUs',
             needTabBar: false,

@@ -1,4 +1,5 @@
 const retiredKeys = [
+    'logsMaxCount',
     'syncPlatform',
     'gistToken',
     'githubUser',
@@ -13,12 +14,15 @@ const retiredKeys = [
     'syncTime',
 ];
 
-export function withoutCloudSettings(settings = {}) {
+export function withoutRetiredSettings(settings = {}) {
     const result = { ...settings };
     for (const key of retiredKeys) delete result[key];
     if (result.appearanceSetting) {
-        result.appearanceSetting = { ...result.appearanceSetting };
-        delete result.appearanceSetting.istabBar;
+        result.appearanceSetting = Object.fromEntries(
+            Object.entries(result.appearanceSetting).filter(([key]) =>
+                ['listPageViewMode', 'invalidShareFakeNode'].includes(key),
+            ),
+        );
     }
     return result;
 }

@@ -43,7 +43,6 @@ import StudioToolbar from "@/components/studio/StudioToolbar.vue";
 import { defineAsyncComponent } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import TabBar from "@/components/TabBar.vue";
 import { computed } from "vue";
 import { storeToRefs } from "pinia";
 import { useWideScreenNarrowMode } from "@/hooks/useWideScreenNarrowMode";
@@ -79,7 +78,7 @@ const { t } = useI18n();
 const isDetail = computed(
   () =>
     (!route.meta.inlineSettings && /^\/(edit|settings)\//.test(route.path)) ||
-    ["/aboutUs", "/logs", "/preview"].includes(route.path),
+    ["/aboutUs", "/preview"].includes(route.path),
 );
 const hideTitle = computed(() =>
   /^\/edit\/(subs|collections)\//.test(route.path),

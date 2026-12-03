@@ -6,20 +6,22 @@ This fork does not provide archive storage, routes, sorting, restore operations,
 
 Delete requests without `mode`, with an empty `mode`, or with `mode=permanent` retain their existing permanent-delete behavior. Other values, including `mode=archive` sent by older clients, return HTTP 400 with `INVALID_DELETE_MODE` before modifying data or remote files.
 
-Existing data under the `archives` storage key is left untouched. There is no automatic migration or cleanup. Operators who want to discard it should first export a backup, stop the backend, remove only the `archives` key from its persisted data using their normal storage tools, and restart. This branch does not perform that cleanup. Old `manualSubs` entries also remain until normal subscription operations replace or remove them; creating a subscription at a different URL cannot inherit another subscription’s saved nodes.
+Existing data under the `archives` storage key is left untouched. There is no automatic migration or cleanup. Operators who want to discard it should first take an operator-managed snapshot of persisted data, stop the backend, remove only the `archives` key from its persisted data using their normal storage tools, and restart. This branch does not perform that cleanup. Old `manualSubs` entries also remain until normal subscription operations replace or remove them; creating a subscription at a different URL cannot inherit another subscription’s saved nodes.
 
 ## Merging upstream
 
-When upstream changes deletion or resource registration, preserve this fork’s permanent-delete contract in `backend/src/restful/{subscriptions,collections,file,artifacts,token}.js` and `delete-mode.js`. Do not restore archive route registration in `backend/src/restful/index.js` or `backend/src/products/sub-store-0.js`, archive sorting, capability flags, frontend routes, stores, or locale entries. Keep backup/import behavior for unrelated stored keys unchanged.
+When upstream changes deletion or resource registration, preserve this fork’s permanent-delete contract in `backend/src/restful/{subscriptions,collections,file,token}.js` and `delete-mode.js`. Do not restore archive route registration in `backend/src/restful/index.js` or `backend/src/products/sub-store-0.js`, archive sorting, capability flags, frontend routes, stores, or locale entries. Preserve unrelated stored keys.
 
 Run backend tests, the frontend checks, browser tests, and isolated-backend tests after resolving these conflicts. In particular, verify that older clients requesting archive mode cannot permanently delete anything.
 
-## Settings and cloud synchronization
+## Reduced management interface
 
-Artifact synchronization and Gist/GitLab backup are removed from this fork, including artifact CRUD/sort/sync endpoints, the cloud backup endpoint, scheduled uploads/downloads, and the scripting `Gist` helper. Do not reintroduce these when merging upstream. Subscription and file production lives in `backend/src/utils/produce-artifact.js`; downloads, previews, age encryption and `SUB_STORE_PRODUCE_CRON` remain supported.
+This fork retains subscription/collection management, file editing, processing, previews, downloads and age encryption. Artifact sync, Gist/GitLab backup, local whole-store backup and persisted application logs are removed, including their APIs and UI. Do not reintroduce them during upstream merges. The scripting `Gist` helper and sync schedules are also removed.
 
-The module pre-generation entry is `cron-produce.min.js` and only produces explicitly named subscriptions/collections. The former sync cron bundle and QX cloud-sync task are no longer shipped. Module definitions remove sync schedules while retaining pre-generation where already supported.
+The producer lives in `backend/src/utils/produce-artifact.js`. `SUB_STORE_PRODUCE_CRON` remains supported; module pre-generation uses `cron-produce.min.js` with explicitly named subscriptions/collections. Console output remains available to service operators without application log capture or storage.
 
-Settings have four groups: appearance/language, local backup, logs, advanced. Shared GitHub download acceleration, request limits, cache lifetimes and backend connections remain available under advanced settings. Legacy request/cache/frontend/backend links open advanced settings; the language link opens appearance. About remains a separate footer link.
+Settings expose exactly two preferences: theme (system/light/dark) and language. Only the approved light and dark palettes are loaded. Legacy global appearance preferences are ignored, including stored choices that hide file navigation or enable narrow navigation. The approved list toolbar still supports single/dual-column layout. Advanced request/cache mechanisms continue to use backend configuration/defaults and are not exposed in settings.
 
-Local JSON backup/import remains available through `/api/storage`. Exports and imports exclude retired cloud credentials and artifact tasks, while preserving subscription/file data and shared settings, including age decryption keys. Settings responses and patches exclude retired cloud fields. Existing remote Gist/Snippet files are untouched; older on-disk data is not purged merely by reading settings.
+`/api/storage`, `/api/logs`, artifact and sync APIs, and `/api/utils/backup` are unavailable. The retired settings pages and standalone log route are not pages. Settings reads and writes omit retired cloud/log fields; appearance patches retain only the supported list layout and backend share-failure policy. Dormant on-disk data and remote Gist/Snippet files are not deleted merely by reading settings.
+
+About describes the retained features, displays frontend base/backend versions and links this fork's source/releases alongside upstream acknowledgements. Upstream upgrade prompts, Telegram links and removed-feature descriptions are not part of that page.

@@ -25,27 +25,7 @@
             aria-hidden="true"
           /><span>{{ t(item.label) }}</span>
         </router-link>
-        <div
-          v-if="item.path === '/settings' && route.meta.inlineSettings"
-          class="studio-settings-subnav"
-        >
-          <template v-for="group in settingsGroups" :key="group.key">
-            <router-link
-              :to="'/settings/' + group.key"
-              class="studio-nav-link"
-              :class="{ active: activeGroup === group.key }"
-              :aria-current="activeGroup === group.key ? 'page' : undefined"
-              :aria-label="t('studio.' + group.label)"
-              v-tooltip="{ content: t('studio.' + group.label) }"
-            >
-              <span class="studio-settings-nav-icon"
-                ><font-awesome-icon
-                  :icon="'fa-solid fa-' + group.icon"
-                  aria-hidden="true" /></span
-              ><span>{{ t("studio." + group.label) }}</span>
-            </router-link>
-          </template>
-        </div>
+
       </template>
     </nav>
     <router-link class="studio-nav-link" to="/settings/about">{{ t("studio.about") }}</router-link>
@@ -71,10 +51,6 @@
   </nav>
 </template>
 <script setup lang="ts">
-import {
-  settingsGroups,
-  normalizeSettingsGroup,
-} from "@/utils/settingsNavigation";
 import { version } from "../../../package.json";
 import { useWideScreenNarrowMode } from "@/hooks/useWideScreenNarrowMode";
 import { computed } from "vue";
@@ -85,10 +61,6 @@ const { isWideScreenNarrowModeActive } = useWideScreenNarrowMode();
 const route = useRoute();
 const { t } = useI18n();
 const settings = useSettingsStore();
-const activeGroup = computed(
-  () =>
-    normalizeSettingsGroup(route.params.group || route.query.tab) || "appearance",
-);
 const isActive = (path: string) =>
   path === "/settings" ? !!route.meta.inlineSettings : route.path === path;
 const navigation = computed(() =>

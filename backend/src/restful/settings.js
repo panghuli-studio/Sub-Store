@@ -2,8 +2,7 @@ import { SETTINGS_KEY } from '@/constants';
 import { success, failed } from './response';
 import { InternalServerError, RequestInvalidError } from '@/restful/errors';
 import $ from '@/core/app';
-import { withoutCloudSettings } from '@/utils/retired-cloud-settings';
-import { clearLogSettingsCache } from '@/utils/debug-logs';
+import { withoutRetiredSettings } from '@/utils/retired-settings';
 import {
     BACKEND_REQUEST_CONCURRENCY_SETTING,
     BACKEND_REQUEST_CONCURRENCY_WAIT_TIME_SETTING,
@@ -26,7 +25,7 @@ async function getSettings(req, res) {
             $.write(settings, SETTINGS_KEY);
         }
 
-        success(res, withoutCloudSettings(settings));
+        success(res, withoutRetiredSettings(settings));
     } catch (e) {
         $.error(`Failed to get settings: ${e.message ?? e}`);
         failed(
@@ -43,7 +42,7 @@ async function getSettings(req, res) {
 async function updateSettings(req, res) {
     try {
         const settings = $.read(SETTINGS_KEY) || {};
-        const newSettings = withoutCloudSettings({
+        const newSettings = withoutRetiredSettings({
             ...settings,
             ...req.body,
         });
@@ -67,19 +66,6 @@ async function updateSettings(req, res) {
                 delete newSettings[key];
             }
         });
-        if ('logsMaxCount' in newSettings) {
-            const rawLogsMaxCount = newSettings.logsMaxCount;
-            const value = Number(rawLogsMaxCount);
-            if (
-                rawLogsMaxCount === null ||
-                rawLogsMaxCount === undefined ||
-                rawLogsMaxCount === '' ||
-                !isFinite(value) ||
-                value < 0
-            ) {
-                delete newSettings.logsMaxCount;
-            }
-        }
         if (BACKEND_REQUEST_CONCURRENCY_SETTING in newSettings) {
             const rawConcurrency =
                 newSettings[BACKEND_REQUEST_CONCURRENCY_SETTING];
@@ -110,12 +96,9 @@ async function updateSettings(req, res) {
                 ];
             }
         }
-        if (newSettings.appearanceSetting)
-            delete newSettings.appearanceSetting.istabBar;
-        $.write(newSettings, SETTINGS_KEY);
-        clearLogSettingsCache();
-
-        success(res, newSettings);
+        const result = withoutRetiredSettings(newSettings);
+        $.write(result, SETTINGS_KEY);
+        success(res, result);
     } catch (e) {
         $.error(`Failed to update settings: ${e.message ?? e}`);
         failed(

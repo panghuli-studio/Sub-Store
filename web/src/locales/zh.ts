@@ -770,74 +770,11 @@ export default {
     },
   },
   myPage: {
-    backendForm: {"switch": "切换", "add": "新建后端", "name": "后端名称", "url": "后端地址", "check": "检查连接", "deleteConfirm": "确认删除后端 {name}？"},
-    appearanceGroups: {"theme": "主题", "cards": "卡片与图标", "editor": "编辑器", "navigation": "列表与导航"},
-    appearanceOptions: {"single": "单列", "dual": "双列", "layout": "列表布局", "narrowLayout": "宽屏窄导航时的列表布局"},
-    settingLabels: {
-      "githubProxy": "GitHub 加速代理",
-      "githubProxyRegex": "加速代理匹配正则",
-      "defaultProxy": "默认代理／策略",
-      "defaultUserAgent": "默认 User-Agent",
-      "defaultFlowUserAgent": "流量信息 User-Agent",
-      "defaultTimeout": "默认请求超时（毫秒）",
-      "backendRequestConcurrency": "后端请求并发数",
-      "backendRequestConcurrencyWaitTime": "后端并发等待（毫秒）",
-      "cacheThreshold": "单个资源缓存大小上限（KB）",
-      "resourceCacheTtl": "资源缓存（秒）",
-      "headersCacheTtl": "响应头缓存（秒）",
-      "scriptCacheTtl": "脚本缓存（秒）",
-      "logsMaxCount": "最大日志条数",
-      "concurrency": "前端请求并发数",
-      "concurrencyWaitTime": "并发等待（毫秒）",
-      "apiCheckTimeout": "API 检测超时（毫秒）",
-      "apiRequestTimeout": "前端请求超时（毫秒）"
-},
-    placeholder: {
-      githubProxy: '请输入 GitHub 加速代理',
-      githubProxyRegex: '请输入 GitHub 加速代理匹配正则',
-      defaultUserAgent: '请输入默认 User-Agent',
-      defaultFlowUserAgent: '请输入默认查询订阅流量信息 的 User-Agent',
-      defaultProxy: '请输入默认代理/策略',
-      defaultTimeout: '默认超时(单位: 毫秒, 默认: 8000)',
-      backendRequestConcurrency: '后端请求并发数(默认: 10)',
-      backendRequestConcurrencyWaitTime: '后端请求并发等待时间(单位: 毫秒, 默认: 0)',
-      cacheThreshold: '缓存阈值(单位: KB, 默认: 1024)',
-      resourceCacheTtl: '资源缓存(单位: 秒, 默认: 3600)',
-      headersCacheTtl: '响应头缓存(单位: 秒, 默认: 60)',
-      scriptCacheTtl: '脚本缓存(单位: 秒, 默认: 172800)',
-      logsMaxCount: '最大保存日志条数(默认: 0=关闭)',
-      concurrency: '并发数(默认: 3)',
-      concurrencyWaitTime: '并发等待时间(单位: 毫秒, 默认: 0)',
-      apiCheckTimeout: 'API 检测超时(单位: 毫秒, 默认: 3000)',
-      apiRequestTimeout: '前端请求超时(单位: 毫秒, 默认: 50000)',
-      noGithubUser: '未配置 GitHub 用户名',
-      noGithubProxy: '未配置 GitHub 加速代理',
-      noGithubProxyRegex: '未配置 GitHub 加速代理匹配正则',
-      noDefaultUserAgent: '未配置默认 User-Agent',
-      noDefaultProxy: '未配置默认代理/策略',
-      noDefaultTimeout: '未配置默认超时',
-      noCacheThreshold: '未配置缓存阈值',
-    },
     notify: {
       save: {
         succeed: '保存成功',
         failed: '保存失败',
       },
-      restore: {
-        succeed: '恢复成功',
-        failed: '恢复失败',
-      },
-      download: {
-        succeed: '下载成功',
-        failed: '下载失败',
-      },
-      upload: {
-        succeed: '上传成功',
-        failed: '上传失败',
-      },
-      sortsub: {
-        failed: '排序保存失败',
-      }
     },
     btn: {
       download: '下载',
@@ -847,91 +784,7 @@ export default {
       save: '保存',
       clear: '清空',
     },
-    requestConfig: "请求配置",
-    cacheConfig: "缓存配置",
-    frontEndConfig: "前端配置",
-    logsTitle: '后端日志',
-    storage: {
-      manual: {
-        label: '手动管理',
-        info: '',
-        desc: '为防止意外 请先备份数据 再进行恢复操作',
-        backup: '备份',
-        restore: '恢复',
-      }
-    },
-    settingHelp: {
-      "defaultProxy": "后端下载资源使用的默认代理或策略；单条资源可覆盖。",
-      "defaultUserAgent": "下载订阅时使用的请求标识，留空使用默认值。",
-      "defaultFlowUserAgent": "查询订阅流量时使用的请求标识。",
-      "defaultTimeout": "后端下载请求超时，默认 8000 毫秒。",
-      "backendRequestConcurrency": "后端同时发出的资源下载与流量查询数，默认 10。",
-      "backendRequestConcurrencyWaitTime": "每个请求取得并发名额后的等待时间，默认 0 毫秒。",
-      "githubProxy": "用于 GitHub 图标及匹配资源地址的下载加速。",
-      "githubProxyRegex": "匹配的资源地址会加上下载加速地址前缀。",
-      "cacheThreshold": "单个下载资源超过此大小时不写入缓存，默认 1024 KB。",
-      "resourceCacheTtl": "订阅等下载资源的缓存有效期，默认 3600 秒。",
-      "headersCacheTtl": "订阅流量等响应头的缓存有效期，默认 60 秒。",
-      "scriptCacheTtl": "脚本资源缓存有效期，默认 172800 秒。",
-      "concurrency": "此浏览器同时发出的受控请求数，默认 3。",
-      "concurrencyWaitTime": "浏览器请求取得并发名额后的等待时间，默认 0 毫秒。",
-      "apiCheckTimeout": "检测后端连接的超时，默认 3000 毫秒。",
-      "apiRequestTimeout": "网页请求后端的超时，默认 50000 毫秒，刷新后生效。",
-      "logsMaxCount": "后端最多保存的日志条数；0 为关闭。"
-    }
 },
-  logsPage: {
-    placeholder: {
-      keyword: '关键词搜索',
-      limit: '最近 N 条(默认: {count})',
-      refreshInterval: '刷新间隔(默认 {seconds}(s))',
-    },
-    search: {
-      regex: '正则',
-      ignoreCase: '忽略大小写',
-    },
-    autoRefresh: '定时刷新',
-    refresh: '刷新',
-    clear: '清空',
-    copy: '复制',
-    floating: {
-      open: '打开后端日志',
-      close: '关闭后端日志',
-    },
-    confirmClear: '确定要清空后端持久化日志吗？',
-    empty: '暂无日志',
-    disabled: {
-      desc: "日志默认关闭。可在“设置 → 日志”中将最大日志条数设为大于 0。保存日志会读写持久化缓存，数量越多，占用空间越多。",
-      alternatives: {
-        title: '不同方案 如何查看日志',
-        proxyApp: '代理 App: 查看脚本日志',
-        docker: 'Docker 版: 容器日志',
-        android: 'Android 模块版: 在 /data/adb/sub_store/run',
-        other: '其他的方案在对应的地方看',
-      },
-    },
-    backendRequired: {
-      desc: '当前后端版本为 {currentVersion}，日志页面需要后端 {minVersion} 或更高版本。请更新后端后再打开日志。',
-    },
-    meta: '当前显示 {total} 条，最多保存 {maxCount} 条',
-    selectMode: {
-      enter: '多选',
-      cancel: '取消多选',
-      selectedCount: '已选 {count} 条',
-      selectAll: '全选',
-      clearAll: '取消全选',
-      copy: '复制所选',
-      empty: '请先选择日志',
-    },
-    notify: {
-      loadFailed: '日志加载失败',
-      clearSucceed: '日志已清空',
-      copySucceed: '日志已复制',
-      copyFailed: '复制日志失败\n{e}',
-      invalidRegex: '正则表达式无效',
-      backendCheckFailed: '无法验证后端版本',
-    },
-  },
   comparePage: {
     title: '即时预览',
     remain: {
@@ -1022,155 +875,31 @@ export default {
       close: '关闭',
     },
   },
-  themeSettingPage: {
-    themeSettingTitle: '外观设置',
-    // themeSettingDes: '',
-    auto: '自动切换主题',
-    light: '浅色主题',
-    dark: '深色主题',
-    themePicker: {
-      title: '选择一个主题',
-      cancel: '取消',
-      confirm: '确定',
-    },
-  },
-  apiSettingPage: {
-    apiSettingTitle: '后端管理',
-    apiSettingDesc0: `1. 后端地址为 https://api.com 时, 将尝试请求 https://api.com/api/utils/env 验证后端可用性. 当无法添加后端地址时, 可先尝试访问此地址`,
-    apiSettingDesc1: `2. HTTPS 前端无法请求非本地的 HTTP 后端(部分浏览器上也无法访问本地 HTTP 后端). 请配置反代或在局域网自建 HTTP 前端. `,
-    apiSettingDesc2: `3. 添加后端服务器地址，例如 服务器/NAS/Android/云平台 上搭建的后端服务。请查看 `,
-    apiSettingWiki: `Wiki#安装`,
-    currentApi: {
-      title: '当前后端',
-    },
-    apiList: {
-      title: '已保存后端列表',
-      desc: '此列表为浏览器本地保存，更换浏览器/设备需重新添加，点击即可切换至对应后端',
-      defaultName: '默认后端',
-      currentTag: '当前',
-      copy: '复制链接',
-      editName: '编辑配置',
-      saveName: '保存配置',
-      cancelEditName: '取消编辑',
-      delete: '删除',
-    },
-    switchApi: {
-      loading: '切换中...',
-    },
-    addApi: {
-      title: '添加新的后端连接配置',
-      placeholder: {
-        name: '请输入后端名称，必须唯一',
-        url: '请输入后端路径或地址',
-      },
-      errors: {
-        nameEmpty: '名称不能为空',
-        nameDuplicate: 'API 名称重复',
-      },
-      btn: '添加',
-      duplicate: {
-        title: '温馨提示',
-        content: '当前已存在相同地址的后端配置，是否切换至该后端？',
-        confirm: '直接切换',
-        cancel: '覆盖切换',
-      },
-    },
-  },
   moreSettingPage: {
-    subProgress: {
-      title: '订阅进度样式',
-      hidden: '不显示',
-      background: '显示为背景',
-    },
-    hideOfficialSiteButton: '隐藏订阅官网按钮',
-    moreSettingTitle: '更多设置',
-    clearData: {
-      label: '清除后端数据',
-      title: '清除后端数据',
-      content: '确定要清除数据吗?',
-      conform: '确定',
-      cancel: '取消',
-      succeed: '清除成功',
-      failed: '清除失败',
-    },
-    clearFrontEndData: {
-      label: '清除前端数据',
-      title: '清除前端数据',
-      content: '确定要清除前端数据吗?',
-      conform: '确定',
-      cancel: '取消',
-      succeed: '清除成功',
-      failed: '清除失败',
-    },
-    other: '其他设置',
-    simple: '简洁模式',
-    islr: '卡片右滑呼出',
-    isIC: '自定义图标使用原始颜色',
-    isDefaultIcon: '恢复默认图标',
-    isShowIcon: '展示图标',
-    iconFit: '图标填充模式',
-    isSubItemMenuFold: '收纳订阅页菜单功能',
-    isEditorCommon: '详情页常用配置',
-    editorCommon: {
-      title: '详情页常用配置',
-    },
     actionButtons: {
       title: '节点/文件操作按钮',
       responsive: '响应式',
       compact: '紧凑',
       loose: '宽松',
     },
-    editorGrouping: {
-      title: '详情页使用分组',
-      editOnly: '仅编辑页',
-      disabled: '不使用',
-      always: '总是使用',
-    },
-    manualSubscriptions: {
-      title: '手动选择的订阅',
-    },
     editorDisplayMode: {
       expanded: '展开',
       collapsed: '收起',
       hidden: '不显示',
     },
-    isSimpleReicon: '简洁模式展示刷新按钮',
-    isSimpleShowRemarks: '简洁模式列表展示备注',
-    showFloatingRefreshButton: '显示悬浮刷新按钮',
-    createItemPosition: {
-      title: '新创建的项目',
-      top: '在最上面',
-      bottom: '在最下面',
-    },
-    showFloatingAddButton: '显示悬浮添加按钮',
-    displayPreviewInWebPage: '在网页中预览',
-    tabBar2: '隐藏 "文件" 页',
-    auto2: '自定义设置 Key',
-    hostapi: '自定义后端 API',
-    currentHostApi: '当前后端 API',
-    yhostapi: '默认:https://sub.store ',
-    serverDesc: `配置后端服务器地址，例如 VPS 或 Render 上搭建的后端服务。
-                配置后需要重启 Sub-Store 以生效。如需删除 api，
-                使用原本的’默认后端‘需要手动删除地址后点击保存。可以跳转链接 查看 小一佬的后端搭建教程：`,
-    InputHostApi: {
-      title: '链接验证失败 或无效链接',
-      content:
-        '主流浏览器都已经 Block 掉了 HTTPS 页面上的 HTTP 请求 请使用 Https 链接',
-    },
   },
   aboutUsPage: {
-    projectInfo: {
-      title: '项目信息（欢迎 Star 🌟）',
-      fe: '前端',
-      be: '后端',
-      module: '模块',
-      team: '项目组',
-      scriptTutorial: '脚本教程',
-      link: 'GitHub',
-    },
-    changelogs: {
-      title: '更新日志',
-    },
+    "description": "用于管理订阅、组合订阅与文件的精简版 Sub-Store。",
+    "subscriptions": "订阅与组合：维护来源、更新订阅、处理和转换节点。",
+    "files": "文件：编辑内容、生成配置、预览处理结果与下载。",
+    "frontendVersion": "前端基础版本",
+    "backendVersion": "后端版本",
+    "unavailable": "未连接",
+    "source": "源码与问题反馈",
+    "releases": "版本记录",
+    "upstreamBackend": "上游后端",
+    "upstreamFrontend": "上游前端",
+    "credits": "基于 Sub-Store 与 Sub-Store Front-End，感谢上游项目及贡献者。"
   },
   ageKey: {
     publicKey: {
@@ -1216,7 +945,7 @@ export default {
     placeholder: '请输入后端路径或地址',
     connect: '连接',
     skip: '跳过',
-    info: '您可以稍后在"我的"页面中的"后端管理"中配置',
+    info: "自定义后端可通过访问地址中的 api 参数指定。",
     customInfo: '自建后端: 可通过环境变量 SUB_STORE_FRONTEND_BACKEND_PATH 设置后端路径',
     troubleshooting: '你可以查看此排查指南',
     preview: '预览',
@@ -1242,4 +971,12 @@ export default {
           content: 'https://github.com/sub-store-org/Sub-Store/wiki/%E9%93%BE%E6%8E%A5%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E'
         }
       }
+,
+  preferences: {
+    "theme": "主题",
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色",
+    "loadFailed": "获取设置失败"
+  }
 };

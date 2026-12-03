@@ -1,21 +1,10 @@
-import { Base64 } from 'js-base64';
 import $ from '@/core/app';
 import { ENV } from '@/vendor/open-api';
-import { failed, success } from '@/restful/response';
+import { success } from '@/restful/response';
 import resourceCache from '@/utils/resource-cache';
 import scriptResourceCache from '@/utils/script-resource-cache';
 import headersResourceCache from '@/utils/headers-resource-cache';
-import { InternalServerError, RequestInvalidError } from '@/restful/errors';
-import migrate from '@/utils/migration';
-import { withoutCloudSettings } from '@/utils/retired-cloud-settings';
 import env from '@/utils/env';
-import { formatDateTime } from '@/utils';
-
-function localBackup(data) {
-    const { artifacts, ...backup } = data;
-    backup.settings = withoutCloudSettings(backup.settings);
-    return backup;
-}
 
 const DEFAULT_FRONTEND_URL = 'https://sub.xream.eu.org';
 
@@ -23,75 +12,6 @@ export default function register($app) {
     // utils
     $app.get('/api/utils/env', getEnv); // get runtime environment
     $app.get('/api/utils/refresh', refresh);
-
-    // Storage management
-    $app.route('/api/storage')
-        .get((req, res) => {
-            res.set('content-type', 'application/json')
-                .set('access-control-expose-headers', 'content-disposition')
-                .set(
-                    'content-disposition',
-                    `attachment; filename="${encodeURIComponent(
-                        `sub-store_data_${formatDateTime(new Date())}.json`,
-                    )}"`,
-                )
-                .send(
-                    $.env.isNode
-                        ? JSON.stringify(localBackup($.cache))
-                        : JSON.stringify(
-                              localBackup(
-                                  JSON.parse($.read('#sub-store') || '{}'),
-                              ),
-                          ),
-                );
-        })
-        .post((req, res) => {
-            try {
-                let { content } = req.body;
-                try {
-                    content = JSON.parse(Base64.decode(content));
-                    if (!(Object.keys(content.settings).length >= 0)) {
-                        throw new Error('备份文件应该至少包含 settings 字段');
-                    }
-                } catch (err) {
-                    try {
-                        content = JSON.parse(content);
-                        if (!(Object.keys(content.settings).length >= 0)) {
-                            throw new Error(
-                                '备份文件应该至少包含 settings 字段',
-                            );
-                        }
-                    } catch (err) {
-                        $.error(
-                            `备份文件校验失败, 无法还原\nReason: ${
-                                err.message ?? err
-                            }`,
-                        );
-                        throw new Error('备份文件校验失败, 无法还原');
-                    }
-                }
-                content = localBackup(content);
-                $.write(JSON.stringify(content, null, `  `), '#sub-store');
-                if ($.env.isNode) {
-                    $.cache = content;
-                    $.persistCache();
-                }
-                migrate();
-                success(res);
-            } catch (e) {
-                $.error(
-                    `Failed to restore backup data.\nReason: ${e.message ?? e}`,
-                );
-                failed(
-                    res,
-                    new RequestInvalidError(
-                        'INVALID_BACKUP_DATA',
-                        'Invalid backup data, failed to restore!',
-                        `Reason: ${e.message ?? e}`,
-                    ),
-                );
-            }
-        });
 
     if (ENV().isNode) {
         $app.get('/', getEnv);
