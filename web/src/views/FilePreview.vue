@@ -300,15 +300,6 @@ watchEffect(async () => {
 
 const showRefresh = computed(() => props.showRefresh !== false);
 
-const isOriginalVisible = ref(true);
-const isProcessedVisible = ref(true);
-
-const displayName = computed(() => {
-  if(route.query.name) return route.query.name
-  const sub = subsStore.getOneFile(props.name);
-  return sub?.displayName || sub?.["display-name"] || props.name;
-});
-
 watch(() => props.previewData?.processed, (val) => {
   if (!url && val != null) {
     cmStore.setEditCode('filePreview', val)

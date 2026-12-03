@@ -32,15 +32,6 @@
 <script lang="ts" setup>
   import { inject, ref, watch, onMounted } from 'vue';
   import tw from '@/assets/icons/tw.png';
-  import semverGt from 'semver/functions/gt';
-  import { useAppNotifyStore } from '@/store/appNotify';
-  import { storeToRefs } from 'pinia';
-  import { useGlobalStore } from '@/store/global';
-
-  const globalStore = useGlobalStore();
-  const { env } = storeToRefs(globalStore);
-
-  const { showNotify } = useAppNotifyStore();
 
   const { type, id } = defineProps<{
     type: string;

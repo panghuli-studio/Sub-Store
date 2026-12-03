@@ -46,14 +46,6 @@ export default {
   },
   // 顶部标题栏
   navBar: {
-    backToSettings: "返回设置",
-    langSwitcher: {
-      cellTitle: '轻点语言以切换',
-      zh: '简体中文',
-      en: 'English',
-      ru: 'Русский',
-      language: "语言",
-    },
     listView: {
       switchToSingle: '切换为单列',
       switchToDual: '切换为双列',
@@ -971,12 +963,5 @@ export default {
           content: 'https://github.com/sub-store-org/Sub-Store/wiki/%E9%93%BE%E6%8E%A5%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E'
         }
       }
-,
-  preferences: {
-    "theme": "主题",
-    "system": "跟随系统",
-    "light": "浅色",
-    "dark": "深色",
-    "loadFailed": "获取设置失败"
-  }
+
 };

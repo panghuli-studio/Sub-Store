@@ -300,15 +300,6 @@
       {{ $t("editorPage.subConfig.btn.save") }}
     </nut-button>
   </div>
-  <DesktopPicker
-    v-model="selectedSubFailureMode"
-    v-model:visible="showSubFailureModePicker"
-    :columns="subFailureModeColumns"
-    :title="$t(`editorPage.subConfig.basic.ignoreFailedRemoteSub.label`)"
-    :cancel-text="$t(`editorPage.subConfig.sourceNamePicker.cancel`)"
-    :ok-text="$t(`editorPage.subConfig.sourceNamePicker.confirm`)"
-    @confirm="handleSubFailureModeConfirm"
-  />
   <tag-popup
     v-model:visible="tagPopupVisible"
     ref="tagPopupRef"
@@ -357,8 +348,6 @@ import HandleDuplicate from "@/views/editor/components/HandleDuplicate.vue";
 import Regex from "@/views/editor/components/Regex.vue";
 import Script from "@/views/editor/components/Script.vue";
 import TagPopup from "@/components/TagPopup.vue";
-import AgeKeyHelper from "@/components/AgeKeyHelper.vue";
-import DesktopPicker from "@/components/DesktopPicker.vue";
 import { Dialog, Toast } from "@nutui/nutui";
 import { storeToRefs } from "pinia";
 import {
@@ -375,11 +364,10 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import cmView from "@/views/editCode/cmView.vue";
 import { useCodeStore } from "@/store/codeStore";
-import { isManualSub } from "@/utils/manualUpdate";
 import { createGithubProxyUrlRewriter } from "@/utils/githubProxy";
 import { normalizeOptionalImageFit, resolveImageFit } from "@/utils/iconFit";
 const cmStore = useCodeStore();
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const SUB_EDITOR_TAB_STORAGE_KEY = "sub-editor-active-tab";
@@ -590,71 +578,6 @@ const selectedSubs = computed(() => {
     }).join(', ')}`
   });
 const selectedSubsDisplay = computed(() => selectedSubs.value.replace(/^:\s*/, ""));
-  const subFailureModeOptions = computed(() => {
-    const prefix = "editorPage.subConfig.basic.ignoreFailedRemoteSub";
-    return [
-      {
-        value: "disabled",
-        label: t(`${prefix}.disabled`),
-        note: t(`${prefix}.disabledNote`),
-      },
-      {
-        value: "enabled",
-        label: t(`${prefix}.enabled`),
-        note: t(`${prefix}.enabledNote`),
-      },
-      {
-        value: "quiet",
-        label: t(`${prefix}.quiet`),
-        note: t(`${prefix}.quietNote`),
-      },
-      {
-        value: "fallbackNotify",
-        label: t(`${prefix}.fallbackNotify`),
-        note: t(`${prefix}.fallbackNotifyNote`),
-      },
-      {
-        value: "fallbackQuiet",
-        label: t(`${prefix}.fallbackQuiet`),
-        note: t(`${prefix}.fallbackQuietNote`),
-      },
-    ];
-  });
-  const formatFailureModePickerText = (label: string, note?: string) => {
-    if (!note) return label;
-    return locale.value.startsWith("zh")
-      ? `${label}（${note}）`
-      : `${label} (${note})`;
-  };
-  const subFailureModeValue = computed(() => {
-    return form.ignoreFailedRemoteSub === false || form.ignoreFailedRemoteSub == null
-      ? "disabled"
-      : form.ignoreFailedRemoteSub;
-  });
-  const subFailureModeColumns = computed(() => {
-    return subFailureModeOptions.value.map((option) => ({
-      text: formatFailureModePickerText(option.label, option.note),
-      value: option.value,
-    }));
-  });
-  const subFailureModeLabel = computed(() => {
-    return subFailureModeOptions.value.find(
-      (option) => option.value === subFailureModeValue.value
-    )?.label || "";
-  });
-  const showSubFailureModePicker = ref(false);
-  const selectedSubFailureMode = ref<string[]>([]);
-  const openSubFailureModePicker = () => {
-    selectedSubFailureMode.value = [subFailureModeValue.value];
-    showSubFailureModePicker.value = true;
-  };
-  const handleSubFailureModeConfirm = ({ selectedValue }) => {
-    const nextValue =
-      selectedValue[0] ?? subFailureModeColumns.value[0]?.value ?? "disabled";
-    selectedSubFailureMode.value = [nextValue];
-    form.ignoreFailedRemoteSub = nextValue;
-    showSubFailureModePicker.value = false;
-  };
 
 const isInit = ref(false);
 const ruleForm = ref<any>(null);
@@ -911,28 +834,6 @@ const siteOrigin = computed(() => {
   }
 });
 
-const passThroughUAOn = computed(() => {
-  return form.source === "remote" && form.passThroughUA;
-});
-
-const userAgentPlaceholder = computed(() => {
-  return passThroughUAOn.value
-    ? t(`editorPage.subConfig.basic.ua.placeholderDisabled`)
-    : t(`editorPage.subConfig.basic.ua.placeholder`);
-});
-
-const handlePassThroughUAChange = (val) => {
-  if (val) {
-    form._savedUA = form.ua;
-    form.ua = "";
-  } else {
-    if (form._savedUA !== undefined) {
-      form.ua = form._savedUA;
-      form._savedUA = undefined;
-    }
-  }
-};
-
 const submit = () => {
   if (isget.value) {
     showNotify({
@@ -1125,60 +1026,6 @@ const urlValidator = (val: string): Promise<boolean> => {
       form[prop] = form[prop].trim();
     }
   }
-  // 图标
-  const subIcon = computed(() => {
-    if (form.icon) {
-      return rewriteGithubUrl(form.icon)
-    } else {
-      return rewriteGithubUrl(appearanceSetting.value.isDefaultIcon ? logoIcon : logoRedIcon)
-    }
-  })
-  const formIconFit = computed(() => resolveImageFit(form.iconFit, appearanceSetting.value.iconFit));
-  const iconPopupVisible = ref(false)
-  const showIconPopup = () => {
-    iconPopupVisible.value = true
-  }
-  const setIcon = (icon: any) => {
-    form.icon = icon.url
-  }
-  const uaTips = () => {
-    Dialog({
-        title: '默认使用配置中的全局 UA',
-        content: '可尝试设置为 clash-verge/v2.4.6, v2rayNG 等客户端的 User-Agent 让机场后端下发更多协议(可根据实际情况改成最新版本号)',
-        popClass: 'auto-dialog',
-        okText: 'OK',
-        noCancelBtn: true,
-        closeOnPopstate: true,
-        lockScroll: false,
-      });
-  };
-  const firstSubFlowTips = () => {
-    Dialog({
-        title: t(`editorPage.subConfig.basic.firstSubFlow.tips.title`),
-        content: t(`editorPage.subConfig.basic.firstSubFlow.tips.content`),
-        popClass: 'auto-dialog',
-        textAlign: 'left',
-        okText: t(`editorPage.subConfig.basic.firstSubFlow.tips.okText`),
-        noCancelBtn: true,
-        closeOnPopstate: true,
-        lockScroll: false,
-        onOk: () => {
-          window.open("https://telegram.me/zhetengsha/3070");
-        },
-      });
-  };
-  const proxyTips = () => {
-    Dialog({
-        title: '通过代理/节点/策略获取订阅',
-        content: '1. Surge/Egern(参数 policy/policy-descriptor)\n\n可设置节点代理 例: Test = snell, 1.2.3.4, 80, psk=password, version=4\n\n或设置策略/节点 例: 国外加速\n\n2. Loon(参数 node)\n\nLoon 官方文档: \n\n指定该请求使用哪一个节点或者策略组（可以是节点名称、策略组名称，也可以是一个 Loon 格式的节点描述，如：shadowsocksr,example.com,1070,chacha20-ietf,"password",protocol=auth_aes128_sha1,protocol-param=test,obfs=plain,obfs-param=edge.microsoft.com）\n\n3. Stash(参数 headers["X-Surge-Policy"])/Shadowrocket(参数 headers.X-Surge-Policy)/QX(参数 opts.policy)\n\n可设置策略/节点\n\n4. Node.js 版(http/https/socks5):\n\n例: socks5://a:b@127.0.0.1:7890\n\n※ 优先级由高到低: 单条订阅, 组合订阅, 默认配置\n\n完整说明 请查看 https://telegram.me/zhetengsha/1843',
-        popClass: 'auto-dialog',
-        textAlign: 'left',
-        okText: 'OK',
-        noCancelBtn: true,
-        closeOnPopstate: true,
-        lockScroll: false,
-      });
-  };
   const subscriptionTagsTips = () => {
     Dialog({
         title: '组合订阅与单条订阅',
@@ -1195,18 +1042,6 @@ const urlValidator = (val: string): Promise<boolean> => {
     Dialog({
         title: t('editorPage.subConfig.basic.url.tips.title'),
         content: t('editorPage.subConfig.basic.url.tips.content'),
-        popClass: 'auto-dialog',
-        textAlign: 'left',
-        okText: 'OK',
-        noCancelBtn: true,
-        closeOnPopstate: true,
-        lockScroll: false,
-      });
-  };
-  const ageOutputTips = () => {
-    Dialog({
-        title: t('ageKey.publicKey.tips.title'),
-        content: t('ageKey.publicKey.tips.content'),
         popClass: 'auto-dialog',
         textAlign: 'left',
         okText: 'OK',

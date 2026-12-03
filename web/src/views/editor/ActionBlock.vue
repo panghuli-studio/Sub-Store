@@ -45,7 +45,7 @@
       @start="drag = true"
       item-key="id"
     >
-      <template #item="{ element, index }">
+      <template #item="{ element }">
         <nut-cell class="list-group-item" aria-hidden="true">
           <div :class="{ 'list-group-item-title': true, 'collapsed': collapsedElements.includes(element.id) }">
             <div class="title-text left">

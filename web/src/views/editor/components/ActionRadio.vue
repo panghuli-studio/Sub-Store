@@ -161,18 +161,11 @@
 
 <script lang="ts" setup>
   import { Toast, Dialog } from "@nutui/nutui";
-  import semverGt from 'semver/functions/gt';
   import { useAppNotifyStore } from '@/store/appNotify';
-  import { storeToRefs } from 'pinia';
-  import { useGlobalStore } from '@/store/global';
   import { inject, onMounted, ref, watch } from 'vue';
   import tw from '@/assets/icons/tw.png';
 
-  const globalStore = useGlobalStore();
-
   const { showNotify } = useAppNotifyStore();
-
-  const { env } = storeToRefs(globalStore);
 
   const { type, id } = defineProps<{
     type: string;

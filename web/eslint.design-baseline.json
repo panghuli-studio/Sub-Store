@@ -1,12 +1,4 @@
 {
-  "src/components/AgeKeyHelper.vue": {
-    "button": 3
-  },
-  "src/components/PreviewPanel.vue": {
-    "button": 1,
-    "input": 3,
-    "label": 3
-  },
   "src/components/SvgIcon.vue": {
     "svg": 1
   },
