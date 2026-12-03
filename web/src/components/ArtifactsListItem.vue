@@ -60,7 +60,6 @@ import { useI18n } from "vue-i18n";
 import { useHostAPI } from "@/hooks/useHostAPI";
 import { openDeleteDialog } from "@/utils/deleteDialog";
 import ListCard from "@/components/studio/ListCard.vue";
-const globalStore = useGlobalStore();
 
 const { t } = useI18n();
 const { currentUrl: host } = useHostAPI();
