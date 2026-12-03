@@ -159,7 +159,9 @@ test("an open application loads the new build when its worker takes control", as
   await expect(sibling.locator("html")).toHaveAttribute("data-test-build", "1");
   await expect(sibling.locator("main[aria-busy=false]")).toBeVisible();
   version = 2;
-  await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.update());
+  await page.evaluate(() => {
+    void navigator.serviceWorker.getRegistration().then(registration => registration!.update());
+  });
   await expect(page.locator("html")).toHaveAttribute("data-test-build", "2");
   await expect(sibling.locator("html")).toHaveAttribute("data-test-build", "2");
   await expect(page.locator(".magic-path-container")).not.toBeVisible();
