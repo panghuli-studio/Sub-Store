@@ -12,15 +12,6 @@
         </div>
         <h1 class="preview-popup-title">{{ $t(`comparePage.title`) }}</h1>
         <div class="btn-groups preview-trailing">
-          <button v-tooltip="{content: $t('logsPage.floating.open')}"
-            type="button"
-            class="btn logs"
-            :aria-label="$t('logsPage.floating.open')"
-            :title="$t('logsPage.floating.open')"
-            @click.stop="openLogsOverlay"
-          >
-            <font-awesome-icon v-tooltip="{content: $t('logsPage.floating.open')}" icon="fa-solid fa-file-lines" />
-          </button>
         </div>
       </header>
       <div class="compare-page-body">
@@ -391,13 +382,11 @@
   import { useSubsApi } from '@/api/subs';
   import NodeInfoPanel from '@/components/NodeInfoPanel.vue';
   import PreviewNodeNamesDialog from '@/components/PreviewNodeNamesDialog.vue';
-  import { useLogsOverlayStore } from '@/store/logsOverlay';
   import { useSubsStore } from '@/store/subs';
   import { extractPreviewNodeInfos, PreviewNodeNameSide } from '@/utils/previewNodeNames';
   import { computed, ref, toRaw, watch } from 'vue';
 
   const { getSubInfo } = useSubsApi();
-  const logsOverlayStore = useLogsOverlayStore();
   const subsStore = useSubsStore();
   const props = defineProps<{
     compareData: any;
@@ -569,9 +558,6 @@
     emit('closeCompare');
   };
 
-  const openLogsOverlay = () => {
-    logsOverlayStore.open();
-  };
 
   const openNodeNamesDialog = (side: PreviewNodeNameSide) => {
     if (!hasNodeNamesData(side)) {

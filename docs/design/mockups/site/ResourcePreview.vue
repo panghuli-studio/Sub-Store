@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 import IconButton from './IconButton.vue';
 import CodeEditor from './CodeEditor.vue';
 const props=defineProps({item:Object,object:Object,kind:{type:String,default:'file'}});
-const emit=defineEmits(['notice','open-logs','refresh']);
+const emit=defineEmits(['notice','refresh']);
 const text={sample:'示例预览 · 不下载订阅、不执行脚本',before:'处理前',after:'处理后',filtered:'已过滤节点',showBefore:'显示处理前',showAfter:'显示处理后',names:'节点信息',copyNames:'复制节点信息',copyPrompt:'复制节点分析提示词',copyNode:'复制节点属性',details:'节点属性',close:'关闭节点详情',language:'语言',search:'搜索内容',copy:'复制预览内容',refresh:'刷新示例预览',logs:'查看 Sub-Store 日志',find:'按名称查找节点',empty:'没有符合条件的节点',copied:'已复制示例内容',failed:'浏览器未允许复制，请在内容区域选择复制',filterOnly:'只看已过滤节点',nodeCount:'节点数量',noChange:'暂无此侧的节点信息'};
 const originals=[{id:'a',name:'示例香港 01',type:'ss',server:'hk.example.invalid',port:443,udp:true,tfo:false,'skip-cert-verify':false,aead:true},{id:'b',name:'示例新加坡 02',type:'trojan',server:'sg.example.invalid',port:443,udp:true,tfo:true,'skip-cert-verify':false,aead:false},{id:'c',name:'示例美国 03',type:'vmess',server:'us.example.invalid',port:443,udp:false,tfo:false,'skip-cert-verify':true,aead:true}];
 const processed=[{...originals[0],name:'香港 · 示例 01'},{...originals[1],name:'新加坡 · 示例 02'}];
@@ -27,7 +27,7 @@ watch(()=>source.value,()=>{selected.value=null;namesSide.value='';query.value='
 <template>
  <section class="resource-preview">
   <p class="preview-example">{{ text.sample }}</p>
-  <div class="preview-top-actions"><IconButton :label="text.refresh" icon="faArrowsRotate" @activate="refresh" /><IconButton :label="text.logs" icon="faTerminal" @activate="emit('open-logs')" /></div>
+  <div class="preview-top-actions"><IconButton :label="text.refresh" icon="faArrowsRotate" @activate="refresh" /></div>
   <template v-if="kind==='file'">
    <div class="preview-file-controls"><FormKit type="select" v-model="language" :label="text.language" :options="languages" /><FormKit type="search" v-model="search" :label="text.search" placeholder="输入关键词，筛选匹配行" /><IconButton :label="text.copy" icon="faClone" @activate="copy(content)" /></div>
    <p class="preview-count" aria-live="polite">{{ search?`显示匹配行：${filteredContent?filteredContent.split('\n').length:0}`:'完整示例内容' }}</p>

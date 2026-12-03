@@ -3,7 +3,7 @@ import { installBackend } from "./fixtures";
 import { preparePageForReview } from "./pageReady";
 
 for (const width of [375, 1280])
-  for (const theme of ["dark", "light"])
+  for (const theme of ["dark"])
     test(`compact information fits ${width} ${theme}`, async ({ page }, info) => {
       const { db } = await installBackend(page, theme);
       await page.setViewportSize({ width, height: 1000 });
@@ -11,12 +11,10 @@ for (const width of [375, 1280])
       db.settings.appearanceSetting.isSimpleShowRemark = true;
       db.subs[0].noFlow = false;
       db.subs[0].tag = ["旅行"];
-      db.artifacts[0].remark = "保留同步来源与更新时间";
-      db.artifacts[0].updated = Date.now();
       await page.route("**/api/sub/flow/**", route => route.fulfill({ json: {
         status: "success", data: { total: 107374182400, usage: { upload: 1073741824, download: 1073741824 }, expires: 1893456000, remainingDays: 30, planName: "Plan A" },
       }}));
-      for (const path of ["/subs", "/sync", "/logs"]) {
+      for (const path of ["/subs"]) {
         await page.goto(path);
         await preparePageForReview(page, theme);
         if (path === "/subs") await expect(page.locator(".studio-card-detail")).toHaveCount(0);

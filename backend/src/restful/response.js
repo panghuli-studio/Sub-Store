@@ -13,7 +13,7 @@ export function failed(resp, error, statusCode) {
             type: error.type,
             message: error.message,
             details: resp.req?.route?.path?.startsWith('/share/')
-                ? '详情请查看日志'
+                ? '详情请联系服务管理员'
                 : error.details,
         },
     });

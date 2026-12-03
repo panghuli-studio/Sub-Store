@@ -14,7 +14,6 @@ import { getCreateItemPosition } from '@/utils/create-item-position';
 import {
     SUBS_KEY,
     COLLECTIONS_KEY,
-    ARTIFACTS_KEY,
     FILES_KEY,
 } from '@/constants';
 import {
@@ -449,16 +448,6 @@ function updateSubscription(req, res) {
                 }
             }
 
-            // update all artifacts referring this subscription
-            const allArtifacts = $.read(ARTIFACTS_KEY) || [];
-            for (const artifact of allArtifacts) {
-                if (
-                    artifact.type === 'subscription' &&
-                    artifact.source == name
-                ) {
-                    artifact.source = sub.name;
-                }
-            }
             // update all files referring this subscription
             const allFiles = $.read(FILES_KEY) || [];
             for (const file of allFiles) {
@@ -471,7 +460,6 @@ function updateSubscription(req, res) {
             }
 
             $.write(allCols, COLLECTIONS_KEY);
-            $.write(allArtifacts, ARTIFACTS_KEY);
             $.write(allFiles, FILES_KEY);
         }
         adoptLocalContent(oldSub, newSub);

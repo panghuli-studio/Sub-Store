@@ -3,12 +3,7 @@ import { afterEach, describe, it } from 'mocha';
 
 import $ from '@/core/app';
 import { SETTINGS_KEY } from '@/constants';
-import registerSettingsRoutes, {
-    getGithubAvatarApiUrl,
-    shouldRefreshArtifactStoreForSettingsPatch,
-} from '@/restful/settings';
-import { AGE_SECRET_KEY, generateKeyPair } from '@/utils/age';
-import Gist from '@/utils/gist';
+import registerSettingsRoutes from '@/restful/settings';
 
 function createRouteApp() {
     const handlers = new Map();
@@ -52,235 +47,6 @@ function createResponse(routePath) {
 }
 
 describe('settings routes', function () {
-    describe('artifact store refresh detection', function () {
-        it('refreshes when GitHub API URL changes', function () {
-            expect(
-                shouldRefreshArtifactStoreForSettingsPatch({
-                    githubApiUrl: 'https://litegist.example.com/api',
-                }),
-            ).to.equal(true);
-        });
-
-        it('refreshes when a Gist-affecting setting is cleared', function () {
-            expect(
-                shouldRefreshArtifactStoreForSettingsPatch({
-                    githubProxy: '',
-                }),
-            ).to.equal(true);
-        });
-
-        it('does not refresh for unrelated settings', function () {
-            expect(
-                shouldRefreshArtifactStoreForSettingsPatch({
-                    logsMaxCount: 100,
-                }),
-            ).to.equal(false);
-        });
-
-        it('does not refresh when only GitHub username changes', function () {
-            expect(
-                shouldRefreshArtifactStoreForSettingsPatch({
-                    githubUser: 'xream',
-                }),
-            ).to.equal(false);
-        });
-    });
-
-    describe('GitHub avatar API URL', function () {
-        it('uses the default GitHub users API when no custom API URL is set', function () {
-            expect(
-                getGithubAvatarApiUrl({
-                    username: 'xream',
-                }),
-            ).to.equal('https://api.github.com/users/xream');
-        });
-
-        it('applies GitHub proxy only to the default GitHub users API', function () {
-            expect(
-                getGithubAvatarApiUrl({
-                    username: 'xream',
-                    githubProxy: 'https://proxy.example.com/',
-                }),
-            ).to.equal(
-                'https://proxy.example.com/https://api.github.com/users/xream',
-            );
-        });
-
-        it('does not apply GitHub proxy to a custom GitHub users API', function () {
-            expect(
-                getGithubAvatarApiUrl({
-                    username: 'xream',
-                    githubApiUrl: 'https://litegist.example.com/api/',
-                    githubProxy: 'https://proxy.example.com/',
-                }),
-            ).to.equal('https://litegist.example.com/api/users/xream');
-        });
-    });
-
-    describe('validated settings', function () {
-        const originalRead = $.read.bind($);
-        const originalWrite = $.write.bind($);
-        const originalLocate = Gist.prototype.locate;
-
-        afterEach(function () {
-            $.read = originalRead;
-            $.write = originalWrite;
-            Gist.prototype.locate = originalLocate;
-        });
-
-        async function patchSettings(initialSettings, body) {
-            const state = {
-                [SETTINGS_KEY]: initialSettings,
-            };
-            $.read = (key) => state[key];
-            $.write = (data, key) => {
-                state[key] = data;
-                return true;
-            };
-
-            const app = createRouteApp();
-            registerSettingsRoutes(app);
-            const patchHandler = app.handlers.get('PATCH /api/settings');
-            const res = createResponse('/api/settings');
-
-            await patchHandler({ body }, res);
-
-            return {
-                res,
-                settings: state[SETTINGS_KEY],
-            };
-        }
-
-        it('trims GitHub credentials before saving and refreshing the artifact store', async function () {
-            let authorization;
-            Gist.prototype.locate = async function () {
-                authorization = this.headers.Authorization;
-                return { html_url: 'https://gist.example.com/artifacts' };
-            };
-
-            const { res, settings } = await patchSettings(
-                {},
-                {
-                    githubUser: ' \t\nexample-user\u3000 ',
-                    gistToken: ' \r\nexample-token\t\u00a0',
-                },
-            );
-
-            expect(res.body.status).to.equal('success');
-            expect(settings.githubUser).to.equal('example-user');
-            expect(settings.gistToken).to.equal('example-token');
-            expect(res.body.data.githubUser).to.equal('example-user');
-            expect(res.body.data.gistToken).to.equal('example-token');
-            expect(authorization).to.equal('token example-token');
-        });
-
-        it('saves whitespace-only GitHub credentials as empty without a Gist request', async function () {
-            let locateCalls = 0;
-            Gist.prototype.locate = async () => {
-                locateCalls++;
-            };
-
-            const { res, settings } = await patchSettings(
-                { githubUser: 'old-user', gistToken: 'old-token' },
-                { githubUser: ' \t\n\u3000', gistToken: '\r\n \u00a0' },
-            );
-
-            expect(res.body.status).to.equal('success');
-            expect(settings.githubUser).to.equal('');
-            expect(settings.gistToken).to.equal('');
-            expect(locateCalls).to.equal(0);
-        });
-
-        it('does not add omitted GitHub credentials on unrelated patches', async function () {
-            const { res, settings } = await patchSettings(
-                {},
-                { logsMaxCount: 2 },
-            );
-
-            expect(res.body.status).to.equal('success');
-            expect(settings).not.to.have.property('githubUser');
-            expect(settings).not.to.have.property('gistToken');
-        });
-
-        it('does not validate existing age-secret-key on unrelated patches', async function () {
-            const { res, settings } = await patchSettings(
-                {
-                    gistUpload: 'age',
-                    [AGE_SECRET_KEY]: '恢复后请重新设置 age 解密私钥',
-                    logsMaxCount: 1,
-                },
-                { logsMaxCount: 2 },
-            );
-
-            expect(res.body.status).to.equal('success');
-            expect(settings.logsMaxCount).to.equal(2);
-            expect(settings[AGE_SECRET_KEY]).to.equal(
-                '恢复后请重新设置 age 解密私钥',
-            );
-        });
-
-        it('does not validate submitted age secret key outside age mode', async function () {
-            const { res, settings } = await patchSettings(
-                {},
-                {
-                    gistUpload: 'base64',
-                    [AGE_SECRET_KEY]: 'invalid-secret-key',
-                },
-            );
-
-            expect(res.body.status).to.equal('success');
-            expect(settings[AGE_SECRET_KEY]).to.equal('invalid-secret-key');
-        });
-
-        it('accepts valid age secret key in age mode', async function () {
-            const pair = await generateKeyPair();
-            const { res, settings } = await patchSettings(
-                {},
-                {
-                    gistUpload: 'age',
-                    [AGE_SECRET_KEY]: ` ${pair[AGE_SECRET_KEY]} `,
-                },
-            );
-
-            expect(res.body.status).to.equal('success');
-            expect(settings[AGE_SECRET_KEY]).to.equal(pair[AGE_SECRET_KEY]);
-        });
-
-        it('requires age secret key in age mode', async function () {
-            const { res } = await patchSettings({}, { gistUpload: 'age' });
-
-            expect(res.body.status).to.equal('failed');
-            expect(res.body.error.message).to.contain(
-                'age 加密模式需要配置 age-secret-key',
-            );
-        });
-
-        it('rejects invalid submitted age secret key in age mode', async function () {
-            const { res } = await patchSettings(
-                {},
-                {
-                    gistUpload: 'age',
-                    [AGE_SECRET_KEY]: 'invalid-secret-key',
-                },
-            );
-
-            expect(res.body.status).to.equal('failed');
-            expect(res.body.error.message).to.contain(
-                'age-secret-key 仅支持',
-            );
-        });
-
-        it('rejects an invalid Gist download token strategy', async function () {
-            const { res } = await patchSettings(
-                {},
-                { gistDownloadTokenStrategy: 'invalid' },
-            );
-
-            expect(res.body.status).to.equal('failed');
-            expect(res.body.error.message).to.contain('Token 处理方式');
-        });
-    });
-
     describe('appearance settings', function () {
         const originalRead = $.read.bind($);
         const originalWrite = $.write.bind($);
@@ -315,23 +81,45 @@ describe('settings routes', function () {
             const settings = await patchSettings(
                 {
                     appearanceSetting: {
-                        isSimpleMode: false,
-                        editorGroupingMode: 'always',
-                        editorCommonDisplayMode: 'collapsed',
+                        listPageViewMode: 'dual-column',
+                        invalidShareFakeNode: true,
+                        isShowIcon: false,
                     },
                 },
                 {
                     appearanceSetting: {
-                        isSimpleMode: true,
+                        listPageViewMode: 'single-column',
                     },
                 },
             );
 
             expect(settings.appearanceSetting).to.deep.equal({
-                isSimpleMode: true,
-                editorGroupingMode: 'always',
-                editorCommonDisplayMode: 'collapsed',
+                listPageViewMode: 'single-column',
+                invalidShareFakeNode: true,
             });
+        });
+        it('drops retired cloud, log, theme and appearance settings on saves', async function () {
+            const settings = await patchSettings(
+                {
+                    gistToken: 'old-token',
+                    theme: { name: 'light' },
+                    logsMaxCount: 100,
+                    defaultTimeout: 8000,
+                },
+                {
+                    logsMaxCount: 200,
+                    theme: { name: 'mocha' },
+                    appearanceSetting: {
+                        isShowIcon: false,
+                        useNarrowModeOnWideScreen: true,
+                    },
+                },
+            );
+            expect(settings).not.to.have.property('gistToken');
+            expect(settings).not.to.have.property('theme');
+            expect(settings).not.to.have.property('logsMaxCount');
+            expect(settings.appearanceSetting).to.deep.equal({});
+            expect(settings.defaultTimeout).to.equal(8000);
         });
     });
 

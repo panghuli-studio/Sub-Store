@@ -3,32 +3,29 @@ import { computed, ref, watch, nextTick, onMounted } from 'vue';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import * as icons from './icons.js';
 import IconButton from './IconButton.vue';
-import SettingsView from './SettingsView.vue';
+import AboutView from './AboutView.vue';
 import ResourceEditor from './ResourceEditor.vue';
 import ResourcePreview from './ResourcePreview.vue';
-import LogsPanel from './LogsPanel.vue';
 import SubQrPanel from './SubQrPanel.vue';
 import RefreshSplit from './RefreshSplit.vue'; import CardMenu from './CardMenu.vue';
 import QRCode from 'qrcode';
 import { t, actionHelp } from './i18n.js';
 import { files as fileFixtures, lists } from './data.js';
-import { settingsCards } from './settings-data.js';
-const nav=[['subs','faLink'],['files','faLayerGroup'],['sync','faArrowsRotate'],['my','faGear']];
-const fullAppearance=ref(JSON.parse(localStorage.getItem('sub-store-design-settings-v2')||'{}').values?.appearance||{});
+const nav=[['subs','faLink'],['files','faLayerGroup'],['about','faCircleInfo']];
+const fullAppearance=ref({});
 const workspace=ref();
-const visibleNav=computed(()=>nav.filter(([key])=>!(key==='files'&&fullAppearance.value.istabBar2)&&!(key==='sync'&&fullAppearance.value.istabBar)&&!(key==='shares'&&fullAppearance.value.istabBar3)));
-const page=ref('files');const settingsKey=ref('');readHash();
-function readHash(){const [p,sub='']=location.hash.replace('#/','').split('/');const key=p==='settings'?'my':p;if(!['help','notes','shares',...nav.map(n=>n[0])].includes(key))return false;page.value=key;settingsKey.value=key==='my'&&settingsCards.some(([k])=>k===sub)?sub:'';return true}
-const pageHash=()=>page.value==='my'?'settings'+(settingsKey.value?'/'+settingsKey.value:''):page.value;
+const visibleNav=computed(()=>nav.filter(([key])=>!(key==='files'&&fullAppearance.value.istabBar2)&&!(key==='shares'&&fullAppearance.value.istabBar3)));
+const page=ref('files');readHash();
+function readHash(){const key=location.hash.replace('#/','').split('/')[0];if(!['help','notes','shares',...nav.map(n=>n[0])].includes(key))return false;page.value=key;return true}
+const pageHash=()=>page.value;
 const narrowQuery=matchMedia('(max-width:700px)');const narrowMedia=ref(narrowQuery.matches);narrowQuery.addEventListener('change',e=>narrowMedia.value=e.matches);const narrow=computed(()=>narrowMedia.value||!!fullAppearance.value.useNarrowModeOnWideScreen);
-const settingsStorage=ref(JSON.parse(localStorage.getItem('sub-store-design-settings-v2')||'{}').values?.backup?.storageType||'gist');const settingsNav=computed(()=>settingsCards.filter(([key])=>key!=='github'||settingsStorage.value==='gist'));const settingsPanel=computed(()=>settingsKey.value||(narrow.value?'':settingsNav.value[0][0]));
 const params=new URLSearchParams(location.search);
 const reference=false;
-const theme=ref(params.get('theme')||'dark');
+const theme=ref('dark');
 const state=ref(params.get('state')||'ready');
 const query=ref('');const filter=ref('all');const single=ref(fullAppearance.value.listPageViewMode==='single-column');
 const subscriptions=ref(lists.subs.map(item=>({...item})));
-const otherLists=ref(JSON.parse(JSON.stringify(lists)));const selectedIds=ref([]);const typeFilter=ref('');const tagFilter=ref('');const globalCron=ref(localStorage.getItem('sub-store-design-cron')||'');watch(globalCron,value=>localStorage.setItem('sub-store-design-cron',value));const importInput=ref();const dragIndex=ref(null);
+const otherLists=ref(JSON.parse(JSON.stringify(lists)));const selectedIds=ref([]);const typeFilter=ref('');const tagFilter=ref('');const importInput=ref();const dragIndex=ref(null);
 const storageKey='sub-store-design-resources-v5';
 try{const saved=JSON.parse(localStorage.getItem(storageKey));if(saved){subscriptions.value=saved.subs;otherLists.value=saved.others}}catch{}
 const items=ref([...fileFixtures]);
@@ -37,8 +34,8 @@ watch([subscriptions,items,otherLists],()=>localStorage.setItem(storageKey,JSON.
 const allSources=computed(()=>[...subscriptions.value.map(item=>({...item,resourceKind:'sub'})),...items.value.map(item=>({...item,resourceKind:'file'}))].map(item=>({...item,name:t(item.name)})));
 const currentSource=computed(()=>page.value==='files'?items.value:page.value==='subs'?subscriptions.value:(otherLists.value[page.value]||[]));
 const listTypes=computed(()=>page.value==='shares'?['sub','col','file']:[...new Set(currentSource.value.map(item=>item.type))]);
-const kindName=key=>({sub:'单订阅',col:'组合订阅',file:'文件',artifact:'同步产物',share:'分享'})[key]||t(key);
-const listTags=computed(()=>[...new Set(currentSource.value.map(item=>item.tag).filter(Boolean))]);const activeItem=ref(null);const dialog=ref();const dialogKind=ref('');const activePreview=ref('processed');const logCleared=ref(false);const toast=ref('');const nameInput=ref('');const contentInput=ref(t('editorSample'));const saving=ref(false);const cron=ref(true);
+const kindName=key=>({sub:'单订阅',col:'组合订阅',file:'文件',share:'分享'})[key]||t(key);
+const listTags=computed(()=>[...new Set(currentSource.value.map(item=>item.tag).filter(Boolean))]);const activeItem=ref(null);const dialog=ref();const dialogKind=ref('');const activePreview=ref('processed');const toast=ref('');const nameInput=ref('');const contentInput=ref(t('editorSample'));const saving=ref(false);const cron=ref(true);
 const returnEditor=ref(null);const qr=ref('');const shareLink=ref('');
 const subUrl=ref('');const subContent=ref('');const subMembers=ref([]);
 const title=computed(()=>t(page.value));
@@ -47,14 +44,13 @@ const rows=computed(()=>{
  return source.filter(item=>(filter.value==='all'||item.type===filter.value)&&(!typeFilter.value||(item.itemType||item.type)===typeFilter.value)&&(!tagFilter.value||item.tag===tagFilter.value)&&(!query.value||[t(item.name),item.displayName,item.remark,item.tag].join(' ').toLowerCase().includes(query.value.toLowerCase())));
 });
 const disabled=computed(()=>state.value==='readonly');
-const isList=computed(()=>!['my','help','notes'].includes(page.value));
+const isList=computed(()=>!['about','help','notes'].includes(page.value));
 const stateKeys=['ready','loading','empty','error','disconnected','readonly'];
 let toastTimer;
 const notify=key=>{toast.value=t(key);clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.value='',2400)};
-function navigateFromChild(key){page.value=key;settingsKey.value='';location.hash='/'+(key==='my'?'settings':key)}
-function navigate(key){selectedIds.value=[];typeFilter.value='';tagFilter.value='';workspace.value?.navigate('/'+key);page.value=key;settingsKey.value='';location.hash='/'+(key==='my'?'settings':key);filter.value='all';query.value='';window.scrollTo(0,0)}
+function navigateFromChild(key){page.value=key;location.hash='/'+key}
+function navigate(key){selectedIds.value=[];typeFilter.value='';tagFilter.value='';workspace.value?.navigate('/'+key);page.value=key;location.hash='/'+key;filter.value='all';query.value='';window.scrollTo(0,0)}
 window.addEventListener('hashchange',()=>{if(readHash()){filter.value='all';query.value=''}});
-function openSetting(key){if(key==='logs')return show('logs');settingsKey.value=key;location.hash='/settings'+(key?'/'+key:'')}
 watch(theme,value=>{document.documentElement.dataset.theme=value;updateUrl()},{immediate:true});
 watch(state,()=>updateUrl());
 function updateUrl(){const q=new URLSearchParams({theme:theme.value,state:state.value});if(reference)q.set('reference','1');history.replaceState({},'',location.pathname+'?'+q.toString()+'#/'+pageHash())}
@@ -64,13 +60,12 @@ async function copyLink(item,action){const url='https://demo.example.invalid/'+(
 function childPanel(kind,value){returnEditor.value={kind:dialogKind.value,item:{...value,id:activeItem.value?.id}};show(kind,value)}
 function resumeEditor(){const previous=returnEditor.value;returnEditor.value=null;show(previous.kind,previous.item)}
 async function shareDetails(item){shareLink.value='https://demo.example.invalid/share/'+encodeURIComponent(item.token||item.id);qr.value=await QRCode.toDataURL(shareLink.value,{width:220,margin:2});show('shareDetails',item)}
-function add(){show(page.value==='sync'?'sync':page.value==='shares'?'share':page.value==='subs'?'sub':'editor')}
+function add(){show(page.value==='shares'?'share':page.value==='subs'?'sub':'editor')}
 function refresh(){const before=state.value;state.value='loading';setTimeout(()=>{state.value=before==='disconnected'?'disconnected':'ready';notify('refreshed')},550)}
 const cardActions=item=>{const d=disabled.value;const A=(label,icon,run,o={})=>({label,icon,run,disabled:d,...o});
  if(page.value==='subs')return [A('preview','faEye',()=>perform('preview',item)),...(item.type!=='collection'?[A(item.type==='local'?'nodeQr':'subQr','faQrcode',()=>show('qr',item))]:[]),A('subDelete','faTrashCan',()=>perform('subDelete',item),{danger:true})];
  if(page.value==='files')return [A('fileCopy','faClone',()=>perform('fileCopy',item)),A('fileEdit','faPenNib',()=>perform('fileEdit',item),{primary:true}),A('preview','faEye',()=>perform('preview',item)),A('duplicate','faPaste',()=>perform('duplicate',item)),A('export','faFileExport',()=>perform('export',item)),A('delete','faTrashCan',()=>perform('delete',item),{danger:true})];
  if(page.value==='shares')return [A('shareSource','faLink',()=>perform('shareSource',item)),A('shareCopy','faClone',()=>perform('shareCopy',item),{primary:true}),A('shareEdit','faPenNib',()=>perform('shareEdit',item)),A('shareDelete','faTrashCan',()=>perform('shareDelete',item),{danger:true})];
- if(page.value==='sync')return [A('下载远端同步产物','faDownload',()=>notify('演示：未请求远端下载'),{disabled:false}),A('预览产物','faEye',()=>show('preview',item),{disabled:false}),A('syncNow','faCloudArrowUp',()=>perform('syncNow',item),{primary:true,disabled:d||saving.value}),A('syncCopy','faClone',()=>perform('syncCopy',item)),A('syncEdit','faPenNib',()=>perform('syncEdit',item)),A('syncDelete','faTrashCan',()=>perform('syncDelete',item),{danger:true})];
  return []};
 const updating=ref('');
 const manual=item=>item.type==='remote'&&item.updateMode==='manual';
@@ -81,15 +76,13 @@ function refreshSub(item){
 }
 function perform(action,item){
  if(disabled.value)return;
- if(['fileCopy','shareCopy','subCopy','syncCopy','copyContent','logCopy'].includes(action))return copyLink(item,action);
+ if(['fileCopy','shareCopy','subCopy','copyContent'].includes(action))return copyLink(item,action);
  if(action==='duplicate'){currentSource.value.push({...JSON.parse(JSON.stringify(item)),name:t(item.name)+' 副本',id:item.id+'-copy-'+Date.now()});return notify('created')}
- if(action==='export'||action==='backup')return download(item||currentSource.value);
- if(['delete','shareDelete','subDelete','syncDelete'].includes(action))return show('delete',item);
+ if(action==='export')return download(item||currentSource.value);
+ if(['delete','shareDelete','subDelete'].includes(action))return show('delete',item);
  if(action==='fileEdit')return show('editor',item);if(action==='shareSource')return show('share',item);
  if(action==='shareEdit'||action==='fileShare'||action==='subShare')return show('share',item);
  if(action==='subEdit')return show('sub',item);
- if(action==='syncEdit')return show('sync',item);
- if(action==='syncNow'){notify('演示：已展示上传流程，未请求远端');return}
  if(action==='preview')return show('preview',item);
 }
 async function legacySave(){if(!nameInput.value.trim()&&dialogKind.value!=='connection')return; saving.value=true;await new Promise(r=>setTimeout(r,450));saving.value=false;if(dialogKind.value==='sub'){if(activeItem.value){activeItem.value.name=nameInput.value.trim();activeItem.value.url=subUrl.value;activeItem.value.content=subContent.value;activeItem.value.members=[...subMembers.value]}else{subscriptions.value.push({id:'sub-'+Date.now(),name:nameInput.value.trim(),type:'remote',detail:'subMetaA',url:subUrl.value})}}close();notify('saved')}
@@ -99,9 +92,8 @@ function download(value){const blob=new Blob([JSON.stringify(value,null,2)],{typ
 async function importResources(event){if(disabled.value)return;try{const file=event.target.files[0];const data=JSON.parse(await file.text());const array=Array.isArray(data)?data:[data];if(array.some(item=>!item||typeof item.name!=='string'))throw Error();currentSource.value.push(...array.map(item=>({...item,id:crypto.randomUUID(),type:item.type||'remote'})));notify('已导入到示例列表')}catch{notify('导入失败：需要包含名称的 JSON 配置')}event.target.value=''}
 function bulk(action){const targets=currentSource.value.filter(item=>selectedIds.value.includes(item.id));if(!targets.length)return notify('请先选择条目');if(action==='delete'){activeItem.value=null;return show('delete')}if(action==='export')return download(targets)}
 function reorder(from,to){if(from===null||from===to)return;const array=currentSource.value;array.splice(to,0,array.splice(from,1)[0]);dragIndex.value=null}
-function settingsChanged(event){const a=event.values.appearance||{};settingsStorage.value=event.values.backup?.storageType||'gist';fullAppearance.value=a;if(event.section==='appearance')theme.value=document.documentElement.dataset.theme}
 const fileKinds={config:'完整配置',nodes:'节点文件',local:'普通文件'}; const fileIcons={config:'faCode',nodes:'faShareNodes',local:'faFileLines'}; function labelForIcon(type){if(page.value==='files')return fileKinds[type];return type==='remote'?'groupRemote':type==='collection'?'groupCollection':'groupLocal'}
-const dialogTitle=computed(()=>({listTools:'筛选与批量管理',editor:'editorTitle',preview:'previewTitle',share:'shareTitle',shareDetails:'shareTitle',flow:'流量详情',qr:(activeItem.value?.type==='local'||activeItem.value?.source==='local')?'nodeQr':'subQr',sync:'syncTitle',sub:'subTitle',delete:'deleteTitle',logs:'logTitle',connection:'connectionTitle',appearance:'settingsAppearance',backup:'settingsData'})[dialogKind.value]||'editorTitle');
+const dialogTitle=computed(()=>({listTools:'筛选与批量管理',editor:'editorTitle',preview:'previewTitle',share:'shareTitle',shareDetails:'shareTitle',flow:'流量详情',qr:(activeItem.value?.type==='local'||activeItem.value?.source==='local')?'nodeQr':'subQr',sub:'subTitle',delete:'deleteTitle',connection:'connectionTitle'})[dialogKind.value]||'editorTitle');
 onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
 </script>
 
@@ -112,8 +104,8 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
   <aside class="sidebar">
    <a class="brand" href="#/files" @click.prevent="navigate('files')"><span class="brand-mark" aria-hidden="true">S</span><span>{{ t('app') }}</span></a>
    <nav :aria-label="t('app')">
-    <template v-for="[key,icon] in visibleNav" :key="key"><a :href="'#/'+(key==='my'?'settings':key)" class="nav-item" :aria-label="t(key)" :class="{active:page===key}" :aria-current="page===key&&key!=='my'?'page':undefined" @click.prevent="navigate(key)"><IconButton :label="key" :icon="icon" read-only no-tab /><span>{{ t(key) }}</span></a>
-     <div v-if="key==='my'&&page==='my'" class="nav-sub"><template v-for="[sub,label,,subIcon] in settingsNav" :key="sub"><button v-if="sub==='logs'" type="button" class="nav-item" :aria-label="label" @click="openSetting(sub)"><IconButton :label="label" :icon="subIcon" read-only no-tab /><span>{{ label }}</span></button><a v-else :href="'#/settings/'+sub" class="nav-item" :aria-label="label" :class="{active:settingsPanel===sub}" :aria-current="settingsPanel===sub?'page':undefined" @click.prevent="openSetting(sub)"><IconButton :label="label" :icon="subIcon" read-only no-tab /><span>{{ label }}</span></a></template></div></template>
+    <template v-for="[key,icon] in visibleNav" :key="key"><a :href="'#/'+key" class="nav-item" :aria-label="t(key)" :class="{active:page===key}" :aria-current="page===key&&key!=='about'?'page':undefined" @click.prevent="navigate(key)"><IconButton :label="key" :icon="icon" read-only no-tab /><span>{{ t(key) }}</span></a>
+    </template>
    </nav>
    <span class="sidebar-version">{{ t('version') }}</span>
   </aside>
@@ -134,17 +126,17 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
     <section v-else-if="rows.length" class="cards-grid" :class="{'single-column':single}" :aria-label="title">
      <article v-for="item in rows" :key="item.id" class="card" :data-edit="page==='subs'||null" draggable="true" @dragstart="dragIndex=currentSource.indexOf(item)" @dragover.prevent @drop.prevent="reorder(dragIndex,currentSource.indexOf(item))" :class="{'card-disabled':disabled}">
       <div class="card-head">
-       <div class="file-symbol" :class="['shares','sync'].includes(page)?'':'type-'+item.type"><IconButton :label="labelForIcon(item.type)" :icon="page==='files'?fileIcons[item.type]:page==='shares'?'faLink':page==='sync'?'faGlobe':item.type==='collection'?'faLayerGroup':item.type==='remote'?'faGlobe':'faFileLines'" read-only /></div>
+       <div class="file-symbol" :class="page==='shares'?'':'type-'+item.type"><IconButton :label="labelForIcon(item.type)" :icon="page==='files'?fileIcons[item.type]:page==='shares'?'faLink':item.type==='collection'?'faLayerGroup':item.type==='remote'?'faGlobe':'faFileLines'" read-only /></div>
        <h2><button class="name-button" :disabled="disabled" @click="page==='shares'?shareDetails(item):page==='subs'?perform('subEdit',item):show('preview',item)">{{ item.displayName||t(item.name) }}</button></h2>
        <div class="card-actions">
-        <label v-if="page==='sync'" class="item-selection"><input type="checkbox" v-model="item.upload" aria-label="启用此同步产物"/></label><RefreshSplit v-if="page==='subs'" :item="item" :busy="updating===item.id" :disabled="disabled" @refresh="refreshSub(item)" @update="patch=>Object.assign(item,patch)" /><IconButton v-for="action in cardActions(item)" :key="action.label" :class="{'card-secondary':!action.primary}" :label="action.label" :icon="action.icon" :danger="action.danger" :disabled="action.disabled" @activate="action.run()" /><CardMenu class="card-more" :items="cardActions(item).filter(action=>!action.primary)" @select="action=>action.run()" />
+        <RefreshSplit v-if="page==='subs'" :item="item" :busy="updating===item.id" :disabled="disabled" @refresh="refreshSub(item)" @update="patch=>Object.assign(item,patch)" /><IconButton v-for="action in cardActions(item)" :key="action.label" :class="{'card-secondary':!action.primary}" :label="action.label" :icon="action.icon" :danger="action.danger" :disabled="action.disabled" @activate="action.run()" /><CardMenu class="card-more" :items="cardActions(item).filter(action=>!action.primary)" @select="action=>action.run()" />
        </div>
       </div>
      </article>
     </section>
     <section v-else class="state-panel"><h2>{{ t('noSearch') }}</h2><p>{{ t('noSearchBody') }}</p></section>
    </template>
-   <SettingsView v-else-if="page==='my'" :active="settingsPanel" :cards="settingsNav" :narrow="narrow" @select="openSetting" @back="openSetting('')" @open-logs="show('logs')" @change="settingsChanged" @navigate="navigate" />
+   <AboutView v-else-if="page==='about'" />
    <section v-else-if="page==='help'" class="help-page">
     <p class="help-note">{{ t('helpProposal') }}</p>
     <div class="help-head"><span>{{ t('context') }}</span><span>{{ t('action') }}</span><span>{{ t('explanation') }}</span></div>
@@ -153,24 +145,24 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
    <section v-else class="notes-page"><p class="lead">{{ t('noteLead') }}</p><article v-for="[heading,body] in [['coverage','coverageBody'],['facts','factsBody'],['proposals','proposalBody'],['review','reviewBody']]" :key="heading"><h2>{{ t(heading) }}</h2><p>{{ t(body) }}</p></article></section>
   </main>
  </div>
- <nav class="mobile-nav" :aria-label="t('app')"><a v-for="[key,icon] in visibleNav" :key="key" :href="'#/'+(key==='my'?'settings':key)" :class="{active:page===key}" @click.prevent="navigate(key)"><FontAwesomeIcon :icon="icons[icon]" aria-hidden="true" /><span>{{ t(key) }}</span></a></nav>
+ <nav class="mobile-nav" :aria-label="t('app')"><a v-for="[key,icon] in visibleNav" :key="key" :href="'#/'+key" :class="{active:page===key}" @click.prevent="navigate(key)"><FontAwesomeIcon :icon="icons[icon]" aria-hidden="true" /><span>{{ t(key) }}</span></a></nav>
  <div v-if="toast" class="toast" role="status"><FontAwesomeIcon :icon="icons.faCheck" aria-hidden="true" />{{ toast }}</div>
- <dialog ref="dialog" aria-labelledby="resource-dialog-title" :class="{'wide-dialog':dialogKind==='preview'||dialogKind==='logs'}" @close="dialogKind=''" @click="event=>event.target===dialog&&close()">
+ <dialog ref="dialog" aria-labelledby="resource-dialog-title" :class="{'wide-dialog':dialogKind==='preview'}" @close="dialogKind=''" @click="event=>event.target===dialog&&close()">
   <div v-if="toast" class="dialog-toast" role="status">{{ toast }}</div>
   <div class="dialog-heading"><div><p v-if="activeItem&&dialogKind!=='sub'" class="eyebrow">{{ t(activeItem.name) }}</p><h2 id="resource-dialog-title" :class="{'sr-only':dialogKind==='sub'}">{{ t(dialogTitle) }}</h2></div><IconButton label="close" icon="faXmark" @activate="close" /></div>
   <button v-if="returnEditor" class="button" @click="resumeEditor">返回编辑，保留草稿</button>
   <section v-if="dialogKind==='listTools'" class="list-management">
-<div class="list-extras"><label class="sr-only" for="type-filter">按类型筛选</label><select id="type-filter" v-model="typeFilter"><option value="">按类型筛选</option><option v-for="type in listTypes" :key="type" :value="type">{{page==='files'?fileKinds[type]:kindName(type)}}</option></select><label class="sr-only" for="tag-filter">按标签筛选</label><select id="tag-filter" v-model="tagFilter"><option value="">按标签筛选</option><option v-for="tag in listTags" :key="tag" :value="tag">{{tag}}</option></select><IconButton label="导入 JSON 配置" icon="faFileImport" @activate="importInput.click()"/><IconButton v-if="page==='shares'" label="选择已过期分享" icon="faFilter" @activate="selectedIds=rows.filter(item=>item.expiresAt&&new Date(item.expiresAt)<new Date()).map(item=>item.id)"/><IconButton label="选择当前筛选结果" icon="faCheckDouble" @activate="selectedIds=selectedIds.length?[]:rows.map(item=>item.id)"/><div class="bulk-actions"><span v-if="selectedIds.length" class="field-note">已选 {{selectedIds.length}}</span><IconButton v-if="selectedIds.length" label="导出所选配置" icon="faFileExport" @activate="bulk('export')"/><IconButton v-if="selectedIds.length" label="删除所选条目" icon="faTrashCan" danger @activate="bulk('delete')"/><template v-if="page==='sync'"><IconButton label="上传所有同步产物" icon="faCloudArrowUp" @activate="notify('演示：未请求远端批量上传')"/><IconButton label="下载所有同步产物" icon="faDownload" @activate="notify('演示：未请求远端批量下载')"/><label class="field-note">全局定时<input v-model="globalCron" aria-label="全局定时表达式" placeholder="0 0 * * *"/></label></template></div></div>
+<div class="list-extras"><label class="sr-only" for="type-filter">按类型筛选</label><select id="type-filter" v-model="typeFilter"><option value="">按类型筛选</option><option v-for="type in listTypes" :key="type" :value="type">{{page==='files'?fileKinds[type]:kindName(type)}}</option></select><label class="sr-only" for="tag-filter">按标签筛选</label><select id="tag-filter" v-model="tagFilter"><option value="">按标签筛选</option><option v-for="tag in listTags" :key="tag" :value="tag">{{tag}}</option></select><IconButton label="导入 JSON 配置" icon="faFileImport" @activate="importInput.click()"/><IconButton v-if="page==='shares'" label="选择已过期分享" icon="faFilter" @activate="selectedIds=rows.filter(item=>item.expiresAt&&new Date(item.expiresAt)<new Date()).map(item=>item.id)"/><IconButton label="选择当前筛选结果" icon="faCheckDouble" @activate="selectedIds=selectedIds.length?[]:rows.map(item=>item.id)"/><div class="bulk-actions"><span v-if="selectedIds.length" class="field-note">已选 {{selectedIds.length}}</span><IconButton v-if="selectedIds.length" label="导出所选配置" icon="faFileExport" @activate="bulk('export')"/><IconButton v-if="selectedIds.length" label="删除所选条目" icon="faTrashCan" danger @activate="bulk('delete')"/></div></div>
    <div class="management-results"><article v-for="item in rows" :key="item.id" class="management-item"><label class="item-selection"><input v-model="selectedIds" type="checkbox" :value="item.id" :aria-label="'选择 '+t(item.name)"/><span>{{item.displayName||t(item.name)}}<small v-if="item.tag">{{item.tag}}</small></span></label><div class="card-actions"><IconButton v-if="page==='subs'" label="查看流量详情" icon="faCircleInfo" @activate="show('flow',item)"/><IconButton label="preview" icon="faEye" @activate="show('preview',item)"/><IconButton v-if="['subs','files'].includes(page)" label="duplicate" icon="faPaste" :disabled="disabled" @activate="perform('duplicate',item)"/><IconButton label="export" icon="faFileExport" @activate="perform('export',item)"/><IconButton label="delete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('delete',item)"/></div></article></div>
    <footer class="dialog-actions"><button v-if="typeFilter||tagFilter" type="button" class="button" @click="typeFilter='';tagFilter=''">清除筛选</button><button type="button" class="button primary" @click="close">完成</button></footer>
   </section>
   <section v-else-if="dialogKind==='shareDetails'" class="share-details"><p class="field-note">示例分享链接，不连接后端。</p><img :src="qr" alt="示例分享链接二维码" width="220" height="220"/><label>分享地址<input :value="shareLink" readonly/></label><button class="button" @click="copyLink(activeItem,'shareCopy')">复制链接</button><button class="button primary" @click="show('share',activeItem)">编辑分享</button></section>
   <section v-else-if="dialogKind==='flow'" class="form-stack"><p class="field-note">以下为示例流量，未请求机场订阅。</p><dl><dt>已上传</dt><dd>1.2 GB</dd><dt>已下载</dt><dd>12.8 GB</dd><dt>总额度</dt><dd>100 GB</dd><dt>到期时间</dt><dd>2026-12-31</dd></dl><a class="card-link" href="https://example.invalid" target="_blank" rel="noopener">订阅官网 ↗</a></section>
   <SubQrPanel v-else-if="dialogKind==='qr'" :item="activeItem" @notice="notify" />
-  <ResourcePreview v-else-if="dialogKind==='preview'" :item="activeItem" :kind="page==='subs'?'sub':'file'" @notice="notify" @open-logs="show('logs')" @refresh="notify('演示：处理结果使用示例数据')" />
-  <LogsPanel v-else-if="dialogKind==='logs'" @notice="notify" />
+  <ResourcePreview v-else-if="dialogKind==='preview'" :item="activeItem" :kind="page==='subs'?'sub':'file'" @notice="notify" @refresh="notify('演示：处理结果使用示例数据')" />
+
   <template v-else-if="dialogKind==='delete'"><p class="dialog-copy">删除 {{ activeItem ? t(activeItem.name) : '所选条目' }}？{{ t('deleteBody') }}</p><footer class="dialog-actions"><button class="button" @click="close">{{ t('cancel') }}</button><button class="button danger-button" @click="remove">{{ t('deleteTitle') }}</button></footer></template>
-  <ResourceEditor v-else-if="['sub','editor','sync','share'].includes(dialogKind)" :key="dialogKind+'-'+(activeItem?.id||'new')" :kind="dialogKind" :item="activeItem?{...activeItem,name:t(activeItem.name)}:null" :sources="allSources" @save="saveResource" @cancel="close" @logs="childPanel('logs',$event)" @preview="childPanel('preview',$event)" />
+  <ResourceEditor v-else-if="['sub','editor','share'].includes(dialogKind)" :key="dialogKind+'-'+(activeItem?.id||'new')" :kind="dialogKind" :item="activeItem?{...activeItem,name:t(activeItem.name)}:null" :sources="allSources" @save="saveResource" @cancel="close" @preview="childPanel('preview',$event)" />
   <p v-else class="field-note">后端连接请到设置中的后端管理修改。</p>
  </dialog>
 </template>

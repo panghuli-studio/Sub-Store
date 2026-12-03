@@ -18,7 +18,7 @@ import { computed } from 'vue';
 import { useSettingsStore } from '@/store/settings';
 import { createGithubProxyUrlRewriter } from '@/utils/githubProxy';
 const props = defineProps<{
-  variant: 'sub' | 'file' | 'artifact'; title: string; icon?: string | null; iconFit?: string;
+  variant: 'sub' | 'file'; title: string; icon?: string | null; iconFit?: string;
   iconGray?: boolean; symbolTone?: 'group' | 'blue'; placeholderIcon: string; placeholderLabel: string;
   titleDisabled?: boolean; openOnCardClick?: boolean;
 }>();

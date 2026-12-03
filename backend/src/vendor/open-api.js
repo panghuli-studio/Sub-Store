@@ -1,5 +1,4 @@
 /* eslint-disable no-undef */
-import { installConsoleLogCapture } from '@/utils/debug-logs';
 import getFs from '@/runtime/fs';
 
 const isQX = typeof $task !== 'undefined';
@@ -94,7 +93,6 @@ export class OpenAPI {
             }
         })();
         this.initCache();
-        installConsoleLogCapture(this);
 
         const delay = (t, v) =>
             new Promise(function (resolve) {

@@ -31,14 +31,7 @@
         </label>
       </div>
       <div class="preview-option-item">
-        <input
-          type="checkbox"
-          id="displayPreviewInWebPage"
-          name="displayPreviewInWebPage"
-          :checked="appearanceSetting.displayPreviewInWebPage"
-          @change="setDisplayPreviewInWebPage"
-        >
-        <label for="displayPreviewInWebPage">{{ displayPreviewInWebPageLabel }}</label>
+
       </div>
     </div>
     <ul class="preview-list">
@@ -188,20 +181,6 @@
   watch(noFlow, (value) => {
     setLocalStorageBoolean(PREVIEW_NO_FLOW_KEY, value);
   });
-  const setDisplayPreviewInWebPage = async (event: Event) => {
-    const input = event.target as HTMLInputElement;
-    try {
-      await changeAppearanceSetting({
-        appearanceSetting: {
-          displayPreviewInWebPage: input.checked,
-        },
-      });
-    } catch (e) {
-      console.error(e);
-    } finally {
-      input.checked = appearanceSetting.value.displayPreviewInWebPage;
-    }
-  };
   const buildUrlWithQuery = (url: string, query: Record<string, string | boolean>): string => {
     if (!url) {
       return '';
@@ -210,11 +189,11 @@
       .filter(([_, value]) => value !== undefined && value !== null)
       .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
       .join('&');
-      
+
     if (!queryString) {
       return url;
     }
-    
+
     const hasQueryParams = url.includes('?');
     return `${url}${hasQueryParams ? '&' : '?'}${queryString}`;
   };
@@ -239,7 +218,7 @@
     } else {
       previewUrl = `${host.value}/download/${
         type === "sub" ? "" : "collection/"
-        }${encodeURIComponent(name)}${Object.keys(query).length > 0 ? `?${Object.entries(query).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&')}` : ''}`; 
+        }${encodeURIComponent(name)}${Object.keys(query).length > 0 ? `?${Object.entries(query).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&')}` : ''}`;
     }
     if (!preview) {
       return previewUrl;

@@ -6,7 +6,7 @@ import {
 } from '@/utils/database';
 import { getCreateItemPosition } from '@/utils/create-item-position';
 import { getFlowHeaders, normalizeFlowHeader } from '@/utils/flow';
-import { FILES_KEY, ARTIFACTS_KEY } from '@/constants';
+import { FILES_KEY } from '@/constants';
 import { failed, success } from '@/restful/response';
 import $ from '@/core/app';
 import {
@@ -14,7 +14,7 @@ import {
     ResourceNotFoundError,
     InternalServerError,
 } from '@/restful/errors';
-import { produceArtifact } from '@/restful/sync';
+import { produceArtifact } from '@/utils/produce-artifact';
 import { rejectUnsupportedDeleteMode } from '@/restful/delete-mode';
 import { formatDateTime } from '@/utils';
 import { applyResponseTransformers } from '@/restful/response-transformer';
@@ -484,19 +484,6 @@ function updateFile(req, res) {
         normalizeEditorLanguageConfig(newFile);
         $.info(`正在更新文件：${name}...`);
 
-        if (name !== newFile.name) {
-            // update all artifacts referring this collection
-            const allArtifacts = $.read(ARTIFACTS_KEY) || [];
-            for (const artifact of allArtifacts) {
-                if (
-                    artifact.type === 'file' &&
-                    artifact.source === oldFile.name
-                ) {
-                    artifact.source = newFile.name;
-                }
-            }
-            $.write(allArtifacts, ARTIFACTS_KEY);
-        }
 
         updateByName(allFiles, name, newFile);
         $.write(allFiles, FILES_KEY);

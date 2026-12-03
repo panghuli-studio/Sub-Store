@@ -128,14 +128,6 @@ test("reloading with an expired session reaches the login page", async ({
   await expect(page).toHaveURL(loginOrigin + "/login");
 });
 
-test("a session expiring while the app is open reaches the login page", async ({
-  page,
-}) => {
-  await openApp(page);
-  expired = "everywhere";
-  await navigateInApp(page, "/logs");
-  await expect(page).toHaveURL(loginOrigin + "/login");
-});
 
 test("the application shell is still served offline after a login redirect", async ({
   page,

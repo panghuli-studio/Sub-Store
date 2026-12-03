@@ -25,15 +25,6 @@
           </div>
           <h1 class="preview-popup-title">{{ $t(`comparePage.title`) }}</h1>
           <div class="btn-groups preview-trailing">
-            <button v-tooltip="{content: t('logsPage.floating.open')}"
-              type="button"
-              class="btn logs"
-              :aria-label="t('logsPage.floating.open')"
-              :title="t('logsPage.floating.open')"
-              @click.stop="openLogsOverlay"
-            >
-              <font-awesome-icon v-tooltip="{content: t('logsPage.floating.open')}" icon="fa-solid fa-file-lines" />
-            </button>
           </div>
         </template>
       </header>
@@ -72,13 +63,11 @@ import { computed, ref, watch, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import { copyText } from "@/utils/clipboard";
 import { useAppNotifyStore } from "@/store/appNotify";
-import { useLogsOverlayStore } from "@/store/logsOverlay";
 import cmView from "@/views/editCode/cmView.vue";
 import { useCodeStore } from "@/store/codeStore";
 import { useRoute } from 'vue-router';
 
 const cmStore = useCodeStore();
-const logsOverlayStore = useLogsOverlayStore();
 const { showNotify } = useAppNotifyStore();
 
 const { t } = useI18n();
@@ -329,9 +318,6 @@ watch(() => props.previewData?.processed, (val) => {
  
 const clickClose = () => {
   emit("closePreview");
-};
-const openLogsOverlay = () => {
-  logsOverlayStore.open();
 };
 const copyUrl = async () => {
   try {

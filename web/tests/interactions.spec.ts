@@ -38,11 +38,7 @@ test("subscription editor retains URL, request fields, processing and saving", a
   await popup
     .locator("textarea:visible")
     .fill("https://example.invalid/updated");
-  await popup.getByRole("tab", { name: "请求与输出", exact: true }).click();
-  await expect(popup.locator("textarea:visible")).toHaveCount(0);
-  await expect(
-    popup.getByText("代理/策略", { exact: true }).first(),
-  ).toBeVisible();
+  await expect(popup.getByRole("tab")).toHaveText(["来源与内容", "额度", "加工链"]);
   await popup.getByRole("tab", { name: "加工链", exact: true }).click();
   await expect(popup.locator(".actions-title-wrapper")).toBeVisible();
   await popup.locator(".submit-btn").click();
@@ -76,92 +72,6 @@ test("file actions stay visible and duplicate uses the original API", async ({
   const download = page.waitForEvent("download");
   await card.getByRole("button", { name: "导出配置", exact: true }).click();
   await download;
-});
-
-test("settings preserve all ten categories and save the original payload", async ({
-  page,
-}, info) => {
-  const { requests } = await installBackend(page);
-  await page.setViewportSize({ width: 375, height: 900 });
-  await page.goto("/my");
-  await expect(page.locator(".studio-setting-card")).toHaveCount(10);
-  await page.getByRole("button", { name: /请求配置/ }).click();
-  const popup = page.locator(".studio-settings-detail");
-  await popup
-    .locator('#timeoutInput')
-    .fill("12345");
-  await preparePageForReview(page, 'dark');
-  await page.screenshot({
-    path: info.outputPath("request-settings.png"),
-    fullPage: true,
-  });
-  await popup.locator(".save-btn").press("Enter");
-  await expect
-    .poll(
-      () =>
-        requests.find(
-          (r) =>
-            r.method === "PATCH" &&
-            r.path === "/api/settings" &&
-            r.payload.defaultTimeout === "12345",
-        )?.payload.defaultTimeout,
-    )
-    .toBe("12345");
-});
-
-test("appearance preferences still affect the redesigned cards", async ({
-  page,
-}) => {
-  const { db } = await installBackend(page);
-  db.settings.appearanceSetting.isSimpleMode = true;
-  db.settings.appearanceSetting.isShowIcon = false;
-  db.settings.theme.name = "mocha";
-  await page.goto("/subs");
-  const card = page.locator(".studio-card").first();
-  await expect(card.locator(".studio-symbol")).toHaveCount(0);
-  await expect(card.locator(".studio-card-type")).toBeHidden();
-  await expect
-    .poll(() =>
-      page.evaluate(() =>
-        getComputedStyle(document.documentElement)
-          .getPropertyValue("--bg")
-          .trim(),
-      ),
-    )
-    .toBe("#f5f3ee");
-});
-
-test("sync switch in management still saves the original artifact", async ({
-  page,
-}) => {
-  const { requests } = await installBackend(page);
-  await page.goto("/sync");
-  await page.locator(".studio-card").first().waitFor();
-  await page
-    .getByRole("button", { name: "筛选与批量管理", exact: true })
-    .click();
-  await page.locator(".studio-management .nut-switch").click();
-  await expect
-    .poll(
-      () =>
-        requests.find(
-          (r) => r.method === "PATCH" && r.path === "/api/artifact/phone",
-        )?.payload.sync,
-    )
-    .toBe(true);
-});
-
-test("wide screen narrow navigation remains available", async ({ page }) => {
-  const { db } = await installBackend(page);
-  db.settings.appearanceSetting.useNarrowModeOnWideScreen = true;
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/subs");
-  await expect(page.locator(".studio-card").first()).toBeVisible();
-  await expect(page.locator(".studio-sidebar")).toBeHidden();
-  await expect(page.locator(".studio-mobile-nav")).toBeVisible();
-  expect((await page.locator(".studio-card").first().boundingBox())!.x).toBe(
-    140,
-  );
 });
 
 

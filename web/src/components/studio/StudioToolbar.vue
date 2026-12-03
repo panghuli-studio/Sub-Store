@@ -17,7 +17,6 @@
                 {
                   '/subs': 'studio.groupSub',
                   '/files': 'studio.groupFile',
-                  '/sync': 'studio.groupArtifact',
                 }[activePath],
               )
             : '')
@@ -188,7 +187,7 @@ function clearFilters() {
 }
 function add() {
   methods.invokeMethod(
-    { "/subs": "addSub", "/files": "addFile", "/sync": "addSync" }[route.path],
+    { "/subs": "addSub", "/files": "addFile" }[route.path],
     {},
   );
 }

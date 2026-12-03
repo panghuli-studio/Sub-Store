@@ -3,242 +3,64 @@ import AxeBuilder from "@axe-core/playwright";
 import { installBackend } from "./fixtures";
 import { preparePageForReview } from "./pageReady";
 
-for (const width of [375, 1280])
-  for (const theme of ["light", "dark"]) {
-    test(`inline settings navigation and saving ${width} ${theme}`, async ({
-      page,
-    }, info) => {
-      await page.setViewportSize({ width, height: 812 });
-      const { requests, db } = await installBackend(page, theme);
-      const errors: string[] = [];
-      page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto("/settings");
-      await preparePageForReview(page, theme);
-      if (width === 375) {
-        await expect(page.locator(".studio-setting-card")).toHaveCount(10);
-        await expect(page.locator(".studio-setting-card").first()).toHaveCSS(
-          "height",
-          "56px",
-        );
-        await expect(
-          page.locator(".studio-setting-card strong").first(),
-        ).toHaveCSS("font-size", "15px");
-        await expect(
-          page.locator(".studio-setting-card strong").first(),
-        ).toHaveCSS("font-weight", "500");
-        await page
-          .locator(".studio-setting-card")
-          .filter({ hasText: "请求配置" })
-          .click();
-      } else {
-        await expect(page.locator("#settings-detail-title")).toHaveText(
-          "GitHub 配置",
-        );
-        await expect(page.locator(".studio-setting-card")).toHaveCount(0);
-        await page
-          .locator(".studio-settings-subnav")
-          .getByRole("link", { name: "请求配置", exact: true })
-          .click();
-      }
-      await expect(page).toHaveURL(/\/settings\/requests$/);
-      await expect(page.locator(".studio-route-dialog")).toHaveCount(0);
-      const timeout = page.locator("#timeoutInput");
-      await timeout.fill("12345");
-      await page.locator(".cancel-btn").click();
-      await expect(timeout).toHaveValue("10000");
-      expect(requests.filter((r) => r.method === "PATCH")).toHaveLength(0);
-      await timeout.fill("12345");
-      await page.locator(".save-btn").click();
-      await expect.poll(() => db.settings.defaultTimeout).toBe("12345");
-      await expect(page).toHaveURL(/\/settings\/requests$/);
-      await page.reload();
-      await expect(timeout).toHaveValue("12345");
-      await preparePageForReview(page, theme);
-      await page.screenshot({
-        path: info.outputPath(`request-${width}-${theme}.png`),
-        fullPage: true,
-      });
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      ).toBe(true);
-      const axe = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-        .analyze();
-      expect(axe.violations).toEqual([]);
-      if (width === 375) {
-        await page
-          .locator(".studio-settings-heading")
-          .getByRole("button")
-          .click();
-        await expect(page).toHaveURL(/\/settings$/);
-        await expect(page.locator(".studio-setting-card")).toHaveCount(10);
-        await expect(page.locator('[data-group="requests"]')).toBeFocused();
-      } else {
-        await page
-          .locator(".studio-settings-subnav")
-          .getByRole("link", { name: "缓存配置", exact: true })
-          .click();
-        await page.goBack();
-        await expect(page.locator("#settings-detail-title")).toHaveText(
-          "请求配置",
-        );
-        await page.goForward();
-        await expect(page.locator("#settings-detail-title")).toHaveText(
-          "缓存配置",
-        );
-        await page.reload();
-        await expect(page.locator("#settings-detail-title")).toHaveText(
-          "缓存配置",
-        );
-      }
-      expect(errors).toEqual([]);
-    });
+for (const width of [375, 1280]) {
+  test(`standalone about replaces settings at ${width}`, async ({page}, info) => {
+    await installBackend(page, "light");
+    await page.setViewportSize({width,height:900});
+    await page.goto("/subs");
+    const navigation=page.locator(width===375?".studio-mobile-nav":".studio-sidebar");
+    await expect(navigation.getByRole("link",{name:"设置",exact:true})).toHaveCount(0);
+    await navigation.getByRole("link",{name:"关于",exact:true}).click();
+    await expect(page).toHaveURL(/\/about$/);
+    await preparePageForReview(page,"dark");
+    await expect(page.getByRole("combobox")).toHaveCount(0);
+    await expect(page.locator(".studio-about-features")).toContainText("订阅与组合");
+    await expect(page.locator(".studio-about-content")).not.toContainText(/Gist|GitLab|Telegram|备份|日志/);
+    await expect(page.getByRole("link",{name:"源码与问题反馈",exact:false})).toHaveAttribute("href","https://github.com/panghuli-studio/Sub-Store");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    expect((await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa","wcag22aa"]).analyze()).violations).toEqual([]);
+    await page.screenshot({path:info.outputPath(`about-${width}.png`),fullPage:true});
+  });
+}
+
+test("saved themes, OS changes and stored foreign language do not change the approved UI",async ({page})=>{
+  await installBackend(page,"light");
+  await page.addInitScript(()=>localStorage.setItem("locale","ru"));
+  await page.emulateMedia({colorScheme:"light"});
+  await page.goto("/about");
+  await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
+  await expect(page.locator("#about-title")).toHaveText("关于");
+  await page.emulateMedia({colorScheme:"dark"});
+  await page.emulateMedia({colorScheme:"light"});
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
+  await expect(page.locator("#about-title")).toHaveText("关于");
+});
+
+for(const kind of ["subs","collections","files"]) {
+ test(`simplified ${kind} editor preserves hidden metadata and request options`,async ({page})=>{
+  const {db,requests}=await installBackend(page);
+  const resource=kind==="subs"?db.subs[0]:kind==="collections"?db.collections[0]:db.files[0];
+  const preserved={displayName:resource.displayName,remark:"Keep hidden remark",tag:["Keep tag"],icon:"https://example.invalid/icon.png",isIconColor:false,iconFit:"cover",ua:"Keep-UA",proxy:"http://127.0.0.1:9999",noCache:true,mergeSources:"remoteFirst","age-public-key":"age1test",ignoreFailedRemoteSub:"quiet",ignoreFailedRemoteFile:"quiet",passThroughUA:true,noFlow:true,firstSubFlow:false};
+  Object.assign(resource,preserved);
+  if(kind==="files")resource.sourceType="local";
+  if(kind==="subs")resource.process=[{type:"Quick Setting Operator",args:{udp:"ENABLED",scert:"DISABLED"}}];
+  await page.goto(`/edit/${kind}/${encodeURIComponent(resource.name)}`);
+  const editor=page.locator(".studio-route-dialog");
+  await expect(editor.getByRole("tab",{name:/显示信息|请求与输出/})).toHaveCount(0);
+  await expect(editor.locator(".studio-editor-name input")).toHaveValue(resource.name);
+  if(kind==="subs") await editor.locator("textarea:visible").fill("https://example.invalid/new");
+  await editor.locator(".submit-btn").click();
+  const apiPath=`/api/${kind==="subs"?"sub":kind==="collections"?"collection":"file"}/${resource.name}`;
+  await expect.poll(()=>requests.find(r=>r.method==="PATCH"&&decodeURIComponent(r.path)===apiPath)?.payload).toBeTruthy();
+  const payload=requests.find(r=>r.method==="PATCH"&&decodeURIComponent(r.path)===apiPath)!.payload;
+  for(const key of ["displayName","remark","tag","icon","isIconColor","iconFit","ua","proxy","mergeSources","age-public-key"])
+    if(kind!=="collections"||!["ua","mergeSources"].includes(key)) expect(payload[key],key).toEqual(preserved[key]);
+  if(kind==="subs") {
+    expect(payload.process.find(p=>p.type==="Quick Setting Operator").args).toEqual({udp:"ENABLED",scert:"DISABLED"});
+    expect(payload.passThroughUA).toBe(true);
+    expect(payload.ignoreFailedRemoteSub).toBe("quiet");
   }
-
-test("logs stay on the settings route and legacy links enter inline groups", async ({
-  page,
-}) => {
-  await installBackend(page);
-  await page.goto("/my?tab=cache");
-  await expect(page.locator("#settings-detail-title")).toHaveText("缓存配置");
-  await page.goto("/settings/more");
-  await expect(page).toHaveURL(/\/settings\/appearance$/);
-  await expect(page.locator(".studio-appearance-form")).toBeVisible();
-  await page
-    .locator(".studio-settings-subnav")
-    .getByRole("button", { name: "Sub-Store 日志", exact: true })
-    .click();
-  await expect(page.locator(".logs-overlay-panel")).toBeVisible();
-  await expect(page).toHaveURL(/\/settings\/appearance$/);
-});
-
-test("appearance settings keep changes as a draft until save", async ({
-  page,
-}) => {
-  const { requests, db } = await installBackend(page);
-  await page.goto("/settings/appearance");
-  const toggle = page.locator("#appearance-useNarrowModeOnWideScreen");
-  const before = db.settings.appearanceSetting.useNarrowModeOnWideScreen;
-  await toggle.click();
-  expect(requests.filter((r) => r.method === "PATCH")).toHaveLength(0);
-  await page.locator(".cancel-btn").click();
-  expect(db.settings.appearanceSetting.useNarrowModeOnWideScreen).toBe(before);
-  await toggle.click();
-  await page.locator(".save-btn").click();
-  await expect
-    .poll(() => db.settings.appearanceSetting.useNarrowModeOnWideScreen)
-    .toBe(true);
-});
-
-for (const width of [375, 1280])
-  for (const theme of ["light", "dark"]) {
-    test(`all settings groups remain usable ${width} ${theme}`, async ({
-      page,
-    }, info) => {
-      test.setTimeout(120000);
-      await page.setViewportSize({ width, height: 812 });
-      await installBackend(page, theme);
-      const errors: string[] = [];
-      page.on("pageerror", (error) => errors.push(error.message));
-      for (const group of [
-        "github",
-        "requests",
-        "cache",
-        "frontend",
-        "appearance",
-        "backends",
-        "backup",
-        "language",
-        "about",
-      ]) {
-        await page.goto("/settings/" + group);
-        await preparePageForReview(page, theme);
-        await expect(page.locator("#settings-detail-title")).toBeVisible();
-        await expect(page.locator(".studio-route-dialog")).toHaveCount(0);
-        expect(
-          await page.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth,
-          ),
-        ).toBe(true);
-        await page.screenshot({
-          path: info.outputPath(`${group}-${width}-${theme}.png`),
-          fullPage: true,
-        });
-        const axe = await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-          .analyze();
-        expect(axe.violations, group).toEqual([]);
-      }
-      expect(errors).toEqual([]);
-    });
-  }
-
-test("backend forms check real endpoints, save edits and cancel without changing storage", async ({
-  page,
-}) => {
-  await installBackend(page);
-  await page.goto("/settings/backends");
-  await page.getByRole("button", { name: "新建后端", exact: true }).click();
-  await page.locator("#backend-name").fill("test-backend");
-  await page.locator("#backend-url").fill("http://127.0.0.1:4402");
-  await page.getByRole("button", { name: "检查连接", exact: true }).click();
-  await expect(page.getByRole("status")).toBeVisible();
-  await page.locator(".save-btn").click();
-  await expect(
-    page
-      .locator(".studio-settings-backend")
-      .filter({ hasText: "test-backend" }),
-  ).toBeVisible();
-  await page
-    .locator(".studio-settings-backend")
-    .filter({ hasText: "test-backend" })
-    .getByRole("button", { name: "编辑配置", exact: true })
-    .click();
-  await page.locator("#backend-name").fill("discarded-name");
-  await page.locator(".cancel-btn").click();
-  await expect(
-    page
-      .locator(".studio-settings-backend")
-      .filter({ hasText: "discarded-name" }),
-  ).toHaveCount(0);
-  await page
-    .locator(".studio-settings-backend")
-    .filter({ hasText: "test-backend" })
-    .getByRole("button", { name: "编辑配置", exact: true })
-    .click();
-  await page.locator("#backend-url").fill("http://localhost:4402");
-  await page.locator(".save-btn").click();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          JSON.parse(localStorage.getItem("hostAPI") || "{}").apis?.find(
-            (api) => api.name === "test-backend",
-          )?.url,
-      ),
-    )
-    .toBe("http://localhost:4402");
-});
-
-test("appearance drafts start with the loaded backend settings", async ({
-  page,
-}) => {
-  const { db } = await installBackend(page);
-  db.settings.theme.auto = false;
-  db.settings.appearanceSetting.isShowIcon = false;
-  await page.goto("/settings/appearance");
-  await expect(page.locator("main.studio-page")).toHaveAttribute(
-    "aria-busy",
-    "false",
-  );
-  await expect(page.locator("#appearance-theme-auto")).toHaveAttribute(
-    "aria-checked",
-    "false",
-  );
-  await expect(page.locator("#appearance-isShowIcon")).toHaveAttribute(
-    "aria-checked",
-    "false",
-  );
-});
+  if(kind==="collections")expect(payload.firstSubFlow).toBe(false);
+ });
+}

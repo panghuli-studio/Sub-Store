@@ -7,15 +7,13 @@ import { useSubsStore } from '@/store/subs';
 import { useAppNotifyStore } from '@/store/appNotify';
 import { initStores } from '@/utils/initApp';
 import { isDynamicImportFailure, resetPwaCacheAndReload } from '@/utils/pwa';
-import My from '@/views/My.vue';
+import About from '@/views/About.vue';
 import i18n from '@/locales';
 
 import File from '@/views/File.vue';
 import Sub from '@/views/Sub.vue';
-import Sync from '@/views/Sync.vue';
 
 // import editScript from '@/views/editCode/editScript.vue';
-// import themeSetting from '@/views/themeSetting.vue';
 
 import { Dialog, Toast } from '@nutui/nutui';
 import { toRaw } from 'vue';
@@ -83,7 +81,6 @@ declare module 'vue-router' {
     supportsListViewMode?: boolean;
     supportsListSearch?: boolean;
     hideSideBarInWideScreenNarrowMode?: boolean;
-    inlineSettings?: boolean;
   }
 }
 
@@ -137,23 +134,10 @@ const router = createRouter({
           },
         },
         {
-          path: '/sync',
-          component: Sync,
+          path: '/about',
+          component: About,
           meta: {
-            title: 'sync',
-            needTabBar: true,
-            needNavBack: false,
-            supportsListViewMode: true,
-            supportsListSearch: true,
-          },
-        },
-        {
-          path: '/settings/:group(github|requests|request|cache|frontend|frontEnd|appearance|backends|backup|language|about)?',
-          alias: '/my/:group?',
-          component: My,
-          meta: {
-            title: 'my',
-            inlineSettings: true,
+            title: 'aboutUs',
             needTabBar: true,
             needNavBack: false,
           },
@@ -167,16 +151,6 @@ const router = createRouter({
             needNavBack: false,
             supportsListViewMode: true,
             supportsListSearch: true,
-          },
-        },
-        {
-          path: '/logs',
-          component: () => import('@/views/Logs.vue'),
-          meta: {
-            title: 'logs',
-            needTabBar: false,
-            needNavBack: true,
-            hideSideBarInWideScreenNarrowMode: true,
           },
         },
         // {
@@ -216,46 +190,8 @@ const router = createRouter({
           },
         },
         {
-          path: '/edit/sync/:id',
-          component: () => import('@/views/SyncEditor.vue'),
-          meta: {
-            title: 'syncEditor',
-            needTabBar: false,
-            needNavBack: true,
-          },
-        },
-        // {
-        //   path: '/settings/theme',
-        //   component: themeSetting,
-        //   meta: {
-        //     title: 'themeSetting',
-        //     needTabBar: false,
-        //     needNavBack: true,
-        //   },
-        // },
-        {
-          path: '/settings/more',
-          redirect: '/settings/appearance',
-          meta: {
-            title: 'moreSetting',
-            needTabBar: false,
-            needNavBack: true,
-            hideSideBarInWideScreenNarrowMode: true,
-          },
-        },
-        {
-          path: '/settings/api',
-          redirect: '/settings/backends',
-          meta: {
-            title: 'apiSetting',
-            needTabBar: false,
-            needNavBack: true,
-            hideSideBarInWideScreenNarrowMode: true,
-          },
-        },
-        {
           path: '/aboutUs',
-          component: () => import('@/views/settings/AboutUs.vue'),
+          redirect: '/about',
           meta: {
             title: 'aboutUs',
             needTabBar: false,

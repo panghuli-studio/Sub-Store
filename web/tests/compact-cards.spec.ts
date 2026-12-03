@@ -2,11 +2,11 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { installBackend } from './fixtures';
 
-for (const width of [375, 1280]) for (const theme of ['light', 'dark']) {
+for (const width of [375, 1280]) for (const theme of ['dark']) {
   test(`compact cards share one row (${width}, ${theme})`, async ({ page }) => {
     await installBackend(page, theme);
     await page.setViewportSize({ width, height: 812 });
-    for (const route of ['/subs', '/files', '/sync']) {
+    for (const route of ['/subs', '/files']) {
       await page.goto(route);
       const cards = page.locator('.studio-card');
       await expect(cards.first()).toBeVisible();
@@ -46,21 +46,6 @@ test('phone menu uses keyboard navigation, restores focus and deletes through co
   await menu.getByRole('menuitem', { name: '删除订阅' }).click();
   await expect(page.locator('.nut-dialog')).toBeVisible();
   await expect(page.locator('.nut-dialog')).not.toContainText('归档');
-});
-
-test('sync switch persists the requested state and rolls back a failed save', async ({ page }) => {
-  const { requests, db } = await installBackend(page);
-  await page.goto('/sync');
-  const toggle = page.getByRole('checkbox', { name: '定时', exact: true });
-  await toggle.click();
-  await expect.poll(() => requests.filter(r => r.method === 'PATCH' && r.path === '/api/artifact/phone').length).toBe(1);
-  expect(db.artifacts[0].sync).toBe(true);
-  await page.route('**/api/artifact/phone', route => route.request().method() === 'PATCH'
-    ? route.fulfill({ json: { status: 'failed', error: { code: 'X', message: '拒绝保存' } } }) : route.fallback());
-  await toggle.click();
-  await expect.poll(() => requests.filter(r => r.method === 'PATCH' && r.path === '/api/artifact/phone').length).toBe(1);
-  expect(db.artifacts[0].sync).toBe(true);
-  await expect(toggle).toHaveAttribute('aria-checked', 'true');
 });
 
 

@@ -11,8 +11,8 @@ export const registerAppUpdates = (router: Router) => {
     let controller = navigator.serviceWorker.controller;
     let updatePending = false;
     const reloadWhenSafe = () => {
-      // These routes hold unsaved resource or settings drafts.
-      if (!updatePending || /^\/(edit|settings|my)(\/|$)/.test(router.currentRoute.value.path)) return;
+      // Editor routes hold unsaved resource drafts.
+      if (!updatePending || /^\/edit(\/|$)/.test(router.currentRoute.value.path)) return;
       updatePending = false;
       window.location.reload();
     };

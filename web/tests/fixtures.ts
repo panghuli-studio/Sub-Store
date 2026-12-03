@@ -19,15 +19,9 @@ export async function installBackend(page: Page, theme = "dark") {
   });
   const defaults = {
     settings: {
-      syncPlatform: "gist",
-      githubUser: "",
-      gistToken: "",
       defaultTimeout: "10000",
       backendRequestConcurrency: "10",
       backendRequestConcurrencyWaitTime: "0",
-      logsMaxCount: "100",
-      gistUpload: "base64",
-      gistDownloadTokenStrategy: "ask",
       theme: { auto: false, name: theme, dark: "dark", light: "light" },
       appearanceSetting: {
         isSimpleMode: false,
@@ -86,17 +80,6 @@ export async function installBackend(page: Page, theme = "dark") {
         tag: ["普通文件"],
       },
     ],
-    artifacts: [
-      {
-        name: "phone",
-        displayName: "手机配置",
-        type: "file",
-        source: "Stash configuration",
-        platform: "Stash",
-        sync: false,
-        tag: [],
-      },
-    ],
     tokens: [
       {
         type: "file",
@@ -119,26 +102,12 @@ export async function installBackend(page: Page, theme = "dark") {
         tag: ["桌面"],
       },
     ],
-    logs: [
-      {
-        id: "preview-log-1",
-        time: 1795766400000,
-        level: "info",
-        message: "[示例] 已加载完整设置界面",
-      },
-      {
-        id: "preview-log-2",
-        time: 1795766401000,
-        level: "warn",
-        message: "[示例] 当前为隔离预览，不连接真实后端",
-      },
-    ],
   };
 
   const db: any = defaults;
   const requests: any[] = [];
   await page.addInitScript(() => {
-    localStorage.setItem("locale", "zh");
+    if (!localStorage.getItem("locale")) localStorage.setItem("locale", "zh");
     localStorage.setItem("backendConfigured", "true");
   });
   await page.route("**/api/**", async (route) => {
@@ -169,10 +138,7 @@ export async function installBackend(page: Page, theme = "dark") {
           },
         };
       data = db.settings;
-    } else if (path === "/api/logs")
-      data = { logs: db.logs, total: db.logs.length, maxCount: 100 };
-    else if (path === "/api/storage") data = db;
-    else if (path.startsWith("/api/sub/flow/"))
+    } else if (path.startsWith("/api/sub/flow/"))
       data = db.flow?.[decodeURIComponent(path.slice("/api/sub/flow/".length))] ?? { status: "noFlow" };
     else if (path === "/api/subs/flow-preview") data = db.preview ?? {};
     else {
@@ -186,8 +152,6 @@ export async function installBackend(page: Page, theme = "dark") {
         file: "files",
         wholeFiles: "files",
         wholeFile: "files",
-        artifacts: "artifacts",
-        artifact: "artifacts",
         tokens: "tokens",
         token: "tokens",
       };

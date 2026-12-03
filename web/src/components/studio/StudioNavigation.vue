@@ -14,7 +14,7 @@
           class="studio-nav-link"
           :class="{ active: isActive(item.path) }"
           :aria-current="
-            isActive(item.path) && item.path !== '/settings'
+            isActive(item.path)
               ? 'page'
               : undefined
           "
@@ -25,41 +25,7 @@
             aria-hidden="true"
           /><span>{{ t(item.label) }}</span>
         </router-link>
-        <div
-          v-if="item.path === '/settings' && route.meta.inlineSettings"
-          class="studio-settings-subnav"
-        >
-          <template v-for="group in settingsGroups" :key="group.key">
-            <UiButton
-              v-if="group.key === 'logs'"
-              class="studio-nav-link"
-              :aria-label="t('studio.' + group.label)"
-              v-tooltip="{ content: t('studio.' + group.label) }"
-              @click="logs.open()"
-            >
-              <span class="studio-settings-nav-icon"
-                ><font-awesome-icon
-                  :icon="'fa-solid fa-' + group.icon"
-                  aria-hidden="true" /></span
-              ><span>{{ t("studio." + group.label) }}</span>
-            </UiButton>
-            <router-link
-              v-else
-              :to="'/settings/' + group.key"
-              class="studio-nav-link"
-              :class="{ active: activeGroup === group.key }"
-              :aria-current="activeGroup === group.key ? 'page' : undefined"
-              :aria-label="t('studio.' + group.label)"
-              v-tooltip="{ content: t('studio.' + group.label) }"
-            >
-              <span class="studio-settings-nav-icon"
-                ><font-awesome-icon
-                  :icon="'fa-solid fa-' + group.icon"
-                  aria-hidden="true" /></span
-              ><span>{{ t("studio." + group.label) }}</span>
-            </router-link>
-          </template>
-        </div>
+
       </template>
     </nav>
     <small class="studio-version"
@@ -84,11 +50,6 @@
   </nav>
 </template>
 <script setup lang="ts">
-import {
-  settingsGroups,
-  normalizeSettingsGroup,
-} from "@/utils/settingsNavigation";
-import { useLogsOverlayStore } from "@/store/logsOverlay";
 import { version } from "../../../package.json";
 import { useWideScreenNarrowMode } from "@/hooks/useWideScreenNarrowMode";
 import { computed } from "vue";
@@ -99,13 +60,8 @@ const { isWideScreenNarrowModeActive } = useWideScreenNarrowMode();
 const route = useRoute();
 const { t } = useI18n();
 const settings = useSettingsStore();
-const logs = useLogsOverlayStore();
-const activeGroup = computed(
-  () =>
-    normalizeSettingsGroup(route.params.group || route.query.tab) || "github",
-);
 const isActive = (path: string) =>
-  path === "/settings" ? !!route.meta.inlineSettings : route.path === path;
+  route.path === path;
 const navigation = computed(() =>
   [
     { path: "/subs", label: "tabBar.sub", icon: "link" },
@@ -115,13 +71,7 @@ const navigation = computed(() =>
       icon: "layer-group",
       hidden: settings.appearanceSetting.istabBar2,
     },
-    {
-      path: "/sync",
-      label: "tabBar.sync",
-      icon: "arrows-rotate",
-      hidden: settings.appearanceSetting.istabBar,
-    },
-    { path: "/settings", label: "studio.settings", icon: "gear" },
+    { path: "/about", label: "studio.about", icon: "circle-info" },
   ].filter((item) => !item.hidden),
 );
 </script>

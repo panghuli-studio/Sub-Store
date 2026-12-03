@@ -4,7 +4,6 @@ export default {
     singleSub: "Single",
     collectionSub: "Collection",
     file: "File",
-    syncConfig: "Sync Configuration",
     share: "Share",
     unknownType: "Unknown Type",
     unknownSource: "Unknown Source",
@@ -78,12 +77,10 @@ export default {
     pagesTitle: {
       sub: "Subscription",
       file: "File",
-      sync: "Sync",
       my: "My Profile",
       editScript: "Script Edit",
       subEditor: "Subscription Editor",
       fileEditor: "File Editor",
-      syncEditor: "Sync Editor",
       preview: 'Preview',
       logs: "Backend Logs",
       themeSetting: "Theme Setting",
@@ -92,11 +89,6 @@ export default {
       aboutUs: "About Sub-Store",
       notFound: "404 Not Found",
       askWhat: {
-        sync: {
-          title: "What is Sync?",
-          content:
-            "Upload your subscriptions/files to a private Gist, which can be accessed at any time on devices that do not run the Sub-Store (e.g. routers, etc.).",
-        },
         subEditor: {
           title: "Download no subscription?",
           content: "Try replacing UA· Download. The default isQuanX UA",
@@ -110,7 +102,6 @@ export default {
   },
   tabBar: {
     sub: "Subs...",
-    sync: "Sync",
     my: "Profile",
     file: "File",
   },
@@ -244,7 +235,7 @@ export default {
       },
     },
     copyNotify: {
-      succeed: "Link copied successfully\nUse sync to avoid exposing the path",
+      succeed: "Link copied successfully",
       failed: "Failed to copy subscription link!\n{e}",
     },
     copyConfigNotify: {
@@ -300,7 +291,6 @@ export default {
         content: "Content",
         common: "Common",
         actions: "Actions",
-        sync: "Sync",
         expiration: "Expiration",
         display: "Display",
         quota: "Quota",
@@ -818,72 +808,6 @@ export default {
     },
   },
   myPage: {
-    backupForm: {"mode": "Storage mode", "githubNotice": "Configure a GitHub token to use Gist sync."},
-    backendForm: {"switch": "Switch", "add": "Add backend", "name": "Backend name", "url": "Backend URL", "check": "Check connection", "deleteConfirm": "Delete backend {name}?"},
-    appearanceGroups: {"theme": "Theme", "cards": "Cards and icons", "editor": "Editor", "navigation": "Lists and navigation"},
-    appearanceOptions: {"single": "Single column", "dual": "Two columns", "layout": "List layout", "narrowLayout": "List layout with narrow navigation"},
-    settingLabels: {
-      "githubUser": "GitHub username",
-      "gistToken": "GitHub token",
-      "gistAgeSecretKey": "age backup decryption key",
-      "githubApiUrl": "GitHub API URL",
-      "githubApiTimeout": "GitHub API timeout (ms)",
-      "artifactSyncBatchSize": "Sync upload batch size",
-      "githubProxy": "GitHub proxy",
-      "githubProxyRegex": "Proxy URL pattern",
-      "defaultProxy": "Default proxy / policy",
-      "defaultUserAgent": "Default User-Agent",
-      "defaultFlowUserAgent": "Quota User-Agent",
-      "defaultTimeout": "Default request timeout (ms)",
-      "backendRequestConcurrency": "Backend request concurrency",
-      "backendRequestConcurrencyWaitTime": "Backend concurrency delay (ms)",
-      "cacheThreshold": "Cache threshold (KB)",
-      "resourceCacheTtl": "Resource cache (seconds)",
-      "headersCacheTtl": "Header cache (seconds)",
-      "scriptCacheTtl": "Script cache (seconds)",
-      "logsMaxCount": "Maximum log entries",
-      "concurrency": "Frontend request concurrency",
-      "concurrencyWaitTime": "Concurrency delay (ms)",
-      "apiCheckTimeout": "API check timeout (ms)",
-      "apiRequestTimeout": "Frontend request timeout (ms)"
-},
-    placeholder: {
-      name: "Gist Sync not set",
-      des: "Configure GitHub Token to enable sync",
-      uploadTime: "Last upload time",
-      haveNotDownload: "Not download yet",
-      githubUser: "Please input GitHub username",
-      gistToken: "Please input GitHub Token",
-      gistAgeSecretKey: "Enter Gist backup age decryption secret key",
-      githubProxy: "Please input GitHub Proxy",
-      githubApiUrl: "GitHub API URL (default: https://api.github.com)",
-      githubApiTimeout: "GitHub API Request Timeout (in ms, default: 10000)",
-      artifactSyncBatchSize: "Sync upload batch size (default: 10)",
-      githubProxyRegex: "Please input GitHub proxy match regex",
-      defaultUserAgent: "Please input Default User-Agent",
-      defaultFlowUserAgent: "Please input Default Flow User-Agent",
-      defaultProxy: "Please input Default Proxy/Policy",
-      defaultTimeout: "Default Timeout (in ms, default: 8000)",
-      backendRequestConcurrency: "Backend Request Concurrency (default: 10)",
-      backendRequestConcurrencyWaitTime: "Backend Request Concurrency Wait Time (in ms, default: 0)",
-      cacheThreshold: "Cache Threshold (in KB, default: 1024)",
-      resourceCacheTtl: 'Resource Cache TTL, default: 3600(s)',
-      headersCacheTtl: 'Headers Cache TTL, default: 60(s)',
-      scriptCacheTtl: 'Script Cache TTL, default: 172800(s)',
-      logsMaxCount: 'Max stored logs, default: 0=off',
-      concurrency: 'Concurrency Limit(default: 3)',
-      concurrencyWaitTime: 'Concurrency Wait Time, default: 0(ms)',
-      apiCheckTimeout: 'API Check Timeout, default: 3000(ms)',
-      apiRequestTimeout: 'Front-End Request Timeout, default: 50000(ms)',
-      noGithubUser: "Not set GitHub username",
-      noGistToken: "Not set GitHub Token",
-      noGithubProxy: "Not set GitHub Proxy",
-      noGithubProxyRegex: "Not set GitHub proxy match regex",
-      noDefaultUserAgent: "Not set default user-agent",
-      noDefaultProxy: "Not set default proxy/policy",
-      noDefaultTimeout: "Not set default timeout",
-      noCacheThreshold: "Not set cache threshold",
-    },
     btn: {
       download: "Download",
       upload: "Upload",
@@ -897,106 +821,8 @@ export default {
         succeed: "Save succeed",
         failed: "Save failed",
       },
-      restore: {
-        succeed: "Restore succeed",
-        failed: "Restore failed",
-      },
-      download: {
-        succeed: "Download succeed",
-        failed: "Download failed",
-      },
-      upload: {
-        succeed: "Upload succeed",
-        failed: "Upload failed",
-      },
-      sortsub: {
-        failed: "Sort failed",
-      },
     },
-    requestConfig: "Request Configuration",
-    cacheConfig: "Cache Configuration",
-    frontEndConfig: "Front-End Configuration",
-    githubConfig: 'GitHub Configuration',
-    downloadTokenStrategy: {
-      label: "Token handling when downloading",
-      ask: "Always ask (default)",
-      overwrite: "Overwrite Token",
-      keep: "Keep current Token",
-      dialog: {
-        title: "Please choose",
-        content: "To keep the GitHub Token currently configured on this device, choose Keep (backend version must be >= 2.19.83).",
-        doNotAskAgain: "Don't ask again (GitHub settings)",
-        overwrite: "Overwrite (Token may need to be configured again)",
-        keep: "Keep current Token and overwrite other data",
-      },
-    },
-    logsTitle: 'Backend Logs',
-    storage: {
-      gist: {
-        label: "Gist",
-        info: 'Sync file/subscription(s) to Gist in "Sync Page"',
-      },
-      manual: {
-        label: "Manual",
-        info: "",
-        desc: "To prevent accidents, backup your data before restoring.",
-        backup: "Backup",
-        restore: "Restore",
-      },
-    },
-  },
-  logsPage: {
-    placeholder: {
-      keyword: "Keyword search",
-      limit: "Recent N logs, default: {count}",
-      refreshInterval: "Interval (default {seconds}s)",
-    },
-    search: {
-      regex: "Regex",
-      ignoreCase: "Ignore case",
-    },
-    autoRefresh: "Auto refresh",
-    refresh: "Refresh",
-    clear: "Clear",
-    copy: "Copy",
-    floating: {
-      open: "Open backend logs",
-      close: "Close backend logs",
-    },
-    confirmClear: "Clear persisted backend logs?",
-    empty: "No logs",
-    disabled: {
-      desc: 'Logs are off by default. Set "My Profile" - "Cache Configuration" - "Max stored logs" to enable them. This frequently reads and writes persistent cache and may affect performance.\n\nYou can also access the logs popup anytime from the top right corner of the navigation bar.',
-      alternatives: {
-        title: "How to view logs in different setups",
-        proxyApp: "Proxy app: view the script logs in the proxy app",
-        docker: "Docker: view container logs",
-        android: "Android module: check /data/adb/sub_store/run",
-        other: "Other setups: check the corresponding runtime log location",
-      },
-    },
-    backendRequired: {
-      desc: "The current backend version is {currentVersion}. The logs page requires backend {minVersion} or later. Update the backend before opening logs.",
-    },
-    meta: "Showing {total}, max stored {maxCount}",
-    selectMode: {
-      enter: "Select",
-      cancel: "Cancel",
-      selectedCount: "{count} selected",
-      selectAll: "Select All",
-      clearAll: "Clear All",
-      copy: "Copy Selected",
-      empty: "Select logs first",
-    },
-    notify: {
-      loadFailed: "Failed to load logs",
-      clearSucceed: "Logs cleared",
-      copySucceed: "Logs copied",
-      copyFailed: "Failed to copy logs\n{e}",
-      invalidRegex: "Invalid regular expression",
-      backendCheckFailed: "Unable to verify backend version",
-    },
-  },
+},
   comparePage: {
     title: "Instant Preview",
     remain: {
@@ -1049,120 +875,6 @@ export default {
     title: "Editor",
     des: "Auto save when exit",
   },
-  syncPage: {
-    title: "Sync Artifacts",
-    globalCronTip: "Global Cron: {cron}",
-    globalCronUnsetTip: "Global Cron: Not set",
-    syncSwitcher: "Enable Sync",
-    syncAllSucceed: "Sync succeed",
-    emptySub: {
-      title: "You haven't add any synced artifacts",
-      desc: "You can access the artifact anywhere via Gist",
-      btn: "Add an artifact",
-    },
-    detail: {
-      firstLine: "Type: {type}, Source: {name}",
-      secondLine: "Last run: {time}",
-      notSync: "Not run yet",
-    },
-    deleteArt: {
-      title: "Delete Sync Configuration",
-      desc: "Are you sure to delete sync configuration {displayName}? \nDeleted cannot be restored!\n\n⚠️ If the current item has been uploaded before, an attempt will be made to delete gist files with the original filename and the encoded filename.",
-      succeedNotify: "Successfully deleted!",
-      remotePlaceholderNotice: "The remote configuration file was deleted, and a placeholder file was kept to prevent the Gist from becoming empty.",
-      remoteDeleteFailedNotice: "The sync configuration was deleted, but deleting the remote configuration file failed. Check logs for details.",
-      btn: {
-        confirm: "Delete",
-        cancel: "Cancel",
-      },
-    },
-    copyNotify: {
-      succeed: "Copy Gist link successfully",
-      failed: "Failed to copy Gist link\n{e}",
-    },
-    addArtForm: {
-      title: "Add Synced Artifact",
-      cancel: "Cancel",
-      confirm: "Add",
-      name: {
-        label: "Name",
-        placeholder: "Name",
-        isRequired: "Name is required",
-        isExist: "Name is already taken",
-        isValid:
-          "Name should only include letters, numbers, underscores, and dashes",
-      },
-      displayName: {
-        label: "Display Name",
-        placeholder: "Display name",
-      },
-      source: {
-        label: "Source",
-        isRequired: "Source is required",
-        placeholder: "Please select a source",
-      },
-      upload: {
-        label: "Upload Artifact",
-        tips: {
-          title: "Upload Artifact",
-          content:
-            "Requires backend >= 2.23.16.\n\nWhen enabled, scheduled sync uploads the generated artifact to the current sync storage, such as Gist.\n\nWhen disabled, scheduled sync only runs artifact generation and updates the last run time. It does not upload or create a new Gist URL. Use this to refresh caches, or to run custom upload/backup logic in subscriptions/files, such as uploading to another Gist or backing up/restoring via WebDAV.\n\nReferences:\nhttps://telegram.me/zhetengsha/1428\nhttps://telegram.me/zhetengsha/5261",
-        },
-      },
-      cron: {
-        label: "Custom Cron",
-        placeholder: "See the ℹ️ info on the left",
-        tips: {
-          title: "Custom Cron",
-          content:
-            "Requires backend >= 2.23.18.\n\nExample: 55 23 * * *\n\nNode environment: when set, this sync configuration runs independently on this cron and no longer follows the global cron. Leave it empty to keep following the global cron.\n\nNon-Node environments: the built-in custom cron does not run. Use any scheduled request method to trigger sync yourself, for example schedule Shortcuts to request GET https://sub.store/api/sync/artifact/name. To keep it independent, turn off this item's sync switch and rely only on that request.",
-        },
-      },
-      includeUnsupportedProxy: {
-        label: "Includes unsupported protocols",
-        tips: {
-          title:
-            "Includes unsupported protocols",
-          content: "https://github.com/sub-store-org/Sub-Store/wiki/%E9%93%BE%E6%8E%A5%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E",
-        },
-      },
-      prettyYaml: {
-        label: "More readable YAML",
-      },
-      platform: {
-        label: "Target Platform",
-        isRequired: "Target platform is required",
-      },
-      pop: {
-        errorTitle: "Failed to save artifact",
-        errorBtn: "Modify",
-      },
-      succeedNotify: "Added artifact successfully!",
-      submitLoading: "Saving...",
-    },
-    editArtForm: {
-      title: "Edit Synced Artifacts",
-      succeedNotify: "Edited artifact successfully!",
-    },
-    selectSource: {
-      title: "Select Source",
-    },
-    preview: {
-      title: "Sub-Store Gist",
-      content:
-        "⚠️ The status of the latest check: {status}.\nYou can update the configuration to trigger a new check.",
-      url: "The current gist is the last one that was checked successfully.",
-      noUrl:
-        "Once you have successfully checked and uploaded the synchronized configuration, you can view the gist.",
-      cancel: "Cancel",
-      confirm: "View Gist",
-    },
-    download: {
-      content:
-        "⚠️ This feature will only add files to the sync configuration that are not already in the sync configuration.\nYou need to manually set the source.",
-      confirm: "Restore From Gist",
-    },
-  },
   // 图标仓库页
   iconCollectionPage: {
     iconCollection: "Icon Collection",
@@ -1204,160 +916,31 @@ export default {
       close: "Close",
     },
   },
-  themeSettingPage: {
-    themeSettingTitle: "Appearance",
-    auto: "Auto Switch",
-    light: "Light Mode",
-    dark: "Dark Mode",
-    themePicker: {
-      title: "Pick a Theme",
-      cancel: "Cancel",
-      confirm: "Confirm",
-    },
-  },
-  apiSettingPage: {
-    apiSettingTitle: "Backend Management",
-    apiSettingDesc0: `1. When the backend server address is https://api.com, an attempt is made to request https://api.com/api/utils/env to verify backend availability. When the backend server address cannot be added, try accessing this address first.`,
-    apiSettingDesc1: `2. HTTPS front-end cannot request non-local HTTP backend(Some browsers also cannot access the local HTTP backend.). Please configure a reverse proxy or host your own HTTP front-end on your LAN.`,
-    apiSettingDesc2: `Add the backend server address, such as the backend service built on server/NAS/Android/cloud platform. You can refer to `,
-    apiSettingWiki: `Wiki#Install`,
-    currentApi: {
-      title: "Current Backend",
-    },
-    apiList: {
-      title: "Backend List",
-      desc: "This list is saved locally in the browser. If you change your browser/device, you will need to add it again. Click to switch to the corresponding backend.",
-      defaultName: "Default",
-      currentTag: "Current",
-      copy: "Copy link",
-      editName: "Edit config",
-      saveName: "Save config",
-      cancelEditName: "Cancel edit",
-      delete: "Delete",
-    },
-    switchApi: {
-      loading: 'Switching...',
-    },
-    addApi: {
-      title: "Add New Backend Connection",
-      placeholder: {
-        name: "Please input backend name, must be unique",
-        url: "Please input backend path or address",
-      },
-      errors: {
-        nameEmpty: "Name cannot be empty",
-        nameDuplicate: "API name already exists",
-      },
-      btn: "Add",
-      duplicate: {
-        title: 'Tips',
-        content: 'A backend configuration with the same address already exists. Do you want to switch to this backend?',
-        confirm: 'Switch directly',
-        cancel: 'Overwrite and switch',
-      },
-    },
-  },
   moreSettingPage: {
-    gistUpload: {
-      title: 'Gist Upload',
-      base64: 'Base64 Encoded',
-      plaintext: 'Plaintext(w/o GitHub Token)',
-      age: 'age Encrypted',
-    },
-    subProgress: {
-      title: "Subscription Progress Style",
-      hidden: "Hidden",
-      background: "Show As Background",
-    },
-    hideOfficialSiteButton: "Hide subscription official site button",
-    moreSettingTitle: "More Setting",
-    clearData: {
-      label: "Clear Backend Data",
-      title: "Clear Backend Data",
-      content: "Are you sure?",
-      conform: "Confirm",
-      cancel: "Cancel",
-      succeed: "Clear succeed",
-      failed: "Clear failed",
-    },
-    clearFrontEndData: {
-      label: "Clear Front-End Data",
-      title: "Clear Front-End Data",
-      content: "Are you sure?",
-      conform: "Confirm",
-      cancel: "Cancel",
-      succeed: "Clear succeed",
-      failed: "Clear failed",
-    },
-    other: "Other",
-    simple: "Simple Mode",
-    islr: "Card right swipe to call out",
-    isIC: "Use original color for custom icons",
-    isDefaultIcon: "Restore default icon",
-    isShowIcon: 'Show icon',
-    iconFit: "Icon fit",
-    isSubItemMenuFold: "Fold sub item menu",
-    isEditorCommon: "Detail page common settings",
-    editorCommon: {
-      title: "Detail page common settings",
-    },
     actionButtons: {
       title: "Node/File action buttons",
       responsive: "Responsive",
       compact: "Compact",
       loose: "Loose",
     },
-    editorGrouping: {
-      title: "Use grouping on detail pages",
-      editOnly: "Edit pages only",
-      disabled: "Disabled",
-      always: "Always",
-    },
-    manualSubscriptions: {
-      title: "Manually selected subscriptions",
-    },
     editorDisplayMode: {
       expanded: "Expanded",
       collapsed: "Collapsed",
       hidden: "Hidden",
     },
-    isSimpleReicon: "Show items refresh button",
-    isSimpleShowRemarks: "Simple Mode Show items remarks",
-    showFloatingRefreshButton: "Show floating refresh button",
-    createItemPosition: {
-      title: "Newly created items",
-      top: "At the top",
-      bottom: "At the bottom",
-    },
-    showFloatingAddButton: "Show floating add button",
-    displayPreviewInWebPage: 'Display preview in web page',
-    tabBar: 'Hide "Sync" Page',
-    tabBar2: 'Hide "File" Page',
-    auto2: "MoreSetting Key",
-    hostapi: "Custom Backend API",
-    currentHostApi: "Current Backend API",
-    yhostapi: "Default:https://sub.store ",
-    serverDesc:
-      "Configure the back-end server address, such as the back-end service set up on VPS or Render. After the configuration, restart the Sub-Store to take effect. To delete the api, use the original default backend to manually delete the address and click Save",
-    InputHostApi: {
-      title: "Link validation failed invalid link",
-      content:
-        "Mainstream browsers have already blocked HTTP requests on HTTPS pages. Please use the HTTPS protocol instead",
-    },
   },
   aboutUsPage: {
-    projectInfo: {
-      title: "Project Info (Please Star 🌟)",
-      fe: "Front-End",
-      be: "Back-End",
-      module: "Module",
-      team: "Project Team",
-      scriptTutorial: 'Scripts & Tutorials',
-      link: "GitHub",
-    },
-    changelogs: {
-      title: "Changelogs",
-    },
+    "description": "A simplified Sub-Store for subscriptions, collections and files.",
+    "subscriptions": "Subscriptions and collections: manage sources, update subscriptions, process and convert nodes.",
+    "files": "Files: edit content, generate configurations, preview results and download.",
+    "frontendVersion": "Frontend base version",
+    "backendVersion": "Backend version",
+    "unavailable": "Not connected",
+    "source": "Source and issues",
+    "releases": "Releases",
+    "upstreamBackend": "Upstream backend",
+    "upstreamFrontend": "Upstream frontend",
+    "credits": "Based on Sub-Store and Sub-Store Front-End. Thanks to the upstream projects and contributors."
   },
   ageKey: {
     publicKey: {
@@ -1366,7 +949,7 @@ export default {
       tips: {
         title: "age Output Encryption",
         content:
-          "Backend >= 2.24.1\nProxy app runtimes may lack required APIs; complete testing has not been done yet.\nThe key configured in a share or sync artifact takes priority.\nBecause encrypted output is inconvenient to inspect after this is set, it is recommended to configure it only in shares or sync artifacts.\nClick the button on the right to generate keys.",
+          "Backend >= 2.24.1. Some proxy app runtimes may lack the required APIs. This encrypts the final output. Use the key helper on the right and keep the secret key secure.",
       },
     },
     secretKey: {
@@ -1394,7 +977,7 @@ export default {
       tips:
         "Only native age X25519 and MLKEM768-X25519 keys are supported. The generated age decryption secret key is shown only in this dialog; save it securely. The age encryption public key can be written to the config field to encrypt final output.",
       secretTips:
-        "Only native age X25519 and MLKEM768-X25519 keys are supported. The generated age decryption secret key is shown only in this dialog; save it securely. Gist age encryption derives the public key from this secret key on the backend.",
+        "Only native age X25519 and MLKEM768-X25519 keys are supported. The generated secret key is shown only in this window; store it securely.",
     },
   },
   magicPath: {
@@ -1407,7 +990,7 @@ export default {
     placeholder: "Please enter backend path or address",
     connect: "Connect",
     skip: "Skip",
-    info: "You can configure this later in the Backend Management in the My Profile page",
+    info: "A custom backend can be supplied through the api parameter in the page URL.",
     customInfo: "Self-Hosted: Backend path can be set via SUB_STORE_FRONTEND_BACKEND_PATH environment variable",
     troubleshooting: 'You may refer to this troubleshooting guide',
     preview: "Preview",
@@ -1426,5 +1009,20 @@ export default {
       unknown: "An unknown error occurred",
       portRequired: "Host format must include port number"
     }
-  },
+  },includeUnsupportedProxy:{
+        label: "Includes unsupported protocols",
+        tips: {
+          title:
+            "Includes unsupported protocols",
+          content: "https://github.com/sub-store-org/Sub-Store/wiki/%E9%93%BE%E6%8E%A5%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E",
+        },
+      }
+,
+  preferences: {
+    "theme": "Theme",
+    "system": "Use system theme",
+    "light": "Light",
+    "dark": "Dark",
+    "loadFailed": "Could not load settings"
+  }
 };

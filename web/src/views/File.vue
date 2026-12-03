@@ -410,7 +410,6 @@ const fileChange = async (event) => {
       const res = await filesApi.createFile(item);
       // await subsStore.fetchSubsData();
       
-      // const res = await useSettingsApi().restoreSettings({ content: String(reader.result) });
       if (res?.data?.status === "success") {
         await initStores(false, true, true);
         showNotify({

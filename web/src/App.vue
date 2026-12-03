@@ -5,7 +5,6 @@
   <main class="page-body studio-page" :class="{'studio-narrow':isWideScreenNarrowModeActive}" :data-page="route.path" :aria-busy="globalStore.isLoading || isBackendCheckInProgress">
     <router-view />
   </main>
-  <LogsOverlay />
   <MagicPathDialog
     v-model="showMagicPathDialog"
     :url-api-error="urlApiError"
@@ -19,7 +18,6 @@
 import StudioNavigation from "@/components/studio/StudioNavigation.vue";
 import NavBar from "@/components/NavBar.vue";
 import MagicPathDialog from "@/components/MagicPathDialog.vue";
-import LogsOverlay from "@/components/LogsOverlay.vue";
 import { useWideScreenNarrowMode } from "@/hooks/useWideScreenNarrowMode";
 import { useThemes } from "@/hooks/useThemes";
 import { useGlobalStore } from "@/store/global";

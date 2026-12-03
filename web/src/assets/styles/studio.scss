@@ -514,8 +514,7 @@ body {
 }
 .studio-page[data-page^="/edit/"],
 .studio-page[data-page^="/settings/"],
-.studio-page[data-page="/aboutUs"],
-.studio-page[data-page="/logs"] {
+.studio-page[data-page="/aboutUs"] {
   padding-top: 80px !important;
 }
 .nav-bar-wrapper {
@@ -728,19 +727,6 @@ body {
   align-items: center;
   gap: 8px;
   margin: 16px 0;
-}
-.studio-page .sync-draggable-list {
-  display: grid !important;
-  grid-template-columns: 1fr;
-  gap: 12px !important;
-}
-.studio-page .sync-draggable-list.dual-column {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-}
-@media (max-width: 700px) {
-  .studio-page .sync-draggable-list.dual-column {
-    grid-template-columns: 1fr !important;
-  }
 }
 
 #app {
@@ -1292,8 +1278,7 @@ body {
   }
 }
 
-.link-nav-action-layer,
-.studio-page .sync-title {
+.link-nav-action-layer {
   display: none !important;
 }
 .studio-page .link-page-content {
@@ -1318,14 +1303,7 @@ body {
   }
 }
 
-.studio-page .sync-draggable-list {
-  margin: 0 !important;
-  padding: 0 !important;
-}
 
-.studio-page .draggable-itemsync {
-  margin: 0 !important;
-}
 
 .studio-brand {
   font-size: 19px;

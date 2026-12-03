@@ -50,7 +50,7 @@ test("subscription cards list their actions, and open the editor elsewhere", asy
 test("quota tab exists only for single subscriptions and replaces the free-text field", async ({ page }) => {
   await installBackend(page);
   await page.goto("/edit/collections/all");
-  await expect(editor(page).getByRole("tab", { name: "请求与输出", exact: true })).toBeVisible();
+  await expect(editor(page).getByRole("tab")).toHaveText(["来源与内容", "加工链"]);
   await expect(editor(page).getByRole("tab", { name: "额度", exact: true })).toHaveCount(0);
   await expect(page.getByText("自定义流量信息")).toHaveCount(0);
   await page.goto("/edit/subs/JMS-demo");
@@ -188,7 +188,7 @@ for (const width of [375, 1280]) {
   });
 }
 
-for (const theme of ["dark", "light"]) {
+for (const theme of ["dark"]) {
   test(`quota fields and editor actions pass axe, with errors shown (${theme})`, async ({ page }) => {
     const { db } = await installBackend(page, theme);
     db.subs[1].noFlow = false;

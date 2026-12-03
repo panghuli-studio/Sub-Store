@@ -128,7 +128,7 @@ async function expectRejection(promise, pattern) {
 describe('manual-only subscription updates', function () {
     before(async function () {
         ({ default: $ } = require('@/core/app'));
-        ({ produceArtifact } = require('@/restful/sync'));
+        ({ produceArtifact } = require('@/utils/produce-artifact'));
         resourceCache = require('@/utils/resource-cache').default;
         headersResourceCache =
             require('@/utils/headers-resource-cache').default;

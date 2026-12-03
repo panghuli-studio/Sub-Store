@@ -19,32 +19,18 @@
           {{ $t(`editorPage.subConfig.editorTabs.${tab}`) }}
         </button>
       </div>
-      <EditorGroupingTips />
     </div>
     <!-- 基础表单 -->
     <div
       v-show="isSubFormTabActive"
       class="form-block-wrapper"
     >
-      <div
-        v-if="appearanceSetting.isShowIcon && (!editorTabsEnabled || activeEditorTab === 'display')"
-        class="sticky-title-icon-container"
-      >
-        <nut-image
-          :class="{ 'sub-item-customer-icon': !form.isIconColor }"
-          :src="subIcon"
-          :fit="formIconFit"
-          show-loading
-          @click="showIconPopup"
-        />
-      </div>
+
       <!-- <div class="sticky-title-wrapper">
         <p>{{ $t(`editorPage.subConfig.basic.label`) }}</p>
       </div> -->
       <nut-form class="form" :model-value="form" ref="ruleForm">
-        <div v-show="!editorTabsEnabled || activeEditorTab === 'display'" class="editor-tab-content">
-        <!-- name -->
-        <nut-form-item
+        <div v-show="false"><nut-form-item
           required
           :label="$t(`editorPage.subConfig.basic.name.label`)"
           prop="name"
@@ -67,90 +53,11 @@
             :placeholder="$t(`editorPage.subConfig.basic.name.placeholder`)"
             type="text"
           />
-        </nut-form-item>
-        <!-- displayName -->
-        <nut-form-item
-          :label="$t(`editorPage.subConfig.basic.displayName.label`)"
-          prop="displayName"
-        >
-          <input
-            class="nut-input-text"
-            data-1p-ignore
-            v-model.trim="form.displayName"
-            :placeholder="
-              $t(`editorPage.subConfig.basic.displayName.placeholder`)
-            "
-            type="text"
-          />
-        </nut-form-item>
-        <!-- remark -->
-        <nut-form-item
-          :label="$t(`editorPage.subConfig.basic.remark.label`)"
-          prop="remark"
-        >
-          <nut-textarea
-            class="nut-input-text"
-            :border="false"
-            v-model="form.remark"
-            :placeholder="
-              $t(`editorPage.subConfig.basic.remark.placeholder`)
-            "
-            type="text"
-            input-align="right"
-            rows="1"
-            :autosize="{ maxHeight: 140 }"
-            max-length="100"
-          />
-        </nut-form-item>
-        <!-- tag -->
-        <nut-form-item
-          :label="$t(`editorPage.subConfig.basic.tag.label`)"
-          prop="tag"
-        >
-          <nut-input
-            class="nut-input-text"
-            v-model.trim="form.tag"
-            :border="false"
-            :placeholder="$t(`editorPage.subConfig.basic.tag.placeholder`)"
-            type="text"
-            input-align="right"
-            right-icon="rect-right"
-            @click-right-icon="showTagPopup('tag')"
-          >
-          </nut-input>
-        </nut-form-item>
-        <!-- icon -->
-        <nut-form-item
-          :label="$t(`editorPage.subConfig.basic.icon.label`)"
-          prop="icon"
-        >
-          <nut-input
-              :border="false"
-              class="nut-input-text"
-              v-model.trim="form.icon"
-              :placeholder="$t(`editorPage.subConfig.basic.icon.placeholder`)"
-              type="text"
-              input-align="right"
-              left-icon="shop"
-              @click-left-icon="showIconPopup"
-            />
-        </nut-form-item>
-        <!-- isIconColor -->
-        <nut-form-item
-          :label="$t(`editorPage.subConfig.basic.isIconColor.label`)"
-          prop="isIconColor"
-          class="ignore-failed-wrapper"
-        >
-          <div class="switch-wrapper">
-            <nut-switch v-model="form.isIconColor" />
-          </div>
-        </nut-form-item>
-        <ImageFitPicker v-model="form.iconFit" :fallback-value="appearanceSetting.iconFit" />
-        </div>
+        </nut-form-item></div>
         <div v-if="editType === 'subs' && form.quota" v-show="!editorTabsEnabled || activeEditorTab === 'quota'" class="editor-tab-content">
           <QuotaFields :quota="form.quota" :returned="returned" :errors="quotaErrors" :loading="previewLoading" />
         </div>
-        <div v-show="!editorTabsEnabled || ['content','request'].includes(activeEditorTab)" class="editor-tab-content">
+        <div v-show="!editorTabsEnabled || activeEditorTab === 'content'" class="editor-tab-content">
         <template v-if="editType === 'subs'">
           <!-- source -->
           <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='content'"
@@ -166,7 +73,7 @@
           <!-- :label="$t(`editorPage.subConfig.basic.url.label`)" -->
           <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='content'"
             required
-            
+
             v-if="form.source === 'remote'"
             prop="url"
             :rules="[
@@ -233,97 +140,17 @@
             </div>
           </nut-form-item>
 
-          <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'"
-            v-if="
-              (form.source === 'remote' ||
-                ['localFirst', 'remoteFirst'].includes(form.mergeSources)) &&
-              !isManualSub(form)
-            "
-            :label="$t(`editorPage.subConfig.basic.noCache.label`)"
-            prop="noCache"
-            class="ignore-failed-wrapper"
-          >
-            <div class="switch-wrapper">
-              <nut-switch v-model="form.noCache" />
-            </div>
-          </nut-form-item>
+
           <!-- ua -->
-          <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'"
-            :label="$t(`editorPage.subConfig.basic.passThroughUA.label`)"
-            prop="passThroughUA"
-            class="ignore-failed-wrapper"
-            v-if="form.source === 'remote'"
-          >
-            <div class="switch-wrapper">
-              <nut-switch v-model="form.passThroughUA" @change="handlePassThroughUAChange"/>
-            </div>
-          </nut-form-item>
-          <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'"
-            :label="$t(`editorPage.subConfig.basic.ua.label`)"
-            prop="ua"
-            v-if="form.source === 'remote'"
-          >
-            <nut-input
-              :border="false"
-              class="nut-input-text"
-              v-model.trim="form.ua"
-              :placeholder="userAgentPlaceholder"
-              type="text"
-              input-align="right"
-              left-icon="tips"
-              :readonly="passThroughUAOn"
-              @click-left-icon="uaTips"
-            />
-          </nut-form-item>
-
-          <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'"
-            :label="$t(`editorPage.subConfig.basic.noFlow.label`)"
-            prop="noFlow"
-            class="ignore-failed-wrapper"
-          >
-            <div class="switch-wrapper">
-              <nut-switch v-model="form.noFlow" />
-            </div>
-          </nut-form-item>
 
 
-          <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'"
-            :label="$t(`editorPage.subConfig.basic.proxy.label`)"
-            prop="proxy"
-          >
-            <nut-input
-              :border="false"
-              class="nut-input-text"
-              v-model.trim="form.proxy"
-              :placeholder="$t(`editorPage.subConfig.basic.proxy.placeholder`)"
-              type="text"
-              input-align="right"
-              left-icon="tips"
-              @click-left-icon="proxyTips"
-            />
-          </nut-form-item>
 
-          <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'"
-            :label="$t(`editorPage.subConfig.basic.source.mergeSources`)"
-            prop="mergeSources"
-          >
-            <div class="radio-wrapper">
-              <nut-radiogroup
-                direction="horizontal"
-                v-model="form.mergeSources"
-              >
-                <nut-radio shape="button" label="">
-                  {{ $t(`editorPage.subConfig.basic.source.noMerge`) }}
-                </nut-radio>
-                <nut-radio shape="button" label="localFirst">
-                  {{ $t(`editorPage.subConfig.basic.source.localFirst`) }}
-                </nut-radio>
-                <nut-radio shape="button" label="remoteFirst">
-                  {{ $t(`editorPage.subConfig.basic.source.remoteFirst`) }}
-                </nut-radio>
-              </nut-radiogroup>
-            </div>
-          </nut-form-item>
+
+
+
+
+
+
         </template>
 
         <template v-else-if="editType === 'collections'">
@@ -427,101 +254,27 @@
               </draggable>
             </nut-checkboxgroup>
           </div>
-            <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'"
-              :label="$t(`editorPage.subConfig.basic.noFlow.label`)"
-              prop="noFlow"
-              class="ignore-failed-wrapper"
-            >
-              <div class="switch-wrapper">
-                <nut-switch v-model="form.noFlow" />
-              </div>
-            </nut-form-item>
-            <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'"
-              prop="firstSubFlow"
-              class="ignore-failed-wrapper"
-            >
-              <template #label>
-                <span class="label-with-tip" @click="firstSubFlowTips">
-                  <span>{{ $t(`editorPage.subConfig.basic.firstSubFlow.label`) }}</span>
-                  <nut-icon v-tooltip="{content: $t('studio.help')}" name="tips"></nut-icon>
-                </span>
-              </template>
-              <div class="switch-wrapper">
-                <nut-switch v-model="form.firstSubFlow" />
-              </div>
-            </nut-form-item>
-            <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'"
-              :label="$t(`editorPage.subConfig.basic.proxy.label`)"
-              prop="proxy"
-            >
-              <nut-input
-                :border="false"
-                class="nut-input-text"
-                v-model.trim="form.proxy"
-                :placeholder="$t(`editorPage.subConfig.basic.proxy.placeholder`)"
-                type="text"
-                input-align="right"
-                left-icon="tips"
-                @click-left-icon="proxyTips"
-            />
-          </nut-form-item>
+
+
+
         </template>
 
-        <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'" prop="age-public-key">
-          <template #label>
-            <span class="label-with-tip" @click="ageOutputTips">
-              <span>{{ $t("ageKey.publicKey.label") }}</span>
-              <nut-icon v-tooltip="{content: $t('studio.help')}" name="tips"></nut-icon>
-            </span>
-          </template>
-          <div class="age-key-field">
-            <nut-input
-              :border="false"
-              class="nut-input-text"
-              v-model.trim="form['age-public-key']"
-              :placeholder="$t('ageKey.publicKey.placeholder')"
-              type="text"
-              input-align="right"
-            />
-            <AgeKeyHelper v-model="form['age-public-key']" />
-          </div>
-        </nut-form-item>
 
-        <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='request'"
-          :label="$t(`editorPage.subConfig.basic.ignoreFailedRemoteSub.label`)"
-          class="failure-mode-trigger"
-          prop="ignoreFailedRemoteSub"
-        >
-          <nut-input
-            :model-value="subFailureModeLabel"
-            :border="false"
-            class="nut-input-text failure-mode-input"
-            readonly
-            input-align="right"
-            right-icon="rect-right"
-            @click="openSubFailureModePicker"
-            @click-right-icon="openSubFailureModePicker"
-          />
-        </nut-form-item>
+
+
         </div>
       </nut-form>
     </div>
 
     <!-- 常用配置 -->
-    <div
-      v-show="(!editorTabsEnabled || activeEditorTab === 'request') && showEditorCommonBlock"
-      class="editor-tab-content editor-common-content"
-      :class="{ 'editor-tab-fixed-offset': editorTabsEnabled }"
-    >
-      <CommonBlock :default-folded="editorCommonDefaultFolded" />
-    </div>
+
 
     <!-- 节点操作 -->
     <div
       v-show="!editorTabsEnabled || activeEditorTab === 'actions'"
       class="editor-tab-content editor-actions-content"
       :class="{
-        'editor-tab-fixed-offset': editorTabsEnabled && !showEditorCommonBlock,
+        'editor-tab-fixed-offset': editorTabsEnabled,
       }"
     >
       <ActionBlock
@@ -547,10 +300,6 @@
       {{ $t("editorPage.subConfig.btn.save") }}
     </nut-button>
   </div>
-  <icon-popup
-    v-model:visible="iconPopupVisible"
-    @setIcon="setIcon">
-  </icon-popup>
   <DesktopPicker
     v-model="selectedSubFailureMode"
     v-model:visible="showSubFailureModePicker"
@@ -569,7 +318,6 @@
 </template>
 
 <script lang="ts" setup>
-import { useArtifactsStore } from "@/store/artifacts";
 import { useSubsApi } from "@/api/subs";
 import QuotaFields from "@/components/studio/QuotaFields.vue";
 import {
@@ -603,18 +351,14 @@ import { getEditorTabForValidationErrors } from "@/utils/editorTabValidation";
 import { initStores } from "@/utils/initApp";
 import draggable from "vuedraggable";
 import ActionBlock from "@/views/editor/ActionBlock.vue";
-import CommonBlock from "@/views/editor/CommonBlock.vue";
 import ActionRadio from "@/views/editor/components/ActionRadio.vue";
 import FilterSelect from "@/views/editor/components/FilterSelect.vue";
 import HandleDuplicate from "@/views/editor/components/HandleDuplicate.vue";
 import Regex from "@/views/editor/components/Regex.vue";
 import Script from "@/views/editor/components/Script.vue";
-import IconPopup from "@/views/icon/IconPopup.vue";
-import ImageFitPicker from "@/components/ImageFitPicker.vue";
 import TagPopup from "@/components/TagPopup.vue";
 import AgeKeyHelper from "@/components/AgeKeyHelper.vue";
 import DesktopPicker from "@/components/DesktopPicker.vue";
-import EditorGroupingTips from "@/components/EditorGroupingTips.vue";
 import { Dialog, Toast } from "@nutui/nutui";
 import { storeToRefs } from "pinia";
 import {
@@ -656,8 +400,8 @@ const { navBarHeight } = storeToRefs(systemStore);
 const {
     bottomSafeArea,
     // isEditorCommon,
-    // isDefaultIcon, 
-    // isIconColor 
+    // isDefaultIcon,
+    // isIconColor
   } = storeToRefs(globalStore);
 const padding = bottomSafeArea.value + "px";
 const githubUrlRewriter = computed(() => {
@@ -666,11 +410,6 @@ const githubUrlRewriter = computed(() => {
 const rewriteGithubUrl = (url?: string | null) => {
   return githubUrlRewriter.value(url);
 };
-const editorCommonDisplayMode = computed<EditorCommonDisplayMode>(() => {
-  return appearanceSetting.value.editorCommonDisplayMode || (appearanceSetting.value.isEditorCommon ? "expanded" : "hidden");
-});
-const showEditorCommonBlock = computed(() => editorCommonDisplayMode.value !== "hidden");
-const editorCommonDefaultFolded = computed(() => editorCommonDisplayMode.value === "collapsed");
 const routeConfigName = computed(() => route.params.id as string);
 const isEditMode = computed(() => routeConfigName.value !== "UNTITLED");
 const editorGroupingMode = computed<EditorGroupingMode>(() => appearanceSetting.value.editorGroupingMode || "edit-only");
@@ -679,41 +418,26 @@ const editorTabsEnabled = computed(() => {
   if (editorGroupingMode.value === "always") return true;
   return isEditMode.value;
 });
-type SubEditorTab = "content" | "display" | "quota" | "request" | "actions";
+type SubEditorTab = "content" | "quota" | "actions";
 const SUB_EDITOR_TABS: readonly SubEditorTab[] =
   editType === "subs"
-    ? ["content", "display", "quota", "request", "actions"]
-    : ["content", "display", "request", "actions"];
+    ? ["content", "quota", "actions"]
+    : ["content", "actions"];
 const SUB_EDITOR_PROP_TO_TAB: Partial<Record<string, SubEditorTab>> = {
-  name: "display",
-  displayName: "display",
-  remark: "display",
-  tag: "display",
-  icon: "display",
-  isIconColor: "display",
-  iconFit: "display",
+  name: "content",
   source: "content",
   url: "content",
   updateMode: "content",
   updateInterval: "content",
   content: "content",
-  passThroughUA: "request",
-  ua: "request",
-  noCache: "request",
-  noFlow: "request",
-  proxy: "request",
-  mergeSources: "request",
   subscriptionTags: "content",
-  firstSubFlow: "request",
-  "age-public-key": "request",
-  ignoreFailedRemoteSub: "request",
 };
 const availableEditorTabs = computed(() => [...SUB_EDITOR_TABS]);
 const getSubEditorActiveTab = (
   path: string,
   tabs: readonly SubEditorTab[],
 ) => {
-  const defaultTab = tabs[0] || "display";
+  const defaultTab = tabs[0] || "content";
 
   if (!isEditMode.value) {
     return defaultTab;
@@ -728,7 +452,7 @@ const getSubEditorActiveTab = (
 };
 const activeEditorTab = ref(getSubEditorActiveTab(route.path, availableEditorTabs.value));
 const isSubFormTabActive = computed(() => {
-  return !editorTabsEnabled.value || ["display", "content", "quota", "request"].includes(activeEditorTab.value);
+  return !editorTabsEnabled.value || ["content", "quota"].includes(activeEditorTab.value);
 });
 watch(
   [() => route.path, availableEditorTabs, isEditMode],
@@ -795,7 +519,7 @@ type SubSelectRow = [string, string, string | undefined, string[] | undefined, b
   const sub = computed(() => subsStore.getOneSub(configName));
   const collection = computed(() => subsStore.getOneCollection(configName));
 
-  
+
   const subsSelectList = computed<SubSelectRow[]>(() => {
     return subsStore.subs.map(item => {
       return [
@@ -850,7 +574,7 @@ type SubSelectRow = [string, string, string | undefined, string[] | undefined, b
     if (tagType.value === 'linkTag') {
       form.subscriptionTags = tag;
     } else {
-      form.tag = tag;      
+      form.tag = tag;
     }
   };
 const selectedSubs = computed(() => {
@@ -1338,7 +1062,6 @@ const submit = () => {
         await subsStore.updateOneData(editType, configName);
       } else {
         await subsStore.fetchSubsData();
-        await useArtifactsStore().fetchArtifactsData();
       }
     }
 
@@ -1679,7 +1402,7 @@ const urlValidator = (val: string): Promise<boolean> => {
   const subCheckboxClick = () => {
     const group = getCurrentVisibleRows().map(([name]) => name);
     if (subCheckboxIndeterminate.value) {
-      console.log(`半选, 应变为全选`)  
+      console.log(`半选, 应变为全选`)
       visibleSelectedSubscriptions.value = group;
     } else if (!subCheckbox.value) {
       console.log(`全选, 应变为不选`)

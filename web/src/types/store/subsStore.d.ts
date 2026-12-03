@@ -84,19 +84,6 @@ interface Collection {
   'age-public-key'?: string;
 }
 
-interface Artifacts {
-  name: string;
-  displayName?: string;
-  remark?: string;
-  type: string;
-  source: string;
-  platform: string;
-  tag?: string[];
-  sync:boolean;
-  updated:number;
-  url:string;
-}
-
 interface Flow {
   status: 'success' | 'noFlow';
   showRemaining?: boolean;

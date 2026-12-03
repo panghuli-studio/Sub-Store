@@ -4,7 +4,6 @@ export default {
     singleSub: '单条订阅',
     collectionSub: '组合订阅',
     file: '文件',
-    syncConfig: '同步配置',
     share: '分享',
     unknownType: '未知类型',
     unknownSource: '未知来源',
@@ -78,12 +77,10 @@ export default {
     pagesTitle: {
       sub: '订阅管理',
       file: '文件管理',
-      sync: '同步',
       my: '我的',
       editScript: '脚本编辑',
       subEditor: '订阅编辑',
       fileEditor: '文件编辑',
-      syncEditor: '同步编辑',
       preview: '预览',
       logs: '后端日志',
       themeSetting: '主题设置',
@@ -92,11 +89,6 @@ export default {
       aboutUs: '关于 Sub-Store',
       notFound: '地址未找到',
       askWhat: {
-        sync: {
-          title: '什么是同步？',
-          content:
-            '将订阅/文件上传到私有 Gist，在无法运行 Sub-Store 的设备（例如路由器等）上也可以随时访问。',
-        },
         subEditor: {
           title: '下载不了订阅？',
           content: '尝试更换 UA 下载试试，默认为 QuanX UA',
@@ -110,7 +102,6 @@ export default {
   },
   tabBar: {
     sub: '订阅',
-    sync: '同步',
     my: '我的',
     file: '文件',
   },
@@ -239,7 +230,7 @@ export default {
       },
     },
     copyNotify: {
-      succeed: '复制链接成功\n使用同步功能可不泄露路径',
+      succeed: "复制链接成功",
       failed: '复制订阅链接失败\n{e}',
     },
     copyConfigNotify: {
@@ -294,7 +285,6 @@ export default {
         content: '内容',
         common: '常用',
         actions: '操作',
-        sync: '同步',
         expiration: '有效期',
         display: '显示',
         quota: '额度',
@@ -780,92 +770,11 @@ export default {
     },
   },
   myPage: {
-    backupForm: {"mode": "管理方式", "githubNotice": "配置 GitHub 令牌后可使用 Gist 同步。"},
-    backendForm: {"switch": "切换", "add": "新建后端", "name": "后端名称", "url": "后端地址", "check": "检查连接", "deleteConfirm": "确认删除后端 {name}？"},
-    appearanceGroups: {"theme": "主题", "cards": "卡片与图标", "editor": "编辑器", "navigation": "列表与导航"},
-    appearanceOptions: {"single": "单列", "dual": "双列", "layout": "列表布局", "narrowLayout": "宽屏窄导航时的列表布局"},
-    settingLabels: {
-      "githubUser": "GitHub 用户名",
-      "gistToken": "GitHub 令牌",
-      "gistAgeSecretKey": "age 备份解密私钥",
-      "githubApiUrl": "GitHub API 地址",
-      "githubApiTimeout": "GitHub API 超时（毫秒）",
-      "artifactSyncBatchSize": "同步上传分批大小",
-      "githubProxy": "GitHub 加速代理",
-      "githubProxyRegex": "加速代理匹配正则",
-      "defaultProxy": "默认代理／策略",
-      "defaultUserAgent": "默认 User-Agent",
-      "defaultFlowUserAgent": "流量信息 User-Agent",
-      "defaultTimeout": "默认请求超时（毫秒）",
-      "backendRequestConcurrency": "后端请求并发数",
-      "backendRequestConcurrencyWaitTime": "后端并发等待（毫秒）",
-      "cacheThreshold": "缓存阈值（KB）",
-      "resourceCacheTtl": "资源缓存（秒）",
-      "headersCacheTtl": "响应头缓存（秒）",
-      "scriptCacheTtl": "脚本缓存（秒）",
-      "logsMaxCount": "最大日志条数",
-      "concurrency": "前端请求并发数",
-      "concurrencyWaitTime": "并发等待（毫秒）",
-      "apiCheckTimeout": "API 检测超时（毫秒）",
-      "apiRequestTimeout": "前端请求超时（毫秒）"
-},
-    placeholder: {
-      name: '未设置 GitHub 同步',
-      des: '配置 GitHub Token 启用同步',
-      uploadTime: '上次上传',
-      haveNotDownload: '暂无下载记录',
-      githubUser: '请输入 GitHub 用户名',
-      gistToken: '请输入 GitHub 令牌',
-      gistAgeSecretKey: '请输入 Gist 备份 age 解密私钥',
-      githubProxy: '请输入 GitHub 加速代理',
-      githubApiUrl: 'GitHub API 地址(默认: https://api.github.com)',
-      githubApiTimeout: 'GitHub API 请求超时(单位: 毫秒, 默认: 10000)',
-      artifactSyncBatchSize: '同步上传分批大小(默认: 10)',
-      githubProxyRegex: '请输入 GitHub 加速代理匹配正则',
-      defaultUserAgent: '请输入默认 User-Agent',
-      defaultFlowUserAgent: '请输入默认查询订阅流量信息 的 User-Agent',
-      defaultProxy: '请输入默认代理/策略',
-      defaultTimeout: '默认超时(单位: 毫秒, 默认: 8000)',
-      backendRequestConcurrency: '后端请求并发数(默认: 10)',
-      backendRequestConcurrencyWaitTime: '后端请求并发等待时间(单位: 毫秒, 默认: 0)',
-      cacheThreshold: '缓存阈值(单位: KB, 默认: 1024)',
-      resourceCacheTtl: '资源缓存(单位: 秒, 默认: 3600)',
-      headersCacheTtl: '响应头缓存(单位: 秒, 默认: 60)',
-      scriptCacheTtl: '脚本缓存(单位: 秒, 默认: 172800)',
-      logsMaxCount: '最大保存日志条数(默认: 0=关闭)',
-      concurrency: '并发数(默认: 3)',
-      concurrencyWaitTime: '并发等待时间(单位: 毫秒, 默认: 0)',
-      apiCheckTimeout: 'API 检测超时(单位: 毫秒, 默认: 3000)',
-      apiRequestTimeout: '前端请求超时(单位: 毫秒, 默认: 50000)',
-      noGithubUser: '未配置 GitHub 用户名',
-      noGistToken: '未配置 GitHub 令牌',
-      noGithubProxy: '未配置 GitHub 加速代理',
-      noGithubProxyRegex: '未配置 GitHub 加速代理匹配正则',
-      noDefaultUserAgent: '未配置默认 User-Agent',
-      noDefaultProxy: '未配置默认代理/策略',
-      noDefaultTimeout: '未配置默认超时',
-      noCacheThreshold: '未配置缓存阈值',
-    },
     notify: {
       save: {
         succeed: '保存成功',
         failed: '保存失败',
       },
-      restore: {
-        succeed: '恢复成功',
-        failed: '恢复失败',
-      },
-      download: {
-        succeed: '下载成功',
-        failed: '下载失败',
-      },
-      upload: {
-        succeed: '上传成功',
-        failed: '上传失败',
-      },
-      sortsub: {
-        failed: '排序保存失败',
-      }
     },
     btn: {
       download: '下载',
@@ -875,90 +784,7 @@ export default {
       save: '保存',
       clear: '清空',
     },
-    requestConfig: "请求配置",
-    cacheConfig: "缓存配置",
-    frontEndConfig: "前端配置",
-    githubConfig: 'GitHub 配置',
-    downloadTokenStrategy: {
-      label: '下载时 Token',
-      ask: '每次询问（默认）',
-      overwrite: '覆盖 Token',
-      keep: '保留当前 Token',
-      dialog: {
-        title: 'Token 处理',
-        content: '保留当前 Token 需要后端 >= 2.19.83',
-        doNotAskAgain: '不再询问（可在 GitHub 配置中修改）',
-        overwrite: '覆盖 Token',
-        keep: '保留当前 Token',
-      },
-    },
-    logsTitle: '后端日志',
-    storage: {
-      gist: {
-        label: 'Gist 同步',
-        info: '在同步配置中同步文件/订阅至 Gist'
-      },
-      manual: {
-        label: '手动管理',
-        info: '',
-        desc: '为防止意外 请先备份数据 再进行恢复操作',
-        backup: '备份',
-        restore: '恢复',
-      }
-    }
-  },
-  logsPage: {
-    placeholder: {
-      keyword: '关键词搜索',
-      limit: '最近 N 条(默认: {count})',
-      refreshInterval: '刷新间隔(默认 {seconds}(s))',
-    },
-    search: {
-      regex: '正则',
-      ignoreCase: '忽略大小写',
-    },
-    autoRefresh: '定时刷新',
-    refresh: '刷新',
-    clear: '清空',
-    copy: '复制',
-    floating: {
-      open: '打开后端日志',
-      close: '关闭后端日志',
-    },
-    confirmClear: '确定要清空后端持久化日志吗？',
-    empty: '暂无日志',
-    disabled: {
-      desc: '日志功能默认关闭\n\n可在“我的” - “缓存配置” - “最大保存日志条数”中设置\n此方式会频繁读写持久化缓存，可能影响性能\n\n可在导航栏右上角 随时进入日志弹窗',
-      alternatives: {
-        title: '不同方案 如何查看日志',
-        proxyApp: '代理 App: 查看脚本日志',
-        docker: 'Docker 版: 容器日志',
-        android: 'Android 模块版: 在 /data/adb/sub_store/run',
-        other: '其他的方案在对应的地方看',
-      },
-    },
-    backendRequired: {
-      desc: '当前后端版本为 {currentVersion}，日志页面需要后端 {minVersion} 或更高版本。请更新后端后再打开日志。',
-    },
-    meta: '当前显示 {total} 条，最多保存 {maxCount} 条',
-    selectMode: {
-      enter: '多选',
-      cancel: '取消多选',
-      selectedCount: '已选 {count} 条',
-      selectAll: '全选',
-      clearAll: '取消全选',
-      copy: '复制所选',
-      empty: '请先选择日志',
-    },
-    notify: {
-      loadFailed: '日志加载失败',
-      clearSucceed: '日志已清空',
-      copySucceed: '日志已复制',
-      copyFailed: '复制日志失败\n{e}',
-      invalidRegex: '正则表达式无效',
-      backendCheckFailed: '无法验证后端版本',
-    },
-  },
+},
   comparePage: {
     title: '即时预览',
     remain: {
@@ -1010,113 +836,6 @@ export default {
     title: '编辑',
     des: '右上角退出时自动保存',
   },
-  syncPage: {
-    title: '同步配置',
-    globalCronTip: '全局 Cron：{cron}',
-    globalCronUnsetTip: '全局 Cron：未设置',
-    syncSwitcher: '定时',
-    syncAllSucceed: '同步成功',
-    emptySub: {
-      title: '你还没有添加同步',
-      desc: '添加后即可在其他工具使用 gist 链接',
-      btn: '立即添加',
-    },
-    detail: {
-      firstLine: '类型：{type}，来源：{name}',
-      secondLine: '上次执行：{time}',
-      notSync: '从未执行',
-    },
-    deleteArt: {
-      title: '删除同步配置',
-      desc: '是否确认删除同步配置 {displayName}？删除后不可恢复！\n\n⚠️ 若当前同步配置上传过, 将尝试原文件名和编码后的文件名对应的文件',
-      succeedNotify: '删除同步配置成功！',
-      remotePlaceholderNotice: '远端配置文件已删除，并保留占位文件防止 Gist 被删空',
-      remoteDeleteFailedNotice: '同步配置已删除，但远端配置文件删除失败，详情请查看日志',
-      btn: {
-        confirm: '确认删除',
-        cancel: '取消',
-      },
-    },
-    copyNotify: {
-      succeed: '复制 Gist 链接成功',
-      failed: '复制 Gist 链接失败\n{e}',
-    },
-    addArtForm: {
-      title: '添加同步配置',
-      cancel: '取消',
-      confirm: '确定',
-      name: {
-        label: '名称',
-        placeholder: '请输入名称',
-        isRequired: '名称不能为空',
-        isExist: '名称已存在',
-        isValid: '只能包含字母数字、下划线、中划线、点号',
-      },
-      displayName: {
-        label: '显示名称',
-        placeholder: '请输入显示名称',
-      },
-      source: {
-        label: '来源',
-        isRequired: '来源不能为空',
-        placeholder: '请选择来源',
-      },
-      platform: {
-        label: '目标平台',
-        isRequired: '目标平台不能为空',
-      },
-      upload: {
-        label: '上传产物',
-        tips: {
-          title: '上传产物',
-          content: '后端需 >= 2.23.16\n\n开启后，定时同步会在生成产物后上传到当前同步仓库（如 Gist）。\n\n关闭后，定时同步只执行产物生成并更新上次执行时间，不上传，也不会生成新的 Gist 链接。适合刷新缓存，或在订阅/文件脚本中执行自己的上传、备份逻辑，例如上传到其他 Gist，或通过 WebDAV 备份/恢复数据。\n\n参考:\nhttps://telegram.me/zhetengsha/1428\nhttps://telegram.me/zhetengsha/5261',
-        },
-      },
-      cron: {
-        label: '独立 Cron',
-        placeholder: '请查看左侧 ℹ️ 说明',
-        tips: {
-          title: '独立 Cron',
-          content: '后端需 >= 2.23.18。\n\n示例: 55 23 * * *\n\nNode 环境：填写后，这条同步配置会按此 cron 独立执行，不再跟随全局 cron；留空则继续跟随全局 cron。\n\n非 Node 环境：内置独立 cron 不生效，可自己使用任何定时请求的方式触发定时，例如快捷指令定时请求 GET https://sub.store/api/sync/artifact/name。若想独立定时，可关掉这条的同步开关，仅靠此请求触发。',
-        },
-      },
-      includeUnsupportedProxy: {
-        label: '包含不支持的协议',
-        tips: {
-          title: '包含不支持的协议',
-          content: 'https://github.com/sub-store-org/Sub-Store/wiki/%E9%93%BE%E6%8E%A5%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E'
-        }
-      },
-      prettyYaml: {
-        label: '更易读的 YAML',
-      },
-      pop: {
-        errorTitle: '提交出错',
-        errorBtn: '去修改',
-      },
-      submitLoading: '保存中...',
-      succeedNotify: '添加同步配置成功！',
-    },
-    editArtForm: {
-      title: '编辑同步配置',
-      succeedNotify: '编辑同步配置成功！',
-    },
-    selectSource: {
-      title: '选择来源',
-    },
-    preview: {
-      title: 'Sub-Store Gist',
-      content: '最近一次检查的状态: {status}\n更新配置后将自动触发一次检查',
-      url: '当前的 gist 为最后一次检查正常的 gist',
-      noUrl: '检查成功并上传同步配置后 即可查看',
-      cancel: '取消',
-      confirm: '查看 gist',
-    },
-    download: {
-      content: '⚠️ 只会获取不在同步配置中的 gist 文件\n你需要手动设置来源',
-      confirm: '从 gist 恢复',
-    }
-  },
   // 图标仓库页
   iconCollectionPage: {
     iconCollection: '图标仓库',
@@ -1156,162 +875,31 @@ export default {
       close: '关闭',
     },
   },
-  themeSettingPage: {
-    themeSettingTitle: '外观设置',
-    // themeSettingDes: '',
-    auto: '自动切换主题',
-    light: '浅色主题',
-    dark: '深色主题',
-    themePicker: {
-      title: '选择一个主题',
-      cancel: '取消',
-      confirm: '确定',
-    },
-  },
-  apiSettingPage: {
-    apiSettingTitle: '后端管理',
-    apiSettingDesc0: `1. 后端地址为 https://api.com 时, 将尝试请求 https://api.com/api/utils/env 验证后端可用性. 当无法添加后端地址时, 可先尝试访问此地址`,
-    apiSettingDesc1: `2. HTTPS 前端无法请求非本地的 HTTP 后端(部分浏览器上也无法访问本地 HTTP 后端). 请配置反代或在局域网自建 HTTP 前端. `,
-    apiSettingDesc2: `3. 添加后端服务器地址，例如 服务器/NAS/Android/云平台 上搭建的后端服务。请查看 `,
-    apiSettingWiki: `Wiki#安装`,
-    currentApi: {
-      title: '当前后端',
-    },
-    apiList: {
-      title: '已保存后端列表',
-      desc: '此列表为浏览器本地保存，更换浏览器/设备需重新添加，点击即可切换至对应后端',
-      defaultName: '默认后端',
-      currentTag: '当前',
-      copy: '复制链接',
-      editName: '编辑配置',
-      saveName: '保存配置',
-      cancelEditName: '取消编辑',
-      delete: '删除',
-    },
-    switchApi: {
-      loading: '切换中...',
-    },
-    addApi: {
-      title: '添加新的后端连接配置',
-      placeholder: {
-        name: '请输入后端名称，必须唯一',
-        url: '请输入后端路径或地址',
-      },
-      errors: {
-        nameEmpty: '名称不能为空',
-        nameDuplicate: 'API 名称重复',
-      },
-      btn: '添加',
-      duplicate: {
-        title: '温馨提示',
-        content: '当前已存在相同地址的后端配置，是否切换至该后端？',
-        confirm: '直接切换',
-        cancel: '覆盖切换',
-      },
-    },
-  },
   moreSettingPage: {
-    gistUpload: {
-      title: 'Gist 上传',
-      base64: 'Base64 编码',
-      plaintext: '明文(不带 GitHub Token)',
-      age: 'age 加密',
-    },
-    subProgress: {
-      title: '订阅进度样式',
-      hidden: '不显示',
-      background: '显示为背景',
-    },
-    hideOfficialSiteButton: '隐藏订阅官网按钮',
-    moreSettingTitle: '更多设置',
-    clearData: {
-      label: '清除后端数据',
-      title: '清除后端数据',
-      content: '确定要清除数据吗?',
-      conform: '确定',
-      cancel: '取消',
-      succeed: '清除成功',
-      failed: '清除失败',
-    },
-    clearFrontEndData: {
-      label: '清除前端数据',
-      title: '清除前端数据',
-      content: '确定要清除前端数据吗?',
-      conform: '确定',
-      cancel: '取消',
-      succeed: '清除成功',
-      failed: '清除失败',
-    },
-    other: '其他设置',
-    simple: '简洁模式',
-    islr: '卡片右滑呼出',
-    isIC: '自定义图标使用原始颜色',
-    isDefaultIcon: '恢复默认图标',
-    isShowIcon: '展示图标',
-    iconFit: '图标填充模式',
-    isSubItemMenuFold: '收纳订阅页菜单功能',
-    isEditorCommon: '详情页常用配置',
-    editorCommon: {
-      title: '详情页常用配置',
-    },
     actionButtons: {
       title: '节点/文件操作按钮',
       responsive: '响应式',
       compact: '紧凑',
       loose: '宽松',
     },
-    editorGrouping: {
-      title: '详情页使用分组',
-      editOnly: '仅编辑页',
-      disabled: '不使用',
-      always: '总是使用',
-    },
-    manualSubscriptions: {
-      title: '手动选择的订阅',
-    },
     editorDisplayMode: {
       expanded: '展开',
       collapsed: '收起',
       hidden: '不显示',
     },
-    isSimpleReicon: '简洁模式展示刷新按钮',
-    isSimpleShowRemarks: '简洁模式列表展示备注',
-    showFloatingRefreshButton: '显示悬浮刷新按钮',
-    createItemPosition: {
-      title: '新创建的项目',
-      top: '在最上面',
-      bottom: '在最下面',
-    },
-    showFloatingAddButton: '显示悬浮添加按钮',
-    displayPreviewInWebPage: '在网页中预览',
-    tabBar: '隐藏 "Gist 同步" 页',
-    tabBar2: '隐藏 "文件" 页',
-    auto2: '自定义设置 Key',
-    hostapi: '自定义后端 API',
-    currentHostApi: '当前后端 API',
-    yhostapi: '默认:https://sub.store ',
-    serverDesc: `配置后端服务器地址，例如 VPS 或 Render 上搭建的后端服务。
-                配置后需要重启 Sub-Store 以生效。如需删除 api，
-                使用原本的’默认后端‘需要手动删除地址后点击保存。可以跳转链接 查看 小一佬的后端搭建教程：`,
-    InputHostApi: {
-      title: '链接验证失败 或无效链接',
-      content:
-        '主流浏览器都已经 Block 掉了 HTTPS 页面上的 HTTP 请求 请使用 Https 链接',
-    },
   },
   aboutUsPage: {
-    projectInfo: {
-      title: '项目信息（欢迎 Star 🌟）',
-      fe: '前端',
-      be: '后端',
-      module: '模块',
-      team: '项目组',
-      scriptTutorial: '脚本教程',
-      link: 'GitHub',
-    },
-    changelogs: {
-      title: '更新日志',
-    },
+    "description": "用于管理订阅、组合订阅与文件的精简版 Sub-Store。",
+    "subscriptions": "订阅与组合：维护来源、更新订阅、处理和转换节点。",
+    "files": "文件：编辑内容、生成配置、预览处理结果与下载。",
+    "frontendVersion": "前端基础版本",
+    "backendVersion": "后端版本",
+    "unavailable": "未连接",
+    "source": "源码与问题反馈",
+    "releases": "版本记录",
+    "upstreamBackend": "上游后端",
+    "upstreamFrontend": "上游前端",
+    "credits": "基于 Sub-Store 与 Sub-Store Front-End，感谢上游项目及贡献者。"
   },
   ageKey: {
     publicKey: {
@@ -1319,7 +907,7 @@ export default {
       placeholder: '请输入 age 加密公钥',
       tips: {
         title: 'age 输出加密',
-        content: '后端 >= 2.24.1\n代理 App 中运行可能会缺环境 暂未进行完整测试\n分享/同步配置中配置的优先\n由于设置后加密输出不方便查看结果, 建议仅在分享/同步配置中配置\n可点击右侧按钮生成',
+        content: "后端 >= 2.24.1。部分代理 App 运行环境可能不支持。设置后将加密最终输出；可使用右侧助手生成密钥，请妥善保存私钥。",
       },
     },
     secretKey: {
@@ -1344,7 +932,7 @@ export default {
       filledPair: '已填入私钥和公钥',
       error: 'age key 操作失败',
       tips: '只支持 age 原生 X25519 和 MLKEM768-X25519 key. 生成的 age 解密私钥只在此弹窗显示, 请妥善保存; age 加密公钥可写入配置字段用于加密最终输出.',
-      secretTips: '只支持 age 原生 X25519 和 MLKEM768-X25519 key. 生成的 age 解密私钥只在此弹窗显示, 请妥善保存; Gist age 加密会由后端从私钥推导公钥.',
+      secretTips: "仅支持原生 age X25519 和 MLKEM768-X25519 密钥。生成的解密私钥仅在此窗口显示，请妥善保存。",
     },
   },
   magicPath: {
@@ -1357,7 +945,7 @@ export default {
     placeholder: '请输入后端路径或地址',
     connect: '连接',
     skip: '跳过',
-    info: '您可以稍后在"我的"页面中的"后端管理"中配置',
+    info: "自定义后端可通过访问地址中的 api 参数指定。",
     customInfo: '自建后端: 可通过环境变量 SUB_STORE_FRONTEND_BACKEND_PATH 设置后端路径',
     troubleshooting: '你可以查看此排查指南',
     preview: '预览',
@@ -1376,5 +964,19 @@ export default {
       unknown: '发生未知错误',
       portRequired: '主机格式需要包含端口号'
     }
-  },
+  },includeUnsupportedProxy:{
+        label: '包含不支持的协议',
+        tips: {
+          title: '包含不支持的协议',
+          content: 'https://github.com/sub-store-org/Sub-Store/wiki/%E9%93%BE%E6%8E%A5%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E'
+        }
+      }
+,
+  preferences: {
+    "theme": "主题",
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色",
+    "loadFailed": "获取设置失败"
+  }
 };

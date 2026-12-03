@@ -10,6 +10,6 @@ npm run check
 npm run dev
 ```
 
-本机预览 `http://127.0.0.1:4318/`，页面通过 `#/subs`、`#/files`、`#/sync`、`#/shares`、`#/settings`（分组 `#/settings/<分组>`） 切换。
+本机预览 `http://127.0.0.1:4318/`，页面通过 `#/subs`、`#/files`、`#/about` 切换。
 
 正式实现沿用原版 API、状态管理、字段与加工逻辑；不可用原型中的本地模拟操作替换。
