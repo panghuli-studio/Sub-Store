@@ -1,68 +1,34 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue';
-import { FormKitSchema } from '@formkit/vue';
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
-import IconButton from './IconButton.vue';
-import LogsPanel from './LogsPanel.vue';
-import * as icons from './icons.js';
-import { settingsCards, settingsSchemas, backendSchema, defaultSettings, copy, aboutLinks } from './settings-data.js';
-const props=defineProps({active:String,cards:Array,narrow:Boolean,capabilities:{type:Object,default:()=>({share:false,node:true})},environment:{type:Object,default:()=>({backend:'Node',version:'未连接',hasNewVersion:false,name:'示例后端'})}});
-const emit=defineEmits(['open-logs','change','navigate','select','back']);
-const storageKey='sub-store-design-settings-v2';
-const clone=value=>JSON.parse(JSON.stringify(value));
-function read(){try{const cached=JSON.parse(localStorage.getItem(storageKey)||'null');return cached?.version===2?Object.fromEntries(Object.entries(clone(defaultSettings)).map(([key,value])=>[key,cached.values[key]??value])):clone(defaultSettings)}catch{return clone(defaultSettings)}}
-const settings=ref(read());const panel=ref('');const heading=ref();const list=ref();const draft=ref({});const notice=ref('');const backendEdit=ref(null);const backendDraft=ref({name:'',url:'',shareBaseUrl:''});const backendError=ref('');const duplicateBackend=ref(null);const confirmation=ref('');const deleteId=ref('');const restoreInput=ref([]);
-const cardInfo=computed(()=>panel.value==='about'?['about','关于']:settingsCards.find(card=>card[0]===panel.value));
-
-const schemaData=computed(()=>({values:draft.value,capabilities:props.capabilities}));
-const selectedBackend=computed(()=>settings.value.backends.find(item=>item.id===settings.value.currentBackend)||settings.value.backends[0]);
-function persist(section){localStorage.setItem(storageKey,JSON.stringify({version:2,values:settings.value}));emit('change',{section,values:clone(settings.value)})}
-function open(key){emit('select',key)}
-function load(key){const prev=panel.value;panel.value=key;notice.value='';confirmation.value='';backendEdit.value=null;backendError.value='';duplicateBackend.value=null;draft.value=clone(settings.value[key]||{});if(props.narrow)nextTick(()=>key?heading.value?.focus():list.value?.querySelector(`[data-key="${prev}"]`)?.focus())}
-watch(()=>props.active,key=>load(key||''),{immediate:true});
-function close(){emit('back')}
-function save(values){settings.value[panel.value]={...settings.value[panel.value],...values};persist(panel.value);if(panel.value==='appearance')applyTheme();notice.value=panel.value==='language'?copy.languages:copy.saved}
-function applyTheme(){const a=settings.value.appearance;document.documentElement.dataset.theme=a.themeAuto?(matchMedia('(prefers-color-scheme: dark)').matches?a.themeDark:a.themeLight):a.themeName}
-function startBackend(item){backendError.value='';duplicateBackend.value=null;backendEdit.value=item?.id||'new';backendDraft.value=item?clone(item):{name:'',url:'',shareBaseUrl:''}}
-function normalizeAddress(input){const value=input.trim();if(!value)return '';if(/^https?:\/\//i.test(value)){try{const u=new URL(value);return u.href.replace(/\/$/,'')}catch{return ''}}if(value.includes('://'))return '';if(/^(localhost|(?:\d{1,3}\.){3}\d{1,3})(:\d+)?(?:\/|$)/i.test(value)&&!/^([^/]+):\d+(?:\/|$)/.test(value))return '';if(/^[^/\s]+:\d+(?:\/.*)?$/.test(value)){try{return new URL('http://'+value).href.replace(/\/$/,'')}catch{return ''}}if(/\s/.test(value))return '';return new URL(value.startsWith('/')?value:'/'+value,location.origin).href.replace(/\/$/,'')}
-const parsedBackend=computed(()=>normalizeAddress(backendDraft.value.url||''));
-function validShare(value){if(!value)return true;try{return ['http:','https:'].includes(new URL(value).protocol)}catch{return false}}
-function submitBackend(values){backendError.value='';const url=normalizeAddress(values.url);if(!url||!validShare(values.shareBaseUrl)){backendError.value=copy.backendBad;return}if(settings.value.backends.some(item=>item.id!==backendEdit.value&&item.name===values.name.trim())){backendError.value=copy.backendNameDuplicate;return}const duplicate=settings.value.backends.find(item=>item.id!==backendEdit.value&&normalizeAddress(item.url)===url);backendDraft.value={...values,name:values.name.trim(),url};if(duplicate){duplicateBackend.value=duplicate;return}commitBackend()}
-function commitBackend(overwriteId){const id=overwriteId||(backendEdit.value==='new'?'demo-'+Date.now():backendEdit.value);const previous=settings.value.backends.find(item=>item.id===id);const value={...backendDraft.value,id,isDefault:!!previous?.isDefault};if(previous)settings.value.backends=settings.value.backends.map(item=>item.id===id?value:item);else settings.value.backends.push(value);settings.value.currentBackend=id;persist('backends');backendEdit.value=null;duplicateBackend.value=null;notice.value=copy.saved+'；'+copy.checkDemo}
-function switchBackend(item){settings.value.currentBackend=item.id;persist('backends');notice.value=copy.checkDemo}
-async function copyBackend(item){const url=new URL(location.origin+location.pathname);url.searchParams.set('api',item.url);if(item.shareBaseUrl)url.searchParams.set('shareBaseUrl',item.shareBaseUrl);try{await navigator.clipboard.writeText(url.href);notice.value=copy.copied}catch{notice.value=copy.copyFailed+'：'+url.href}}
-function ask(kind,id=''){confirmation.value=kind;deleteId.value=id;notice.value=''}
-function confirm(){if(confirmation.value==='backend'){settings.value.backends=settings.value.backends.filter(item=>item.id!==deleteId.value);if(settings.value.currentBackend===deleteId.value)settings.value.currentBackend='default';persist('backends');notice.value=copy.saved}else if(confirmation.value==='front'){settings.value=clone(defaultSettings);localStorage.removeItem(storageKey);draft.value=clone(settings.value[panel.value]||{});applyTheme();emit('change',{section:'reset',values:clone(settings.value)});notice.value=copy.clearDone}else notice.value=copy.clearBackendDone;confirmation.value=''}
-function exportBackup(){const blob=new Blob([JSON.stringify({format:'sub-store-design-settings',version:2,values:settings.value},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='sub-store-settings-demo.json';a.click();URL.revokeObjectURL(url);notice.value=copy.exported}
-async function restoreBackup(value){const file=value?.[0]?.file;if(!file)return;try{const data=JSON.parse(await file.text());if(data.format!=='sub-store-design-settings'||data.version!==2||!data.values||!Array.isArray(data.values.backends))throw new Error();const next=clone(defaultSettings);for(const key of Object.keys(defaultSettings)){if(!(key in data.values))continue;next[key]=typeof next[key]==='object'&&!Array.isArray(next[key])?{...next[key],...data.values[key]}:data.values[key]}settings.value=next;draft.value={};persist('restore');applyTheme();notice.value=copy.restored}catch{notice.value=copy.restoreInvalid}}
-function navigate(key){close();emit('navigate',key)}
+import { computed, ref, watch } from 'vue';
+import { aboutLinks, defaultSettings } from './settings-data.js';
+const props=defineProps({active:String,cards:Array,narrow:Boolean,environment:{type:Object,default:()=>({version:'未连接'})}});
+const emit=defineEmits(['change','select','back']);
+const key='sub-store-design-preferences-v3';
+function read(){try{return {...defaultSettings.appearance,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{return {...defaultSettings.appearance}}}
+const saved=ref(read());const draft=ref({...saved.value});const notice=ref('');
+const about=computed(()=>props.active==='about');
+watch(()=>props.active,()=>{draft.value={...saved.value};notice.value=''});
+function save(values){saved.value={themeMode:values.themeMode,locale:values.locale};localStorage.setItem(key,JSON.stringify(saved.value));const mode=values.themeMode==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):values.themeMode;document.documentElement.dataset.theme=mode;emit('change',{section:'appearance',values:{appearance:saved.value}});notice.value='已保存示例偏好'}
 </script>
 <template>
- <section v-if="!panel" ref="list" class="settings-list settings-complete" aria-label="设置">
-  <button v-for="[key,title,,icon] in cards" :key="key" :data-key="key" class="setting-card" @click="open(key)"><span class="setting-icon"><FontAwesomeIcon :icon="icons[icon]" aria-hidden="true" /></span><span><strong>{{ title }}</strong></span><FontAwesomeIcon :icon="icons.faChevronRight" aria-hidden="true" /></button>
-  <button class="text-link" @click="open('about')">关于与版本</button>
- </section>
- <section v-else class="settings-detail" aria-labelledby="settings-detail-title">
-  <div class="settings-detail-heading"><IconButton v-if="narrow" label="back" icon="faArrowLeft" @activate="close" /><h2 id="settings-detail-title" ref="heading" tabindex="-1">{{ cardInfo?.[1] }}</h2></div>
-  <p class="settings-demo">{{ copy.demo }}</p>
-  <p v-if="notice" class="settings-result" role="status">{{ notice }}</p>
-  <template v-if="confirmation"><p>{{ confirmation==='backend'?copy.confirmDelete:confirmation==='front'?copy.clearConfirm:copy.clearBackendConfirm }}</p><div class="settings-actions"><button class="button" @click="confirmation=''">{{ copy.cancel }}</button><button class="button danger-button" @click="confirm">{{ copy.confirm }}</button></div></template>
-  <template v-else-if="panel==='advanced'"><FormKit :key="panel" type="form" v-model="draft" :actions="false" @submit="save" :incomplete-message="false"><FormKitSchema :schema="settingsSchemas[panel]||[]" :data="schemaData" /><div class="settings-actions"><button type="button" class="button" @click="load(panel)">{{ copy.cancel }}</button><button type="submit" class="button primary">{{ copy.save }}</button></div></FormKit><button class="button" @click="notice='已演示重建前端缓存；保留保存的配置'">重建前端缓存</button><h3>后端连接</h3>
-   <p class="field-note">{{ copy.backendEnv }}</p>
-   <template v-if="!backendEdit"><article v-for="item in settings.backends" :key="item.id" class="settings-backend"><div><strong>{{ item.name }}</strong><span v-if="settings.currentBackend===item.id" class="settings-current">{{ copy.current }}</span><p>{{ item.url }}</p><p v-if="item.shareBaseUrl">{{ item.shareBaseUrl }}</p></div><div class="settings-backend-actions"><button class="button" :disabled="settings.currentBackend===item.id" @click="switchBackend(item)">{{ copy.backendSwitch }}</button><IconButton :label="copy.backendCopy" icon="faClone" @activate="copyBackend(item)" /><IconButton :label="copy.backendEdit" icon="faPenNib" @activate="startBackend(item)" /><IconButton v-if="!item.isDefault" :label="copy.backendDelete" icon="faTrashCan" danger @activate="ask('backend',item.id)" /></div></article><button class="button primary" @click="startBackend()">{{ copy.backendAdd }}</button></template>
-   <template v-else><FormKit :key="backendEdit" type="form" v-model="backendDraft" :actions="false" @submit="submitBackend" :incomplete-message="false"><FormKitSchema :schema="backendSchema" /><p class="settings-address">{{ copy.backendPreview }}<br><code>{{ parsedBackend||'—' }}</code></p><p v-if="backendError" class="danger-text" role="alert">{{ backendError }}</p><p v-if="duplicateBackend" class="settings-demo">{{ copy.backendDuplicate }}</p><div v-if="duplicateBackend" class="settings-actions"><button class="button" type="button" @click="switchBackend(duplicateBackend);backendEdit=null;duplicateBackend=null">{{ copy.duplicateSwitch }}</button><button class="button primary" type="button" @click="commitBackend(duplicateBackend.id)">{{ copy.duplicateOverwrite }}</button></div><div v-else class="settings-actions"><button type="button" class="button" @click="backendEdit=null">{{ copy.cancel }}</button><button type="button" class="button" @click="notice=copy.checkDemo">{{ copy.backendCheck }}</button><button type="submit" class="button primary">{{ copy.save }}</button></div></FormKit></template>
+ <section class="settings-detail" aria-labelledby="settings-detail-title">
+  <h2 id="settings-detail-title">{{ about?'关于':'外观与语言' }}</h2>
+  <template v-if="about">
+   <p>Sub-Store 精简版</p><p>管理订阅、组合订阅与文件，支持节点处理、配置生成、预览和下载。</p>
+   <p>前端 2.34.4 · 后端 {{ environment.version }}（示例环境）</p>
+   <p>基于 Sub-Store 与 Sub-Store Front-End 开发。</p>
+   <div class="settings-about-links"><a v-for="[label,url] in aboutLinks" :key="url" :href="url" target="_blank" rel="noopener noreferrer">{{ label }} ↗</a></div>
+   <button class="text-link" @click="emit('select','appearance')">返回设置</button>
   </template>
-  <template v-else-if="panel==='about'"><p>{{ copy.aboutVersion }}</p><p class="field-note">{{ environment.name }} · {{ environment.backend }} · {{ environment.version }}</p><a v-if="environment.hasNewVersion" :href="environment.backend==='Node'?'https://github.com/sub-store-org/Sub-Store/releases':'https://github.com/sub-store-org/Sub-Store/tree/master/config'" target="_blank" rel="noopener noreferrer" class="text-link">{{ copy.updated }}</a><p>{{ copy.backendEnv }}</p><p class="field-note">{{ selectedBackend?.name }}</p><div class="settings-about-links"><a v-for="[title,url] in aboutLinks" :key="url" :href="url" target="_blank" rel="noopener noreferrer">{{ title }} ↗</a></div></template>
-  <template v-else-if="panel">
-   <template v-if="panel==='appearance'||panel==='logs'"><FormKit :key="panel" type="form" v-model="draft" :actions="false" @submit="save" :incomplete-message="false"><FormKitSchema :schema="settingsSchemas[panel]||[]" :data="schemaData" /><div class="settings-actions"><button type="button" class="button" @click="load(panel)">{{ copy.cancel }}</button><button type="submit" class="button primary">{{ copy.save }}</button></div></FormKit></template>
-   <LogsPanel v-if="panel==='logs'" @notice="notice=$event" />
-   <div v-if="panel==='backup'" class="settings-backup-actions">
-    <template><p class="field-note">{{ copy.restoreHelp }}</p><button class="button" @click="exportBackup">{{ copy.manualBackup }}</button><FormKit type="file" v-model="restoreInput" accept="application/json,.json" :label="copy.manualRestore" :help="copy.file" @input="restoreBackup" /></template>
-   </div>
-   <div v-if="panel==='appearance'" class="settings-danger-zone"><button class="button danger-text" @click="ask('front')">{{ copy.clearFront }}</button><button class="button danger-text" @click="ask('backendData')">{{ copy.clearBackend }}</button></div>
-  </template>
+  <FormKit v-else type="form" v-model="draft" :actions="false" :incomplete-message="false" @submit="save">
+   <FormKit type="select" name="themeMode" label="主题" :options="{system:'跟随系统',light:'浅色',dark:'深色'}" />
+   <FormKit type="select" name="locale" label="语言" :options="{zh:'简体中文',en:'English',ru:'Русский'}" />
+   <p v-if="notice" role="status">{{ notice }}</p>
+   <div class="settings-actions"><button class="button" type="button" @click="draft={...saved};notice=''">取消</button><button class="button primary" type="submit">保存</button></div>
+   <button class="text-link" type="button" @click="emit('select','about')">关于</button>
+  </FormKit>
  </section>
 </template>
 <style scoped>
-.settings-complete{max-width:780px}.settings-detail{max-width:680px}.settings-detail-heading{display:flex;align-items:center;gap:var(--s2);margin-bottom:16px}.settings-detail-heading h2:focus{outline:none}.settings-detail-heading h2{margin:0;font-size:20px}.settings-demo{font-size:12px;line-height:1.8;color:var(--muted);margin:0 0 24px}.settings-result{position:sticky;top:0;background:var(--accent-soft);color:var(--accent);padding:12px 16px;border-radius:10px;font-size:13px;z-index:2;overflow-wrap:anywhere}.settings-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:24px 0 8px}.settings-backend{border-bottom:1px solid var(--line);padding:20px 0}.settings-backend>div:first-child{overflow-wrap:anywhere}.settings-backend strong{font-size:15px}.settings-backend p{margin:6px 0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}.settings-current{color:var(--accent);font-size:11px;margin-left:12px}.settings-backend-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.settings-backend-actions .button{margin-right:auto}.settings-address{padding:12px;background:var(--bg);border-radius:8px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}.settings-backup-actions,.settings-danger-zone{padding-top:20px;margin-top:20px;border-top:1px solid var(--line)}.settings-danger-zone{display:flex;gap:12px;flex-wrap:wrap}.settings-backup-actions>p{font-size:13px;color:var(--muted)}.settings-about-links{display:grid;gap:8px}.settings-about-links a{min-height:44px;padding:10px 0;color:var(--accent);border-bottom:1px solid var(--line)}.settings-detail :deep(h3){font-size:15px;margin:28px 0 16px;padding-top:16px;border-top:1px solid var(--line)}.settings-detail :deep(.formkit-outer){margin-bottom:20px}.settings-detail :deep(.formkit-input:not([type=checkbox]):not([type=radio])){font-size:16px;width:100%;min-height:44px}.settings-detail :deep(.formkit-label){color:var(--text)}.settings-detail :deep(.formkit-help){font-size:12px;color:var(--muted)}.settings-detail :deep(.formkit-message){font-size:12px;color:var(--danger)}@media(max-width:700px){.settings-detail-heading h2{font-size:19px}.settings-actions .button{font-size:12px;padding:10px 12px}}
+.settings-detail{max-width:680px}.settings-detail h2{font-size:20px;margin:0 0 24px}.settings-detail p{color:var(--muted);line-height:1.8}.settings-actions{display:flex;justify-content:flex-end;gap:var(--s2);margin:24px 0}.settings-about-links{display:grid;gap:var(--s2)}.settings-about-links a{padding:12px 0;color:var(--accent);border-bottom:1px solid var(--line)}.settings-detail :deep(.formkit-input){min-height:44px;font-size:16px;width:100%}.settings-detail :deep(.formkit-outer){margin-bottom:24px}
 </style>

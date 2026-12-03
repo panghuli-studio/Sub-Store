@@ -6,7 +6,7 @@ import CodeEditor from './CodeEditor.vue';
 import AgeKeyField from './AgeKeyField.vue';
 import ProcessorEditor from './ProcessorEditor.vue';
 import QuotaFields from './QuotaFields.vue';
-const props=defineProps({kind:String,item:Object,sources:{type:Array,default:()=>[]}});const emit=defineEmits(['save','cancel','logs','preview']);
+const props=defineProps({kind:String,item:Object,sources:{type:Array,default:()=>[]}});const emit=defineEmits(['save','cancel','preview']);
 const clone=x=>JSON.parse(JSON.stringify(x));
 const draft=ref({name:'',displayName:'',remark:'',tag:'',icon:'',isIconColor:false,iconFit:'contain',source:'remote',updateMode:'auto',updateInterval:'',sourceType:'remote',url:'',content:'',noCache:false,passThroughUA:false,noFlow:false,firstSubFlow:false,ua:'',subUserinfo:'',proxy:'',mergeSources:'',subscriptions:[],subscriptionTags:[],type:props.kind==='editor'?'file':'subscription',mode:'config',download:false,includeUnsupportedProxy:false,subInfoUrl:'',subInfoUserAgent:'','age-public-key':'',ignoreFailedRemoteSub:'disabled',ignoreFailedRemoteFile:'disabled',upload:true,cron:'',prettyYaml:false,platform:'Stash',token:'',expiresValue:1,expiresUnit:'month',expirationMode:'duration',usedCount:0,process:[],quick:{},...clone(props.item||{})});
 const siteOrigin=computed(()=>{try{const u=new URL(String(draft.value.url||'').split(/[\r\n]+/)[0].split('#')[0].trim());return u.protocol==='https:'?u.origin:''}catch{return ''}});

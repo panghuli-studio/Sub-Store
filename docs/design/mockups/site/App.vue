@@ -6,7 +6,6 @@ import IconButton from './IconButton.vue';
 import SettingsView from './SettingsView.vue';
 import ResourceEditor from './ResourceEditor.vue';
 import ResourcePreview from './ResourcePreview.vue';
-import LogsPanel from './LogsPanel.vue';
 import SubQrPanel from './SubQrPanel.vue';
 import RefreshSplit from './RefreshSplit.vue'; import CardMenu from './CardMenu.vue';
 import QRCode from 'qrcode';
@@ -14,14 +13,14 @@ import { t, actionHelp } from './i18n.js';
 import { files as fileFixtures, lists } from './data.js';
 import { settingsCards } from './settings-data.js';
 const nav=[['subs','faLink'],['files','faLayerGroup'],['my','faGear']];
-const fullAppearance=ref(JSON.parse(localStorage.getItem('sub-store-design-settings-v2')||'{}').values?.appearance||{});
+const fullAppearance=ref({});
 const workspace=ref();
 const visibleNav=computed(()=>nav.filter(([key])=>!(key==='files'&&fullAppearance.value.istabBar2)&&!(key==='shares'&&fullAppearance.value.istabBar3)));
 const page=ref('files');const settingsKey=ref('');readHash();
 function readHash(){const [p,sub='']=location.hash.replace('#/','').split('/');const key=p==='settings'?'my':p;if(!['help','notes','shares',...nav.map(n=>n[0])].includes(key))return false;page.value=key;settingsKey.value=key==='my'&&([...settingsCards.map(([k])=>k),'about'].includes(sub))?sub:'';return true}
 const pageHash=()=>page.value==='my'?'settings'+(settingsKey.value?'/'+settingsKey.value:''):page.value;
 const narrowQuery=matchMedia('(max-width:700px)');const narrowMedia=ref(narrowQuery.matches);narrowQuery.addEventListener('change',e=>narrowMedia.value=e.matches);const narrow=computed(()=>narrowMedia.value||!!fullAppearance.value.useNarrowModeOnWideScreen);
-const settingsNav=computed(()=>settingsCards);const settingsPanel=computed(()=>settingsKey.value||(narrow.value?'':settingsNav.value[0][0]));
+const settingsNav=computed(()=>settingsCards);const settingsPanel=computed(()=>settingsKey.value||'appearance');
 const params=new URLSearchParams(location.search);
 const reference=false;
 const theme=ref(params.get('theme')||'dark');
@@ -38,7 +37,7 @@ const allSources=computed(()=>[...subscriptions.value.map(item=>({...item,resour
 const currentSource=computed(()=>page.value==='files'?items.value:page.value==='subs'?subscriptions.value:(otherLists.value[page.value]||[]));
 const listTypes=computed(()=>page.value==='shares'?['sub','col','file']:[...new Set(currentSource.value.map(item=>item.type))]);
 const kindName=key=>({sub:'单订阅',col:'组合订阅',file:'文件',share:'分享'})[key]||t(key);
-const listTags=computed(()=>[...new Set(currentSource.value.map(item=>item.tag).filter(Boolean))]);const activeItem=ref(null);const dialog=ref();const dialogKind=ref('');const activePreview=ref('processed');const logCleared=ref(false);const toast=ref('');const nameInput=ref('');const contentInput=ref(t('editorSample'));const saving=ref(false);const cron=ref(true);
+const listTags=computed(()=>[...new Set(currentSource.value.map(item=>item.tag).filter(Boolean))]);const activeItem=ref(null);const dialog=ref();const dialogKind=ref('');const activePreview=ref('processed');const toast=ref('');const nameInput=ref('');const contentInput=ref(t('editorSample'));const saving=ref(false);const cron=ref(true);
 const returnEditor=ref(null);const qr=ref('');const shareLink=ref('');
 const subUrl=ref('');const subContent=ref('');const subMembers=ref([]);
 const title=computed(()=>t(page.value));
@@ -80,9 +79,9 @@ function refreshSub(item){
 }
 function perform(action,item){
  if(disabled.value)return;
- if(['fileCopy','shareCopy','subCopy','copyContent','logCopy'].includes(action))return copyLink(item,action);
+ if(['fileCopy','shareCopy','subCopy','copyContent'].includes(action))return copyLink(item,action);
  if(action==='duplicate'){currentSource.value.push({...JSON.parse(JSON.stringify(item)),name:t(item.name)+' 副本',id:item.id+'-copy-'+Date.now()});return notify('created')}
- if(action==='export'||action==='backup')return download(item||currentSource.value);
+ if(action==='export')return download(item||currentSource.value);
  if(['delete','shareDelete','subDelete'].includes(action))return show('delete',item);
  if(action==='fileEdit')return show('editor',item);if(action==='shareSource')return show('share',item);
  if(action==='shareEdit'||action==='fileShare'||action==='subShare')return show('share',item);
@@ -98,7 +97,7 @@ function bulk(action){const targets=currentSource.value.filter(item=>selectedIds
 function reorder(from,to){if(from===null||from===to)return;const array=currentSource.value;array.splice(to,0,array.splice(from,1)[0]);dragIndex.value=null}
 function settingsChanged(event){const a=event.values.appearance||{};fullAppearance.value=a;if(event.section==='appearance')theme.value=document.documentElement.dataset.theme}
 const fileKinds={config:'完整配置',nodes:'节点文件',local:'普通文件'}; const fileIcons={config:'faCode',nodes:'faShareNodes',local:'faFileLines'}; function labelForIcon(type){if(page.value==='files')return fileKinds[type];return type==='remote'?'groupRemote':type==='collection'?'groupCollection':'groupLocal'}
-const dialogTitle=computed(()=>({listTools:'筛选与批量管理',editor:'editorTitle',preview:'previewTitle',share:'shareTitle',shareDetails:'shareTitle',flow:'流量详情',qr:(activeItem.value?.type==='local'||activeItem.value?.source==='local')?'nodeQr':'subQr',sub:'subTitle',delete:'deleteTitle',logs:'logTitle',connection:'connectionTitle',appearance:'settingsAppearance',backup:'settingsData'})[dialogKind.value]||'editorTitle');
+const dialogTitle=computed(()=>({listTools:'筛选与批量管理',editor:'editorTitle',preview:'previewTitle',share:'shareTitle',shareDetails:'shareTitle',flow:'流量详情',qr:(activeItem.value?.type==='local'||activeItem.value?.source==='local')?'nodeQr':'subQr',sub:'subTitle',delete:'deleteTitle',connection:'connectionTitle'})[dialogKind.value]||'editorTitle');
 onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
 </script>
 
@@ -110,7 +109,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
    <a class="brand" href="#/files" @click.prevent="navigate('files')"><span class="brand-mark" aria-hidden="true">S</span><span>{{ t('app') }}</span></a>
    <nav :aria-label="t('app')">
     <template v-for="[key,icon] in visibleNav" :key="key"><a :href="'#/'+(key==='my'?'settings':key)" class="nav-item" :aria-label="t(key)" :class="{active:page===key}" :aria-current="page===key&&key!=='my'?'page':undefined" @click.prevent="navigate(key)"><IconButton :label="key" :icon="icon" read-only no-tab /><span>{{ t(key) }}</span></a>
-     <div v-if="key==='my'&&page==='my'" class="nav-sub"><template v-for="[sub,label,,subIcon] in settingsNav" :key="sub"><a :href="'#/settings/'+sub" class="nav-item" :aria-label="label" :class="{active:settingsPanel===sub}" :aria-current="settingsPanel===sub?'page':undefined" @click.prevent="openSetting(sub)"><IconButton :label="label" :icon="subIcon" read-only no-tab /><span>{{ label }}</span></a></template></div></template>
+    </template>
    </nav>
    <a v-if="page==='my'" class="nav-item" href="#/settings/about" @click.prevent="openSetting('about')">关于</a>
    <span class="sidebar-version">{{ t('version') }}</span>
@@ -142,7 +141,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
     </section>
     <section v-else class="state-panel"><h2>{{ t('noSearch') }}</h2><p>{{ t('noSearchBody') }}</p></section>
    </template>
-   <SettingsView v-else-if="page==='my'" :active="settingsPanel" :cards="settingsNav" :narrow="narrow" @select="openSetting" @back="openSetting('')" @open-logs="show('logs')" @change="settingsChanged" @navigate="navigate" />
+   <SettingsView v-else-if="page==='my'" :active="settingsPanel" :cards="settingsNav" :narrow="narrow" @select="openSetting" @back="openSetting('')" @change="settingsChanged" @navigate="navigate" />
    <section v-else-if="page==='help'" class="help-page">
     <p class="help-note">{{ t('helpProposal') }}</p>
     <div class="help-head"><span>{{ t('context') }}</span><span>{{ t('action') }}</span><span>{{ t('explanation') }}</span></div>
@@ -153,7 +152,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
  </div>
  <nav class="mobile-nav" :aria-label="t('app')"><a v-for="[key,icon] in visibleNav" :key="key" :href="'#/'+(key==='my'?'settings':key)" :class="{active:page===key}" @click.prevent="navigate(key)"><FontAwesomeIcon :icon="icons[icon]" aria-hidden="true" /><span>{{ t(key) }}</span></a></nav>
  <div v-if="toast" class="toast" role="status"><FontAwesomeIcon :icon="icons.faCheck" aria-hidden="true" />{{ toast }}</div>
- <dialog ref="dialog" aria-labelledby="resource-dialog-title" :class="{'wide-dialog':dialogKind==='preview'||dialogKind==='logs'}" @close="dialogKind=''" @click="event=>event.target===dialog&&close()">
+ <dialog ref="dialog" aria-labelledby="resource-dialog-title" :class="{'wide-dialog':dialogKind==='preview'}" @close="dialogKind=''" @click="event=>event.target===dialog&&close()">
   <div v-if="toast" class="dialog-toast" role="status">{{ toast }}</div>
   <div class="dialog-heading"><div><p v-if="activeItem&&dialogKind!=='sub'" class="eyebrow">{{ t(activeItem.name) }}</p><h2 id="resource-dialog-title" :class="{'sr-only':dialogKind==='sub'}">{{ t(dialogTitle) }}</h2></div><IconButton label="close" icon="faXmark" @activate="close" /></div>
   <button v-if="returnEditor" class="button" @click="resumeEditor">返回编辑，保留草稿</button>
@@ -165,10 +164,10 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
   <section v-else-if="dialogKind==='shareDetails'" class="share-details"><p class="field-note">示例分享链接，不连接后端。</p><img :src="qr" alt="示例分享链接二维码" width="220" height="220"/><label>分享地址<input :value="shareLink" readonly/></label><button class="button" @click="copyLink(activeItem,'shareCopy')">复制链接</button><button class="button primary" @click="show('share',activeItem)">编辑分享</button></section>
   <section v-else-if="dialogKind==='flow'" class="form-stack"><p class="field-note">以下为示例流量，未请求机场订阅。</p><dl><dt>已上传</dt><dd>1.2 GB</dd><dt>已下载</dt><dd>12.8 GB</dd><dt>总额度</dt><dd>100 GB</dd><dt>到期时间</dt><dd>2026-12-31</dd></dl><a class="card-link" href="https://example.invalid" target="_blank" rel="noopener">订阅官网 ↗</a></section>
   <SubQrPanel v-else-if="dialogKind==='qr'" :item="activeItem" @notice="notify" />
-  <ResourcePreview v-else-if="dialogKind==='preview'" :item="activeItem" :kind="page==='subs'?'sub':'file'" @notice="notify" @open-logs="show('logs')" @refresh="notify('演示：处理结果使用示例数据')" />
-  <LogsPanel v-else-if="dialogKind==='logs'" @notice="notify" />
+  <ResourcePreview v-else-if="dialogKind==='preview'" :item="activeItem" :kind="page==='subs'?'sub':'file'" @notice="notify" @refresh="notify('演示：处理结果使用示例数据')" />
+
   <template v-else-if="dialogKind==='delete'"><p class="dialog-copy">删除 {{ activeItem ? t(activeItem.name) : '所选条目' }}？{{ t('deleteBody') }}</p><footer class="dialog-actions"><button class="button" @click="close">{{ t('cancel') }}</button><button class="button danger-button" @click="remove">{{ t('deleteTitle') }}</button></footer></template>
-  <ResourceEditor v-else-if="['sub','editor','share'].includes(dialogKind)" :key="dialogKind+'-'+(activeItem?.id||'new')" :kind="dialogKind" :item="activeItem?{...activeItem,name:t(activeItem.name)}:null" :sources="allSources" @save="saveResource" @cancel="close" @logs="childPanel('logs',$event)" @preview="childPanel('preview',$event)" />
+  <ResourceEditor v-else-if="['sub','editor','share'].includes(dialogKind)" :key="dialogKind+'-'+(activeItem?.id||'new')" :kind="dialogKind" :item="activeItem?{...activeItem,name:t(activeItem.name)}:null" :sources="allSources" @save="saveResource" @cancel="close" @preview="childPanel('preview',$event)" />
   <p v-else class="field-note">后端连接请到设置中的后端管理修改。</p>
  </dialog>
 </template>

@@ -13,7 +13,7 @@ The approved prototype and review are pinned in `approved-baseline.json`. Do not
 | Subscription QR (SubQrPanel) | components/studio/SubQrDialog | NutUI Popup + UiSelect/UiIconButton/UiInput, `qrcode` |
 | Settings groups/details | shared group definitions, StudioNavigation, My.vue and existing forms | Vue Router, Reka UI buttons and existing NutUI forms |
 | Editors | original Sub/File/Sync/Share editors | existing NutUI and CodeMirror |
-| Preview/logs | original CompareTable/FilePreview/LogsPanel | existing API/store logic |
+| Previews | CompareTable/FilePreview | retained preview API and refresh/copy actions |
 
 New native button/input/select/table/label/svg elements are rejected. The upstream counts are frozen in `web/eslint.design-baseline.json`; changes may reduce them, never increase them. New controls use NutUI or Reka UI, as listed above. Existing API clients, store mutations, editor processing and validators remain the functional implementation.
 
@@ -21,4 +21,4 @@ New buttons use the Vue primitive from Reka UI. The pinned NutUI 3.3.8 Button re
 
 Active source/tag filters appear inside the existing search field as a conditional clear button, using UiButton (Reka UI Primitive) and the existing tooltip directive. No badge is rendered for the unfiltered state. The existing filter setter resets both reactive state and the saved preference; filtering capabilities remain available. File categories share one sortable list, distinguished by type icons; category filtering is inside management.
 
-Default cards show one row with icon, name and actions. Type, remark and status description rows are omitted as approved; detailed resource information remains in editors, preview and management. Resource tags appear in management without changing the default card action layout. LanguageSwitcherButton can hide only its duplicate trigger; its popup must not be placed under a hidden ancestor. LogsPanel owns its action toolbar so route and overlay backdrops cannot intercept the controls. Collapsed sections register restore actions with the shared toolbar; no status is rendered when all sections are expanded.
+Default cards show one row with icon, name and actions. Type, remark and status description rows are omitted as approved; detailed resource information remains in editors, preview and management. Resource tags appear in management without changing the default card action layout. Preferences use two UiSelect controls for the approved themes and language. About describes the retained subscription/file features and links this fork and upstream. Collapsed sections register restore actions with the shared toolbar; no status is rendered when all sections are expanded.
