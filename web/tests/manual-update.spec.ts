@@ -158,7 +158,7 @@ test("only remote subscriptions get the interval menu", async ({ page }) => {
   await expect(pill(page, "全部来源 · 示例组合")).toHaveCount(0);
 });
 
-for (const theme of ["dark", "light"])
+for (const theme of ["dark"])
   test(`the pill passes axe (${theme})`, async ({ page }) => {
     await installBackend(page, theme);
     await page.goto("/subs");

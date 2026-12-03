@@ -15,7 +15,7 @@ test("review waits for initialization and can dismiss a paused notification", as
     await route.fallback();
   });
   try {
-    await page.goto("/my");
+    await page.goto("/about");
     await expect(page.locator("main.studio-page")).toHaveAttribute(
       "aria-busy",
       "true",
@@ -32,6 +32,6 @@ test("review waits for initialization and can dismiss a paused notification", as
     "paused",
   );
   await preparePageForReview(page, "dark");
-  await expect(page.locator("#appearance-theme")).toBeEnabled();
+  await expect(page.getByRole("link", {name:"源码与问题反馈", exact:false})).toBeEnabled();
   await expect(page.locator(".Toastify__toast")).toHaveCount(0);
 });

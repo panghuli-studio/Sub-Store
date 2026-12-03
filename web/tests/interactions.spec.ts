@@ -38,11 +38,7 @@ test("subscription editor retains URL, request fields, processing and saving", a
   await popup
     .locator("textarea:visible")
     .fill("https://example.invalid/updated");
-  await popup.getByRole("tab", { name: "请求与输出", exact: true }).click();
-  await expect(popup.locator("textarea:visible")).toHaveCount(0);
-  await expect(
-    popup.getByText("代理/策略", { exact: true }).first(),
-  ).toBeVisible();
+  await expect(popup.getByRole("tab")).toHaveText(["来源与内容", "额度", "加工链"]);
   await popup.getByRole("tab", { name: "加工链", exact: true }).click();
   await expect(popup.locator(".actions-title-wrapper")).toBeVisible();
   await popup.locator(".submit-btn").click();

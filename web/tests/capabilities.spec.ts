@@ -26,14 +26,6 @@ test("saved collapsed sections can be restored without opening management", asyn
   await expect(page.locator(".studio-card")).toHaveCount(3);
 });
 
-test("language preference remains reachable from settings", async ({ page }) => {
-  await installBackend(page);
-  await page.goto('/settings/language');
-  await page.locator('#appearance-language').click();
-  await page.getByRole('option', { name: 'English', exact: true }).click();
-  await page.locator('.studio-settings-inline .save-btn').click();
-  await expect(page.locator('#settings-detail-title')).toContainText('Appearance and language');
-});
 
 test("mobile search can expose both a source filter and collapsed state", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });

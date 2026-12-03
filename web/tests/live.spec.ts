@@ -10,7 +10,7 @@ test.describe("isolated real backend", () => {
     "Set LIVE_BACKEND_URL to the isolated backend",
   );
   test.use({ baseURL: process.env.LIVE_BACKEND_URL });
-  test("subscription URL and theme save via original endpoints", async ({
+  test("subscription URL saves while retired settings stay absent", async ({
     page,
     request,
   }) => {
@@ -36,14 +36,11 @@ test.describe("isolated real backend", () => {
     expect((await (await saved).json()).status).toBe("success");
     const sub = await (await request.get("/api/sub/JMS-demo")).json();
     expect(sub.data.url).toBe("https://example.invalid/updated");
-    await page.goto('/settings');
-    await page.locator('#appearance-theme').click();
-    await page.getByRole('option',{name:'浅色',exact:true}).click();
-    const patched = page.waitForResponse(r=>r.request().method()==='PATCH'&&r.url().endsWith('/api/settings'));
-    await page.locator('.save-btn').click();
-    expect((await (await patched).json()).status).toBe('success');
+    await page.goto('/about');
+    await expect(page.locator('#about-title')).toHaveText('关于');
+    await expect(page.getByRole('link', {name:'设置',exact:true})).toHaveCount(0);
     const settings=await (await request.get('/api/settings')).json();
-    expect(settings.data.theme.name).toBe('light');
+    expect(settings.data).not.toHaveProperty('theme');
   });
   test("retired management APIs are unavailable", async ({request}) => {
     for(const path of ['/api/artifacts','/api/sync/artifacts','/api/utils/backup','/api/storage','/api/logs']) {

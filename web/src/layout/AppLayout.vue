@@ -8,7 +8,6 @@
         inert
       >
         <StudioToolbar
-          v-if="backgroundKey !== 'settings'"
           :page-path="'/' + backgroundKey"
         /><component :is="backgroundPages[backgroundKey]" />
       </div>
@@ -17,8 +16,7 @@
         :visible="true"
         position="center"
         :pop-class="
-          'studio-route-dialog studio-dialog' +
-          (route.path.startsWith('/settings/') ? ' studio-settings-route' : '')
+          'studio-route-dialog studio-dialog'
         "
         :lock-scroll="true"
         role="dialog"
@@ -63,22 +61,20 @@ const height = computed(() => {
 const backgroundPages = {
   subs: defineAsyncComponent(() => import("@/views/Sub.vue")),
   files: defineAsyncComponent(() => import("@/views/File.vue")),
-  settings: defineAsyncComponent(() => import("@/views/My.vue")),
 };
 const backgroundKey = computed(() =>
   route.path.startsWith("/edit/files")
     ? "files"
       : route.path.startsWith("/edit/")
         ? "subs"
-        : "settings",
+        : "files",
 );
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
 const isDetail = computed(
   () =>
-    (!route.meta.inlineSettings && /^\/(edit|settings)\//.test(route.path)) ||
-    ["/aboutUs", "/preview"].includes(route.path),
+    /^\/edit\//.test(route.path) || route.path === "/preview",
 );
 const hideTitle = computed(() =>
   /^\/edit\/(subs|collections)\//.test(route.path),
@@ -92,7 +88,7 @@ function closeDetail() {
       ? "/files"
         : route.path.startsWith("/edit/")
           ? "/subs"
-          : "/my",
+          : "/files",
   );
 }
 </script>

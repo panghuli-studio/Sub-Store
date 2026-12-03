@@ -1,4 +1,5 @@
 const retiredKeys = [
+    'theme',
     'logsMaxCount',
     'syncPlatform',
     'gistToken',

@@ -205,16 +205,12 @@ import format from "@/views/editCode/svg/format.svg";
 import more from "@/views/editCode/svg/more.svg";
 import redoimg from "@/views/editCode/svg/redo.svg";
 import undoimg from "@/views/editCode/svg/undo.svg";
-import { useSettingsStore } from "@/store/settings";
 import { useCodeStore } from "@/store/codeStore";
-import { storeToRefs } from "pinia";
 import { useAppNotifyStore } from "@/store/appNotify";
 import { useI18n } from "vue-i18n";
 const { showNotify } = useAppNotifyStore();
 const { t } = useI18n();
 
-const settingsStore = useSettingsStore();
-const { theme } = storeToRefs(settingsStore);
 // 检测语言
 const SYNC_DEBOUNCE_MS = 1000;
 let syncTimer = null;
@@ -646,27 +642,6 @@ function formatLength(length) {
     return (length / (1024 * 1024)).toFixed(2) + " MB";
   }
 }
-const updateDarkModeStatus = () => {
-  isDarkModeEnabled.value = window.matchMedia(
-    "(prefers-color-scheme: dark)"
-  ).matches;
-};
-
-updateDarkModeStatus();
-if (theme.value.auto === true) {
-  const darkModeMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-  darkModeMediaQuery.addEventListener("change", updateDarkModeStatus);
-}
-watchEffect(() => {
-  if (theme.value.auto === false) {
-    if (/^mocha$|light/.test(theme.value.name)) {
-      isDarkModeEnabled.value = false;
-    } else {
-      isDarkModeEnabled.value = true;
-    }
-  }
-});
-
 onMounted(() => {
   CreateView();
   const initialCode = cmStore.EditCode[props.id] || "";

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { installBackend } from './fixtures';
 
-for (const width of [375, 1280]) for (const theme of ['light', 'dark']) {
+for (const width of [375, 1280]) for (const theme of ['dark']) {
   test(`compact cards share one row (${width}, ${theme})`, async ({ page }) => {
     await installBackend(page, theme);
     await page.setViewportSize({ width, height: 812 });

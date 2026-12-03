@@ -7,14 +7,13 @@ import { useSubsStore } from '@/store/subs';
 import { useAppNotifyStore } from '@/store/appNotify';
 import { initStores } from '@/utils/initApp';
 import { isDynamicImportFailure, resetPwaCacheAndReload } from '@/utils/pwa';
-import My from '@/views/My.vue';
+import About from '@/views/About.vue';
 import i18n from '@/locales';
 
 import File from '@/views/File.vue';
 import Sub from '@/views/Sub.vue';
 
 // import editScript from '@/views/editCode/editScript.vue';
-// import themeSetting from '@/views/themeSetting.vue';
 
 import { Dialog, Toast } from '@nutui/nutui';
 import { toRaw } from 'vue';
@@ -82,7 +81,6 @@ declare module 'vue-router' {
     supportsListViewMode?: boolean;
     supportsListSearch?: boolean;
     hideSideBarInWideScreenNarrowMode?: boolean;
-    inlineSettings?: boolean;
   }
 }
 
@@ -136,12 +134,10 @@ const router = createRouter({
           },
         },
         {
-          path: '/settings/:group(appearance|language|about)?',
-          alias: '/my/:group?',
-          component: My,
+          path: '/about',
+          component: About,
           meta: {
-            title: 'my',
-            inlineSettings: true,
+            title: 'aboutUs',
             needTabBar: true,
             needNavBack: false,
           },
@@ -193,28 +189,9 @@ const router = createRouter({
             needNavBack: true,
           },
         },
-        // {
-        //   path: '/settings/theme',
-        //   component: themeSetting,
-        //   meta: {
-        //     title: 'themeSetting',
-        //     needTabBar: false,
-        //     needNavBack: true,
-        //   },
-        // },
-        {
-          path: '/settings/more',
-          redirect: '/settings/appearance',
-          meta: {
-            title: 'moreSetting',
-            needTabBar: false,
-            needNavBack: true,
-            hideSideBarInWideScreenNarrowMode: true,
-          },
-        },
         {
           path: '/aboutUs',
-          redirect: '/settings/about',
+          redirect: '/about',
           meta: {
             title: 'aboutUs',
             needTabBar: false,

@@ -5,10 +5,10 @@ test("retired routes, navigation and startup requests stay absent", async ({
   page,
 }) => {
   const { requests } = await installBackend(page);
-  await page.goto("/settings");
-  await expect(page.locator("#appearance-theme")).toBeVisible();
+  await page.goto("/about");
+  await expect(page.locator("#about-title")).toBeVisible();
   await expect(
-    page.getByRole("link", { name: /同步|备份|日志|高级设置/ }),
+    page.getByRole("link", { name: /同步|备份|日志|高级设置|设置/ }),
   ).toHaveCount(0);
   expect(
     requests.some(
@@ -18,6 +18,10 @@ test("retired routes, navigation and startup requests stay absent", async ({
     ),
   ).toBe(false);
   for (const path of [
+    "/settings",
+    "/settings/appearance",
+    "/settings/language",
+    "/my",
     "/sync",
     "/edit/sync/old-task",
     "/logs",
@@ -64,18 +68,6 @@ test("legacy appearance preferences cannot hide navigation or change the approve
     "--studio-icon-fit",
     "contain",
   );
-  await page.goto("/settings");
-  await expect(page.getByRole("combobox")).toHaveCount(2);
-});
-
-
-test('retired custom skins fall back to the approved system palettes', async ({page}) => {
-  const {db}=await installBackend(page);
-  db.settings.theme={auto:false,name:'mocha',dark:'monokai',light:'lightblue'};
-  await page.emulateMedia({colorScheme:'dark'});
-  await page.goto('/settings');
-  await expect(page.locator('#appearance-theme')).toHaveText('跟随系统');
-  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
-  await page.emulateMedia({colorScheme:'light'});
-  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await page.goto("/about");
+  await expect(page.getByRole("combobox")).toHaveCount(0);
 });

@@ -123,7 +123,7 @@ test("a failed node read can be retried", async ({ page }) => {
   await expect(dialog(page).locator(".studio-qr-image")).toBeVisible();
 });
 
-for (const theme of ["dark", "light"])
+for (const theme of ["dark"])
   for (const width of [375, 1280])
     test(`QR dialog fits and is accessible, ${theme} ${width}`, async ({ page }, info) => {
       await page.setViewportSize({ width, height: width === 375 ? 740 : 900 });

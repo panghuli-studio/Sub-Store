@@ -15,9 +15,6 @@
     <div class="magic-path-container">
       <div class="dialog-header">
         <div class="title">{{ $t('magicPath.title') }}</div>
-        <LanguageSwitcherButton
-          class="dialog-language-switch"
-        />
       </div>
       <div class="description">
         <p>{{ $t('magicPath.description') }}</p>
@@ -101,7 +98,6 @@ import { useHostAPI } from '@/hooks/useHostAPI';
 import { useAppNotifyStore } from '@/store/appNotify';
 import { isMobile } from '@/utils/isMobile';
 import axios from 'axios';
-import LanguageSwitcherButton from '@/components/LanguageSwitcherButton.vue';
 
 const { t } = useI18n();
 const { showNotify } = useAppNotifyStore();

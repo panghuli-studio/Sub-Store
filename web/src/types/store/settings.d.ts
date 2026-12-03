@@ -28,12 +28,6 @@ interface SettingsPostData {
   resourceCacheTtl?: string;
   headersCacheTtl?: string;
   scriptCacheTtl?: string;
-  theme?: {
-    auto: boolean;
-    name?: CustomTheme;
-    dark: CustomTheme;
-    light: CustomTheme;
-  };
   appearanceSetting?: {
     isSimpleMode?: boolean; // 简洁模式
     isLeftRight?: boolean; // 卡片右滑呼出
@@ -63,6 +57,3 @@ interface SettingsPostData {
     useNarrowModeOnWideScreen?: boolean; // 宽屏下使用窄屏导航模式
   },
 }
-
-
-type CustomTheme = "light" | "dark";

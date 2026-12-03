@@ -3,7 +3,7 @@ import { installBackend } from "./fixtures";
 import { preparePageForReview } from "./pageReady";
 
 for (const width of [375, 1280])
-  for (const theme of ["dark", "light"])
+  for (const theme of ["dark"])
     test(`compact information fits ${width} ${theme}`, async ({ page }, info) => {
       const { db } = await installBackend(page, theme);
       await page.setViewportSize({ width, height: 1000 });

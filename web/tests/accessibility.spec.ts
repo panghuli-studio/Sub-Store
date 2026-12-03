@@ -2,12 +2,12 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { installBackend } from "./fixtures";
 import { preparePageForReview } from './pageReady';
-for (const path of ["/subs", "/files", "/my"])
+for (const path of ["/subs", "/files", "/about"])
   test(`accessible main page ${path}`, async ({ page }) => {
     await installBackend(page);
     await page.goto(path);
     await page
-      .locator(path === "/my" ? "#settings-detail-title" : ".studio-card")
+      .locator(path === "/about" ? "#about-title" : ".studio-card")
       .first()
       .waitFor();
     await preparePageForReview(page, 'dark');

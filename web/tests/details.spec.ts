@@ -4,19 +4,18 @@ import { preparePageForReview } from "./pageReady";
 
 for (const path of [
   "/edit/subs/JMS-demo",
-  "/settings/more",
-  "/settings/about",
+  "/about",
 ])
   for (const width of [375, 1280])
-    for (const theme of ["dark", "light"])
+    for (const theme of ["dark"])
       test(`details ${path} ${width} ${theme}`, async ({ page }, info) => {
         const errors: string[] = [];
         page.on("pageerror", (e) => errors.push(e.message));
         await installBackend(page, theme);
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
-        const inlineSettings = path.startsWith('/settings/');
-        const dialog = page.locator(inlineSettings ? '.studio-settings-inline' : '.studio-route-dialog');
+        const inlineSettings = path === '/about';
+        const dialog = page.locator(inlineSettings ? '.studio-about-page' : '.studio-route-dialog');
         await expect(dialog).toBeVisible();
         if (inlineSettings) await expect(page.locator('.studio-route-dialog')).toHaveCount(0);
         await preparePageForReview(page, theme);

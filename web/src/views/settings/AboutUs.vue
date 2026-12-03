@@ -1,5 +1,5 @@
 <template>
-  <section class="studio-settings-about">
+  <section class="studio-about-content">
     <p class="studio-about-name">Sub-Store</p>
     <p>{{ $t("aboutUsPage.description") }}</p>
     <ul class="studio-about-features">
@@ -16,7 +16,7 @@
         <dd>{{ env.version || $t("aboutUsPage.unavailable") }}</dd>
       </div>
     </dl>
-    <div class="studio-settings-about-links">
+    <div class="studio-about-links">
       <a
         v-for="link in links"
         :key="link.url"
@@ -26,7 +26,7 @@
         >{{ link.label }} ↗</a
       >
     </div>
-    <p class="studio-settings-note">{{ $t("aboutUsPage.credits") }}</p>
+    <p class="studio-about-note">{{ $t("aboutUsPage.credits") }}</p>
   </section>
 </template>
 <script setup lang="ts">

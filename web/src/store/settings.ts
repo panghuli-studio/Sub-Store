@@ -58,20 +58,9 @@ function appearance(value?: SettingsPostData["appearanceSetting"]) {
     invalidShareFakeNode: value?.invalidShareFakeNode ?? false,
   };
 }
-function theme(value?: SettingsPostData["theme"]) {
-  const standard =
-    !value?.name || value.name === "dark" || value.name === "light";
-  return {
-    auto: value?.auto !== false || !standard,
-    name: value?.name === "dark" ? ("dark" as const) : ("light" as const),
-    dark: "dark" as const,
-    light: "light" as const,
-  };
-}
 export const useSettingsStore = defineStore("settingsStore", {
   state: (): SettingsStoreState => ({
     ...Object.fromEntries(settingsKeys.map((key) => [key, ""])),
-    theme: theme(),
     appearanceSetting: appearance(),
     hasFetchedSettings: false,
   }),
@@ -79,7 +68,6 @@ export const useSettingsStore = defineStore("settingsStore", {
     applySettings(data) {
       for (const key of settingsKeys)
         this[key] = data[key] == null ? "" : String(data[key]);
-      this.theme = theme(data.theme);
       this.appearanceSetting = appearance(data.appearanceSetting);
       this.hasFetchedSettings = true;
       localStorage.setItem(layoutKey, this.appearanceSetting.listPageViewMode);
@@ -95,7 +83,7 @@ export const useSettingsStore = defineStore("settingsStore", {
         this.hasFetchedSettings = false;
         useAppNotifyStore().showNotify({
           type: "danger",
-          title: t("preferences.loadFailed"),
+          title: t("globalNotify.refresh.failed"),
         });
       }
     },

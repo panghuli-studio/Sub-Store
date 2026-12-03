@@ -1,17 +1,10 @@
 import dark from "@/themes/dark";
-import light from "@/themes/light";
-import { useSettingsStore } from "@/store/settings";
-import { useEventListener } from "@vueuse/core";
-import { storeToRefs } from "pinia";
-import { watchEffect } from "vue";
-const modules = { dark, light };
-const mql = window.matchMedia("(prefers-color-scheme: dark)");
 const commonVariables = {
   "safe-area-side": "16px",
   "item-card-radios": "12px",
 };
-const changeVariables = (newMode: CustomTheme) => {
-  const map = { ...{ ...modules[newMode].colors }, ...commonVariables };
+export const useThemes = () => {
+  const map = { ...{ ...dark.colors }, ...commonVariables };
   if (map) {
     Object.keys(map).forEach((key) => {
       document.documentElement.style.setProperty(`--${key}`, map[key]);
@@ -19,8 +12,7 @@ const changeVariables = (newMode: CustomTheme) => {
   }
 
   const root = document.documentElement;
-  root.dataset.theme =
-    modules[newMode].meta.label === "light" ? "light" : "dark";
+  root.dataset.theme = "dark";
   const roles = {
     "background-color": "bg",
     "card-color": "surface",
@@ -52,19 +44,7 @@ const changeVariables = (newMode: CustomTheme) => {
   const themeColorMeta = document.getElementById("theme__color");
   themeColorMeta.setAttribute(
     "content",
-    modules[newMode].colors["status-bar-background-color"],
+    dark.colors["status-bar-background-color"],
   );
   document.body.style.backgroundColor = "var(--background-color)";
-};
-
-export const useThemes = () => {
-  const { theme } = storeToRefs(useSettingsStore());
-  const apply = () =>
-    changeVariables(
-      theme.value.auto ? (mql.matches ? "dark" : "light") : theme.value.name,
-    );
-  useEventListener(mql, "change", () => {
-    if (theme.value.auto) apply();
-  });
-  watchEffect(apply);
 };

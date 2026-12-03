@@ -97,16 +97,6 @@ for (const key of baselineKeys) {
   }
 }
 
-const languagesFile = fs.readFileSync("src/locales/languages.ts", "utf8");
-for (const locale of Object.keys(localeFiles)) {
-  if (!new RegExp(`key:\\s*["']${locale}["']`).test(languagesFile)) {
-    hasError = true;
-    console.error(
-      `src/locales/languages.ts does not register locale key '${locale}'`,
-    );
-  }
-}
-
 if (hasError) {
   process.exit(1);
 }

@@ -1,0 +1,56 @@
+.studio-about-page {
+  width: 100%;
+  max-width: 680px;
+  color: var(--text);
+  line-height: 1.6;
+}
+.studio-about-page h2 { margin: 0 0 24px; font-size: 20px; font-weight: 700; }
+.studio-page.page-body[data-page="/about"] { padding-top: 40px !important; }
+@media (max-width: 700px) {
+  .studio-page.page-body[data-page="/about"] { padding-top: 24px !important; }
+}
+.studio-about-note {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 12px 0;
+}
+.studio-about-content > p {
+  margin-bottom: 12px;
+}
+.studio-about-links {
+  display: grid;
+  gap: 8px;
+}
+.studio-about-links a {
+  min-height: 44px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 14px;
+}
+.studio-about-name {
+  font-size: 20px;
+  font-weight: 700;
+}
+.studio-about-features {
+  padding-left: 20px;
+  margin: 20px 0;
+  color: var(--muted);
+}
+.studio-about-versions {
+  margin: 24px 0;
+}
+.studio-about-versions > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.studio-about-versions dt {
+  color: var(--muted);
+}
+.studio-about-versions dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

@@ -98,15 +98,17 @@ describe('settings routes', function () {
                 invalidShareFakeNode: true,
             });
         });
-        it('drops retired cloud, log and appearance settings on saves', async function () {
+        it('drops retired cloud, log, theme and appearance settings on saves', async function () {
             const settings = await patchSettings(
                 {
                     gistToken: 'old-token',
+                    theme: { name: 'light' },
                     logsMaxCount: 100,
                     defaultTimeout: 8000,
                 },
                 {
                     logsMaxCount: 200,
+                    theme: { name: 'mocha' },
                     appearanceSetting: {
                         isShowIcon: false,
                         useNarrowModeOnWideScreen: true,
@@ -114,6 +116,7 @@ describe('settings routes', function () {
                 },
             );
             expect(settings).not.to.have.property('gistToken');
+            expect(settings).not.to.have.property('theme');
             expect(settings).not.to.have.property('logsMaxCount');
             expect(settings.appearanceSetting).to.deep.equal({});
             expect(settings.defaultTimeout).to.equal(8000);

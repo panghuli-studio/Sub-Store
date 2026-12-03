@@ -1,27 +1,27 @@
 {
-  "designCommit": "e74c60ac4b1cf197635061fe5ecf29fa6848960b",
+  "designCommit": "d05287b498944dfbef5f43666ff4713c9523a0eb",
   "approvedAt": "2026-12-03",
-  "approval": "开发者：只需要保留我们现在设计稿的样式什么的就可以了；删除本地备份功能和日志；高级设置看起来也不是和 sub-store 网站本身有关系的？是不是也可以删掉？；更新关于这个页面，我们已经删了很多功能了",
+  "approval": "开发者：删除设置，不支持主题和语言切换；设计稿通过，开始改代码；移除显示信息页签；移除请求与输出页签，沿用已有值或默认值。",
   "files": {
-    "DESIGN.md": "8829240eb82a8b57d9855c99c68c06cb2ed826da9783f31b1ca68799c58d535c",
+    "DESIGN.md": "300dc8e51f212f54a6b5463dab650ddd6fcaf10452779ce6e4fc014622cc19eb",
     "docs/design/mockups/DESIGN-COMMENTS.md": "f9bbdd5acb7f5d277e35646551f29d5d38d9c6ce1bd6b2a3e42f51db9b91b000",
     "docs/design/mockups/site/AgeKeyField.vue": "75277fd1f9adf49ccf7bf2dbd1e0803fee133f7f3958ac8985fb0c6a651854cb",
-    "docs/design/mockups/site/App.vue": "a89731f71cbf1f0efa9da6b63c1adb36861adf19547dd67b5a0c7627ff5b86df",
+    "docs/design/mockups/site/App.vue": "0e7b2c3e6398412760a8f2043923a155619c5134911c7731a29827fa0c46b076",
     "docs/design/mockups/site/CardMenu.vue": "0b2fa8ab23900a7c256a92e4f2fe9283ac30eecd4eec51fc38ca1a9e0cbea925",
     "docs/design/mockups/site/CodeEditor.vue": "43443d4b4b41c364c33635dbc57b1519fdafc833aa27df67daf0a5e79bb7ba9e",
     "docs/design/mockups/site/IconButton.vue": "c6e72c3c08144bdad79dafbeb9893dc0306d8d11045ba656ea76be1ce0ee3a38",
     "docs/design/mockups/site/ProcessorEditor.vue": "d56da7e40d2015b38315813ae731e36fd835cc77c4afbb1beb697f757594a219",
     "docs/design/mockups/site/QuotaFields.vue": "2e8a80eed747b76e4307e7a8ad6d5df3ac8db58572bdd926cd92fcbdc1750b24",
     "docs/design/mockups/site/RefreshSplit.vue": "b9969c90a7765e096f7c2125ecc1d5e7cef24957baa1eb4124a228b3007859b0",
-    "docs/design/mockups/site/ResourceEditor.vue": "5c38fa783662e5be20cabca5fefd90edadc473e59ddfbc3dbaaa4d47b21745c1",
+    "docs/design/mockups/site/ResourceEditor.vue": "660c54f442ca8c6be74af6e2e7ec7c0cb2158e696dd627af92e775f1eeb4f628",
     "docs/design/mockups/site/ResourcePreview.vue": "b710877547baa15de5754b484f0faef226983619880c2501f4423fae255b2337",
-    "docs/design/mockups/site/SettingsView.vue": "a68089050966dd96d106d11a2440c3303462bdff830deb0d073abdf771733757",
     "docs/design/mockups/site/SubQrPanel.vue": "28bff6b09df093f1103a2701914c2e18a77787453732565e62a5888c388f81a5",
     "docs/design/mockups/site/data.js": "4d55d40301eb1407d80d2865094f7e360651e70b97bdb80a1e18b3ef37b24cb0",
-    "docs/design/mockups/site/i18n.js": "4e54a3b874c6db767af2d6af70b04219515b43b6b0034a0109db54af21632cee",
+    "docs/design/mockups/site/i18n.js": "ee5c645abc66243b987964c6f806d26f4996464af79d0ba0a3112532dac4cc02",
     "docs/design/mockups/site/icons.js": "e6aaecd6cc3e71f08326a84f75fa479d192c03f7cb65af3a0c2556247ada5b14",
     "docs/design/mockups/site/main.js": "2e89ebac1a7bc11fb95592223ba3d2415934f3cc062c9242e7acf518afc59267",
     "docs/design/mockups/site/proto.css": "0d9cff99555737c3b3e9f957148d0bbaf121f6d018d7509787529cd8ec9bf88e",
-    "docs/design/mockups/site/settings-data.js": "8839b6528e79143bd29609cb5beb2f564d53ccdaba446042f0733376c3d74faa"
+    "docs/design/mockups/site/AboutView.vue": "089989aeb8e54b25643ad12ed6dcc82b93181acd97fb1138d0a180ee62343255",
+    "docs/design/mockups/site/about-data.js": "e2feeececfc9d2ab8118f726b9ee12b64bda7a49eeb71d6f2a8c878943d58978"
   }
 }

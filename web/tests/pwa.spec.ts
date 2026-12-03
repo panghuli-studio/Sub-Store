@@ -167,13 +167,12 @@ test("an open application loads the new build when its worker takes control", as
   await expect(page.locator(".magic-path-container")).not.toBeVisible();
 });
 
-test("an update preserves an open settings draft until the user leaves", async ({ page }) => {
-  await page.goto(origin + "/settings");
+test("an update preserves an open editor draft until the user leaves", async ({ page }) => {
+  await page.goto(origin + "/edit/subs/UNTITLED");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
-  const theme = page.locator("#appearance-theme");
-  await theme.click();
-  await page.getByRole("option", {name:/浅色|Light|Светлая/}).click();
+  const name = page.locator(".studio-editor-name input");
+  await name.fill("Unsaved subscription");
   version = 2;
   await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.update());
   await expect.poll(() => page.evaluate(() => new Promise<number>(done => {
@@ -181,7 +180,7 @@ test("an update preserves an open settings draft until the user leaves", async (
     channel.port1.onmessage = event => done(event.data);
     navigator.serviceWorker.controller!.postMessage("BUILD", [channel.port2]);
   }))).toBe(2);
-  await expect(theme).toContainText(/浅色|Light|Светлая/);
+  await expect(name).toHaveValue("Unsaved subscription");
   await expect(page.locator("html")).toHaveAttribute("data-test-build", "1");
   await page.evaluate(() => {
     history.pushState({}, "", "/subs");

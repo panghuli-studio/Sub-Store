@@ -14,7 +14,7 @@
           class="studio-nav-link"
           :class="{ active: isActive(item.path) }"
           :aria-current="
-            isActive(item.path) && item.path !== '/settings'
+            isActive(item.path)
               ? 'page'
               : undefined
           "
@@ -28,7 +28,6 @@
 
       </template>
     </nav>
-    <router-link class="studio-nav-link" to="/settings/about">{{ t("studio.about") }}</router-link>
     <small class="studio-version"
       >{{ t("studio.version") }} {{ version }}</small
     >
@@ -62,7 +61,7 @@ const route = useRoute();
 const { t } = useI18n();
 const settings = useSettingsStore();
 const isActive = (path: string) =>
-  path === "/settings" ? !!route.meta.inlineSettings : route.path === path;
+  route.path === path;
 const navigation = computed(() =>
   [
     { path: "/subs", label: "tabBar.sub", icon: "link" },
@@ -72,7 +71,7 @@ const navigation = computed(() =>
       icon: "layer-group",
       hidden: settings.appearanceSetting.istabBar2,
     },
-    { path: "/settings", label: "studio.settings", icon: "gear" },
+    { path: "/about", label: "studio.about", icon: "circle-info" },
   ].filter((item) => !item.hidden),
 );
 </script>

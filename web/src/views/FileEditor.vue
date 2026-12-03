@@ -4,6 +4,7 @@
       :style="{ '--icon-fit': formIconFit }"
       @click="handleEditGlobalClick"
     >
+      <div class="studio-editor-name"><span>{{t('editorPage.subConfig.basic.name.label')}}</span><UiInput v-model="form.name" :aria-label="t('editorPage.subConfig.basic.name.label')"/></div>
       <div
         v-if="editorTabsEnabled"
         class="editor-section-tabs"
@@ -23,29 +24,15 @@
             {{ $t(`editorPage.subConfig.editorTabs.${tab}`) }}
           </button>
         </div>
-        <EditorGroupingTips />
       </div>
       <!-- 基础表单 -->
       <div
         v-show="isFileFormTabActive"
         class="form-block-wrapper"
       >
-        <div
-          v-if="appearanceSetting.isShowIcon && (!editorTabsEnabled || activeEditorTab === 'display')"
-          class="sticky-title-icon-container"
-        >
-          <nut-image
-            :class="{ 'sub-item-customer-icon': !isIconColor }"
-            :src="fileIcon"
-            :fit="formIconFit"
-            show-loading
-            @click="showIconPopup"
-          />
-        </div>
+
         <nut-form class="form" :model-value="form" ref="ruleForm">
-          <div v-show="!editorTabsEnabled || activeEditorTab === 'display'" class="editor-tab-content">
-          <!-- name -->
-          <nut-form-item
+          <div v-show="false"><nut-form-item
             required
             :label="$t(`editorPage.subConfig.basic.name.label`)"
             prop="name"
@@ -68,89 +55,8 @@
               :placeholder="$t(`editorPage.subConfig.basic.name.placeholder`)"
               type="text"
             />
-          </nut-form-item>
-          <!-- displayName -->
-          <nut-form-item
-            :label="$t(`editorPage.subConfig.basic.displayName.label`)"
-            prop="displayName"
-          >
-            <input
-              class="nut-input-text"
-              data-1p-ignore
-              v-model.trim="form.displayName"
-              :placeholder="$t(`editorPage.subConfig.basic.displayName.placeholder`)"
-              type="text"
-            />
-          </nut-form-item>
-          <nut-form-item
-            :label="$t(`filePage.download.label`)"
-            prop="download"
-            class="ignore-failed-wrapper"
-          >
-            <div class="switch-wrapper">
-              <nut-switch v-model="form.download" />
-            </div>
-          </nut-form-item>
-          <!-- remark -->
-          <nut-form-item
-            :label="$t(`editorPage.subConfig.basic.remark.label`)"
-            prop="remark"
-          >
-            <nut-textarea
-              class="nut-input-text"
-              :border="false"
-              v-model="form.remark"
-              :placeholder="$t(`editorPage.subConfig.basic.remark.placeholder`)"
-              type="text"
-              input-align="right"
-              rows="1"
-              :autosize="{ maxHeight: 140 }"
-              max-length="100"
-            />
-          </nut-form-item>
-        <!-- tag -->
-        <nut-form-item
-          :label="$t(`editorPage.subConfig.basic.tag.label`)"
-          prop="tag"
-        >
-          <nut-input
-            class="nut-input-text"
-            v-model.trim="form.tag"
-            :border="false"
-            :placeholder="$t(`editorPage.subConfig.basic.tag.placeholder`)"
-            type="text"
-            input-align="right"
-            right-icon="rect-right"
-            @click-right-icon="showTagPopup('tag')"
-          >
-          </nut-input>
-        </nut-form-item>
-          <!-- icon -->
-          <nut-form-item :label="$t(`editorPage.subConfig.basic.icon.label`)" prop="icon">
-            <nut-input
-              :border="false"
-              class="nut-input-text"
-              v-model.trim="form.icon"
-              :placeholder="$t(`editorPage.subConfig.basic.icon.placeholder`)"
-              type="text"
-              input-align="right"
-              left-icon="shop"
-              @click-left-icon="showIconPopup"
-            />
-          </nut-form-item>
-          <!-- isIconColor -->
-          <nut-form-item
-            :label="$t(`editorPage.subConfig.basic.isIconColor.label`)"
-            prop="isIconColor"
-            class="ignore-failed-wrapper"
-          >
-            <div class="switch-wrapper">
-              <nut-switch v-model="form.isIconColor" />
-            </div>
-          </nut-form-item>
-          <ImageFitPicker v-model="form.iconFit" :fallback-value="appearanceSetting.iconFit" /><nut-form-item label="文件分类"><nut-radiogroup v-model="form.uiCategory" direction="horizontal"><nut-radio label="">自动识别</nut-radio><nut-radio label="config">完整配置</nut-radio><nut-radio label="nodes">节点文件</nut-radio><nut-radio label="other">普通文件</nut-radio></nut-radiogroup></nut-form-item>
-          </div>
-          <div v-show="!editorTabsEnabled || activeEditorTab === 'content'" class="editor-tab-content">
+          </nut-form-item></div>
+          <div v-show="!editorTabsEnabled || activeEditorTab === 'content'" class="editor-tab-content"><nut-form-item label="文件分类"><UiSelect v-model="form.uiCategory" label="文件分类" :options="{'':'自动识别',config:'完整配置',nodes:'节点文件',other:'普通文件'}"/></nut-form-item><nut-form-item :label="$t('filePage.download.label')"><nut-switch v-model="form.download" /></nut-form-item>
           <nut-form-item required :label="$t(`specificWord.type`)" prop="type">
             <div class="radio-wrapper">
               <nut-radiogroup v-model="form.type" direction="horizontal">
@@ -335,131 +241,17 @@
                 />
               </div>
             </nut-form-item>
-            <nut-form-item
-              v-if="
-                fileSourceMode === 'remote' ||
-                ['localFirst', 'remoteFirst'].includes(form.mergeSources)
-              "
-              :label="$t(`editorPage.subConfig.basic.noCache.label`)"
-              prop="noCache"
-              class="ignore-failed-wrapper"
-            >
-              <div class="switch-wrapper">
-                <nut-switch v-model="form.noCache" />
-              </div>
-            </nut-form-item>
+
             <!-- ua -->
-            <nut-form-item
-              :label="$t(`editorPage.subConfig.basic.ua.label`)"
-              prop="ua"
-              v-if="fileSourceMode === 'remote'"
-            >
-              <input
-                class="nut-input-text"
-                v-model.trim="form.ua"
-                :placeholder="$t(`editorPage.subConfig.basic.ua.placeholder`)"
-                type="text"
-              />
-            </nut-form-item>
-            <nut-form-item
-              :label="$t(`editorPage.subConfig.basic.proxy.label`)"
-              prop="proxy"
-            >
-              <nut-input
-                :border="false"
-                class="nut-input-text"
-                v-model.trim="form.proxy"
-                :placeholder="$t(`editorPage.subConfig.basic.proxy.placeholder`)"
-                type="text"
-                input-align="right"
-                left-icon="tips"
-                @click-left-icon="proxyTips"
-              />
-            </nut-form-item>
-            <nut-form-item
-              :label="$t(`editorPage.subConfig.basic.source.mergeSources`)"
-              prop="mergeSources"
-            >
-              <div class="radio-wrapper">
-                <nut-radiogroup direction="horizontal" v-model="form.mergeSources">
-                  <nut-radio shape="button" label="">
-                    {{ $t(`editorPage.subConfig.basic.source.noMerge`) }}
-                  </nut-radio>
-                  <nut-radio shape="button" label="localFirst">
-                    {{ $t(`editorPage.subConfig.basic.source.localFirst`) }}
-                  </nut-radio>
-                  <nut-radio shape="button" label="remoteFirst">
-                    {{ $t(`editorPage.subConfig.basic.source.remoteFirst`) }}
-                  </nut-radio>
-                </nut-radiogroup>
-              </div>
-            </nut-form-item>
+
+
+
           </template>
 
-          <nut-form-item
-            :label="$t(`editorPage.subConfig.basic.subInfoUrl.label`)"
-            prop="subInfoUrl"
-          >
-            <nut-input
-              :border="false"
-              class="nut-input-text"
-              data-1p-ignore
-              v-model.trim="form.subInfoUrl"
-              :placeholder="$t(`editorPage.subConfig.basic.subInfoUrl.placeholder`)"
-              type="text"
-              input-align="right"
-              left-icon="tips"
-              @click-left-icon="subInfoUrlTips"
-            />
-          </nut-form-item>
-          <nut-form-item
-            :label="$t(`editorPage.subConfig.basic.subInfoUserAgent.label`)"
-            prop="subInfoUserAgent"
-          >
-            <input
-              class="nut-input-text"
-              data-1p-ignore
-              v-model.trim="form.subInfoUserAgent"
-              :placeholder="
-                $t(`editorPage.subConfig.basic.subInfoUserAgent.placeholder`)
-              "
-              type="text"
-            />
-          </nut-form-item>
-          <nut-form-item prop="age-public-key">
-            <template #label>
-              <span class="label-with-tip" @click="ageOutputTips">
-                <span>{{ $t("ageKey.publicKey.label") }}</span>
-                <nut-icon v-tooltip="{content: $t('studio.help')}" name="tips"></nut-icon>
-              </span>
-            </template>
-            <div class="age-key-field">
-              <nut-input
-                :border="false"
-                class="nut-input-text"
-                v-model.trim="form['age-public-key']"
-                :placeholder="$t('ageKey.publicKey.placeholder')"
-                type="text"
-                input-align="right"
-              />
-              <AgeKeyHelper v-model="form['age-public-key']" />
-            </div>
-          </nut-form-item>
-          <nut-form-item
-            :label="$t(`filePage.ignoreFailedRemoteFile.label`)"
-            prop="ignoreFailedRemoteFile"
-          >
-            <nut-input
-              :model-value="fileFailureModeLabel"
-              :border="false"
-              class="nut-input-text failure-mode-input"
-              readonly
-              input-align="right"
-              right-icon="rect-right"
-              @click="openFileFailureModePicker"
-              @click-right-icon="openFileFailureModePicker"
-            />
-          </nut-form-item>
+
+
+
+
           </div>
         </nut-form>
       </div>
@@ -504,8 +296,6 @@
     @closePreview="closePreview"
     @refresh="refreshPreview"
   />
-  <icon-popup v-model:visible="iconPopupVisible" @setIcon="setIcon">
-  </icon-popup>
   <!-- 订阅名称 -->
   <DesktopPicker
     :key="sourceNameColumns.length"
@@ -557,9 +347,6 @@ import Script from "@/views/editor/components/Script.vue";
 import AddProxiesFromSubscription from "@/views/editor/components/AddProxiesFromSubscription.vue";
 import TagPopup from "@/components/TagPopup.vue";
 import AgeKeyHelper from "@/components/AgeKeyHelper.vue";
-import EditorGroupingTips from "@/components/EditorGroupingTips.vue";
-import ImageFitPicker from "@/components/ImageFitPicker.vue";
-import IconPopup from "@/views/icon/IconPopup.vue";
 import FilePreview from "@/views/FilePreview.vue";
 import DesktopPicker from "@/components/DesktopPicker.vue";
 import { initStores } from "@/utils/initApp";
@@ -599,18 +386,12 @@ const { t, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const FILE_EDITOR_TAB_STORAGE_KEY = "file-editor-active-tab";
-const FILE_EDITOR_TABS = ["display", "content", "actions"] as const;
+const FILE_EDITOR_TABS = ["content", "actions"] as const;
 type FileEditorTab = (typeof FILE_EDITOR_TABS)[number];
 const FILE_EDITOR_PROP_TO_TAB: Partial<Record<string, FileEditorTab>> = {
-  name: "display",
-  displayName: "display",
-  remark: "display",
-  tag: "display",
-  icon: "display",
-  isIconColor: "display",
-  iconFit: "display",
   subInfoUrl: "content",
   subInfoUserAgent: "content",
+  name: "content",
   type: "content",
   source: "content",
   sourceType: "content",
@@ -652,19 +433,19 @@ const editorTabsEnabled = computed(() => {
 });
 const getFileEditorActiveTab = (path: string) => {
   if (!isEditMode.value) {
-    return "display";
+    return "content";
   }
 
   return getEditorActiveTab(
     FILE_EDITOR_TAB_STORAGE_KEY,
     path,
     FILE_EDITOR_TABS,
-    "display",
+    "content",
   );
 };
 const activeEditorTab = ref(getFileEditorActiveTab(route.path));
 const isFileFormTabActive = computed(() => {
-  return !editorTabsEnabled.value || ["display", "content"].includes(activeEditorTab.value);
+  return !editorTabsEnabled.value || ["content"].includes(activeEditorTab.value);
 });
 watch(
   [() => route.path, isEditMode],
@@ -789,7 +570,7 @@ const showTagPopup = (type:string) => {
   tagPopupVisible.value = true
 };
 const setTagValue = (tag: any) => {
-  form.tag = tag;      
+  form.tag = tag;
 };
 const form = reactive<any>({
   uiCategory: '',
