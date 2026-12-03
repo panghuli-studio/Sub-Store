@@ -125,12 +125,9 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
     </section>
     <section v-else-if="rows.length" class="cards-grid" :class="{'single-column':single}" :aria-label="title">
      <article v-for="item in rows" :key="item.id" class="card" :data-edit="page==='subs'||null" draggable="true" @dragstart="dragIndex=currentSource.indexOf(item)" @dragover.prevent @drop.prevent="reorder(dragIndex,currentSource.indexOf(item))" :class="{'card-disabled':disabled}">
-      <div class="card-main">
+      <div class="card-head">
        <div class="file-symbol" :class="['shares','archives','sync'].includes(page)?'':'type-'+item.type"><IconButton :label="labelForIcon(item.type)" :icon="page==='shares'?'faLink':page==='archives'?'faBoxArchive':page==='sync'?'faGlobe':item.type==='collection'?'faLayerGroup':item.type==='remote'?'faGlobe':'faFileLines'" read-only /></div>
-       <div class="card-content"><h2><button class="name-button" :disabled="disabled" @click="page==='shares'?shareDetails(item):page==='subs'?perform('subEdit',item):show('preview',item)">{{ item.displayName||t(item.name) }}</button></h2><p class="item-type">{{ item.platform||kindName(item.type) }}</p><p v-if="page==='subs'&&manual(item)" class="item-update">仅手动 · {{ updatedText(item.updatedAt) }}</p><p v-if="!fullAppearance.isSimpleMode||fullAppearance.isSimpleShowRemark" class="item-detail">{{ item.remark||(item.type==='collection'&&item.subscriptions?'手动选择的订阅: '+item.subscriptions.join(', '):t(item.detail)) }}</p><a v-if="item.website" :href="item.website" class="card-link" target="_blank" rel="noopener">官网 ↗</a></div>
-      </div>
-      <div class="card-footer">
-       <span class="card-kind">{{ item.platform||t(page==='files'?(item.type==='nodes'?'nodes':item.type==='config'?'config':'local'):page) }}</span>
+       <h2><button class="name-button" :disabled="disabled" @click="page==='shares'?shareDetails(item):page==='subs'?perform('subEdit',item):show('preview',item)">{{ item.displayName||t(item.name) }}</button></h2>
        <div class="card-actions" v-if="page==='files'">
         <IconButton label="fileCopy" icon="faClone" :disabled="disabled" @activate="perform('fileCopy',item)" /><IconButton label="fileEdit" icon="faPenNib" :disabled="disabled" @activate="perform('fileEdit',item)" />
        </div>
@@ -146,6 +143,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
        </div>
        <div class="card-actions" v-else-if="page==='archives'"><IconButton label="restore" icon="faReply" :disabled="disabled" @activate="perform('restore',item)" /><IconButton label="permanentlyDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('permanentlyDelete',item)" /></div>
       </div>
+      <div class="card-content"><p class="item-type">{{ item.platform||kindName(item.type) }}</p><p v-if="page==='subs'&&manual(item)" class="item-update">仅手动 · {{ updatedText(item.updatedAt) }}</p><p v-if="!fullAppearance.isSimpleMode||fullAppearance.isSimpleShowRemark" class="item-detail">{{ item.remark||(item.type==='collection'&&item.subscriptions?'手动选择的订阅: '+item.subscriptions.join(', '):t(item.detail)) }}</p><a v-if="item.website" :href="item.website" class="card-link" target="_blank" rel="noopener">官网 ↗</a></div>
       <div v-if="page==='files'" class="expanded-actions">
        <IconButton label="preview" icon="faEye" :disabled="disabled" @activate="perform('preview',item)" /><IconButton label="duplicate" icon="faPaste" :disabled="disabled" @activate="perform('duplicate',item)" /><IconButton label="export" icon="faFileExport" :disabled="disabled" @activate="perform('export',item)" /><IconButton label="delete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('delete',item)" />
       </div>
