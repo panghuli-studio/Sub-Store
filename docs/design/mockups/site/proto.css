@@ -49,3 +49,15 @@
 .refresh-split.split:not(.off) :is(.icon-button,.icon-button:hover,.refresh-split-interval){color:var(--ok)}
 .refresh-split-interval option{color:var(--text);background:var(--surface)}
 @media(max-width:700px){.refresh-split.split{height:44px}.card-actions .refresh-split.split .icon-button{width:44px}}
+
+.card-more{display:none}
+.card-actions .item-selection{min-height:0}
+@media(max-width:700px){.card-actions .card-secondary{display:none}.card-actions .card-more{display:inline-flex}}
+.v-popper--theme-dropdown .v-popper__inner{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius-sm);box-shadow:var(--shadow)}
+.v-popper--theme-dropdown .v-popper__arrow-container{display:none}
+.card-menu{display:grid;min-width:180px;padding:var(--s1)}
+.card-menu button{display:flex;align-items:center;gap:var(--s3);min-height:var(--touch);padding:0 var(--s3);background:transparent;color:var(--text);border-radius:calc(var(--radius-sm) - 2px);font-size:var(--body);text-align:left;cursor:pointer}
+.card-menu button svg{width:var(--s4);color:var(--muted)}
+.card-menu button:is(:hover,:focus-visible){background:var(--surface-hover)}
+.card-menu button.danger,.card-menu button.danger svg{color:var(--danger)}
+.card-menu button:disabled{opacity:.5;cursor:not-allowed}

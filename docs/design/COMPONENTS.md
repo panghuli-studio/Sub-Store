@@ -8,6 +8,7 @@ The approved prototype and review are pinned in `approved-baseline.json`. Do not
 | Sidebar/mobile navigation | StudioNavigation | Vue Router links |
 | Search/management toolbar | StudioToolbar | Reka UI Input/Button + NutUI Popup |
 | Subscription/file cards | existing ListItem components | existing actions, NutUI controls |
+| Card "more" menu on phone widths (CardMenu) | card action menu | Reka UI DropdownMenu |
 | Subscription quota tab (QuotaFields) | components/studio/QuotaFields | Reka UI Label + existing UiInput/UiSelect |
 | Subscription QR (SubQrPanel) | components/studio/SubQrDialog | NutUI Popup + UiSelect/UiIconButton/UiInput, `qrcode` |
 | Settings cards/details | My.vue and original settings forms | NutUI Popup/Form/Input |
