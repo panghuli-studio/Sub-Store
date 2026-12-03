@@ -26,7 +26,7 @@ function pick(item){close();emit('select',item)}
 </script>
 <template>
  <VDropdown v-model:shown="open" :triggers="[]" placement="bottom-end" :distance="4" no-auto-focus @apply-show="focusFirst">
-  <VTooltip :disabled="open" :placement="'top'" :container="false">
+  <VTooltip :disabled="open" :placement="'top'" container="body">
    <button ref="trigger" type="button" class="icon-button" :aria-label="t('more')" aria-haspopup="menu" :aria-expanded="open" :aria-controls="open?id:null" @click.stop="open?close():open=true"><FontAwesomeIcon :icon="solid.faEllipsisVertical" aria-hidden="true" /></button>
    <template #popper>{{ t('more') }}</template>
   </VTooltip>
