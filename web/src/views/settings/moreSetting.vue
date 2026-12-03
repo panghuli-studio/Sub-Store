@@ -64,7 +64,7 @@
         <div v-else class="studio-settings-field">
           <Label>{{ $t(field.label) }}</Label
           ><UiSelect
-            :model-value="appearanceSetting[field.key]"
+            :model-value="fieldValue(field.key)"
             :label="$t(field.label)"
             :options="field.options"
             :disabled="saving"
@@ -109,6 +109,10 @@ const clone = (value) => JSON.parse(JSON.stringify(value));
 const appearanceSetting = ref(clone(settingsStore.appearanceSetting));
 const theme = ref(clone(settingsStore.theme));
 const saving = ref(false);
+const fieldValue = (key: string) =>
+  key === "listPageViewModeInWideScreenNarrowMode"
+    ? (appearanceSetting.value[key] ?? appearanceSetting.value.listPageViewMode)
+    : appearanceSetting.value[key];
 const { pickerList, pickerLightList, pickerDarkList } = useThemes();
 const themeOptions = (mode: string) =>
   Object.fromEntries(

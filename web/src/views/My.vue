@@ -2,20 +2,22 @@
   <section
     v-if="!settingPanel"
     class="studio-settings studio-settings-list"
+    ref="settingList"
     :aria-label="$t('studio.settings')"
   >
     <UiButton
       v-for="card in studioCards"
       :key="card.key"
+      :data-group="card.key"
       class="studio-setting-card"
       :disabled="storeIsLoading"
       @click="openStudioSetting(card.key)"
     >
-      <font-awesome-icon
-        class="studio-setting-icon"
-        :icon="'fa-solid fa-' + card.icon"
-        aria-hidden="true"
-      />
+      <span class="studio-setting-icon">
+        <font-awesome-icon
+          :icon="'fa-solid fa-' + card.icon"
+          aria-hidden="true"
+      /></span>
       <strong>{{ $t("studio." + card.label) }}</strong>
       <font-awesome-icon icon="fa-solid fa-chevron-right" aria-hidden="true" />
     </UiButton>
@@ -529,7 +531,7 @@
         @activate="resetPwaCacheAndReload({ notify: showNotify, t })"
       />
     </div>
-    <MoreSetting v-if="settingPanel === 'appearance'" />
+    <MoreSetting v-if="settingPanel === 'appearance' && !storeIsLoading" />
     <APISetting v-if="settingPanel === 'backends'" />
     <AboutUs v-if="settingPanel === 'about'" />
     <div v-if="settingPanel === 'language'" class="studio-settings-field">
@@ -1738,6 +1740,7 @@ const setTag = (current) => {
 const studioLanguage = ref();
 const draftLanguage = ref(String(locale.value));
 const settingHeading = ref<HTMLElement>();
+const settingList = ref<HTMLElement>();
 const mobileWidth = useMediaQuery("(max-width: 700px)");
 const narrow = computed(
   () =>
@@ -1801,9 +1804,15 @@ watch(
       exitEditMode(key);
       await toggleEditMode(key);
     }
-    if (key && narrow.value) {
+    if (narrow.value) {
       await nextTick();
-      settingHeading.value?.focus();
+      if (key) settingHeading.value?.focus();
+      else if (previous)
+        settingList.value
+          ?.querySelector<HTMLElement>(
+            '[data-group="' + normalizeSettingsGroup(previous) + '"]',
+          )
+          ?.focus();
     }
   },
   { immediate: true },

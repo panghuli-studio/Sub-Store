@@ -20,6 +20,12 @@ for (const width of [375, 1280])
           "height",
           "56px",
         );
+        await expect(
+          page.locator(".studio-setting-card strong").first(),
+        ).toHaveCSS("font-size", "15px");
+        await expect(
+          page.locator(".studio-setting-card strong").first(),
+        ).toHaveCSS("font-weight", "500");
         await page
           .locator(".studio-setting-card")
           .filter({ hasText: "请求配置" })
@@ -68,6 +74,7 @@ for (const width of [375, 1280])
           .click();
         await expect(page).toHaveURL(/\/settings$/);
         await expect(page.locator(".studio-setting-card")).toHaveCount(10);
+        await expect(page.locator('[data-group="requests"]')).toBeFocused();
       } else {
         await page
           .locator(".studio-settings-subnav")
@@ -213,4 +220,25 @@ test("backend forms check real endpoints, save edits and cancel without changing
       ),
     )
     .toBe("http://localhost:4402");
+});
+
+test("appearance drafts start with the loaded backend settings", async ({
+  page,
+}) => {
+  const { db } = await installBackend(page);
+  db.settings.theme.auto = false;
+  db.settings.appearanceSetting.isShowIcon = false;
+  await page.goto("/settings/appearance");
+  await expect(page.locator("main.studio-page")).toHaveAttribute(
+    "aria-busy",
+    "false",
+  );
+  await expect(page.locator("#appearance-theme-auto")).toHaveAttribute(
+    "aria-checked",
+    "false",
+  );
+  await expect(page.locator("#appearance-isShowIcon")).toHaveAttribute(
+    "aria-checked",
+    "false",
+  );
 });

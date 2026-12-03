@@ -36,10 +36,11 @@
               :aria-label="t('studio.' + group.label)"
               @click="logs.open()"
             >
-              <font-awesome-icon
-                :icon="'fa-solid fa-' + group.icon"
-                aria-hidden="true"
-              /><span>{{ t("studio." + group.label) }}</span>
+              <span class="studio-settings-nav-icon"
+                ><font-awesome-icon
+                  :icon="'fa-solid fa-' + group.icon"
+                  aria-hidden="true" /></span
+              ><span>{{ t("studio." + group.label) }}</span>
             </UiButton>
             <router-link
               v-else
@@ -49,10 +50,11 @@
               :aria-current="activeGroup === group.key ? 'page' : undefined"
               :aria-label="t('studio.' + group.label)"
             >
-              <font-awesome-icon
-                :icon="'fa-solid fa-' + group.icon"
-                aria-hidden="true"
-              /><span>{{ t("studio." + group.label) }}</span>
+              <span class="studio-settings-nav-icon"
+                ><font-awesome-icon
+                  :icon="'fa-solid fa-' + group.icon"
+                  aria-hidden="true" /></span
+              ><span>{{ t("studio." + group.label) }}</span>
             </router-link>
           </template>
         </div>

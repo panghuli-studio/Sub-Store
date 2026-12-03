@@ -94,7 +94,7 @@
 </template>
 <script setup lang="ts">
 import { Dialog, Toast } from "@nutui/nutui";
-import { computed, ref, watchEffect, nextTick } from "vue";
+import { computed, ref, watch, watchEffect, nextTick } from "vue";
 import { Label } from "reka-ui";
 import { useGlobalStore } from "@/store/global";
 import { useI18n } from "vue-i18n";
@@ -536,6 +536,13 @@ const resetAddForm = async () => {
   error.value = "";
 };
 
+watch(
+  () => [addForm.value.name, addForm.value.url],
+  () => {
+    backendCheckSucceeded.value = false;
+    error.value = "";
+  },
+);
 watchEffect(() => {
   const input = addForm.value.url.trim();
 
