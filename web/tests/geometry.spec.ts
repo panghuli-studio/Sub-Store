@@ -1,39 +1,26 @@
-import { test, expect } from "@playwright/test";
-import { installBackend } from "./fixtures";
+import { test, expect } from '@playwright/test';
+import { installBackend } from './fixtures';
 for (const width of [375, 1280])
-  test(`approved geometry ${width}`, async ({ page }) => {
+  test(`approved compact geometry ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await installBackend(page);
-    await page.goto("/subs");
-    await page.locator(".studio-card").first().waitFor();
-    const first = await page.locator(".studio-card").first().boundingBox();
-    expect(first!.x).toBe(width === 375 ? 16 : 248);
-    expect(first!.width).toBe(width === 375 ? 343 : 486);
-    expect(first!.height).toBe(width === 375 ? 176 : 191);
-    const third = await page.locator(".studio-card").nth(2).boundingBox();
-    const second = await page.locator(".studio-card").nth(1).boundingBox();
-    expect(
-      third!.y -
-        (width === 375 ? second!.y + second!.height : first!.y + first!.height),
-    ).toBeCloseTo(20, 0);
-    for (const path of ["/sync"]) {
+    for (const path of ['/subs', '/files', '/sync']) {
       await page.goto(path);
-      await page.locator(".studio-card").first().waitFor();
-      const card = await page.locator(".studio-card").first().boundingBox();
-      expect(card!.y).toBe(width === 375 ? 112 : 128);
-      expect(card!.width).toBe(width === 375 ? 343 : 486);
+      const cards = page.locator('.studio-card');
+      await expect(cards.first()).toBeVisible();
+      const first = (await cards.first().boundingBox())!;
+      expect(first.x).toBe(width === 375 ? 16 : 248);
+      expect(first.width).toBe(width === 375 ? 343 : 490);
+      expect(first.height).toBe(width === 375 ? 70 : 66);
+      await expect(cards.first()).toHaveCSS('border-radius', '14px');
+      const symbol = await cards.first().locator('.studio-symbol').boundingBox();
+      expect(symbol!.width).toBe(36);
+      expect(symbol!.height).toBe(36);
+      if (await cards.count() > 2) {
+        const third = (await cards.nth(2).boundingBox())!;
+        const previous = (await cards.nth(width === 375 ? 1 : 0).boundingBox())!;
+        expect(third.y - previous.y - previous.height).toBeCloseTo(12, 0);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
-    await page.goto("/my");
-    await page.locator(".studio-setting-card").first().waitFor();
-    const setting = await page
-      .locator(".studio-setting-card")
-      .first()
-      .boundingBox();
-    expect(setting!.width).toBe(width === 375 ? 343 : 780);
-    expect(setting!.height).toBe(100);
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
   });

@@ -4,7 +4,7 @@ import { preparePageForReview } from "./pageReady";
 
 for (const width of [375, 1280])
   for (const theme of ["dark", "light"])
-    test(`restored information fits ${width} ${theme}`, async ({ page }, info) => {
+    test(`compact information fits ${width} ${theme}`, async ({ page }, info) => {
       const { db } = await installBackend(page, theme);
       await page.setViewportSize({ width, height: 1000 });
       db.settings.appearanceSetting.isSimpleMode = true;
@@ -19,7 +19,7 @@ for (const width of [375, 1280])
       for (const path of ["/subs", "/sync", "/logs"]) {
         await page.goto(path);
         await preparePageForReview(page, theme);
-        if (path === "/subs") await expect(page.locator(".studio-card").first()).toContainText("2 GB");
+        if (path === "/subs") await expect(page.locator(".studio-card-detail")).toHaveCount(0);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await page.screenshot({ path: info.outputPath(path.slice(1) + ".png"), fullPage: true });
       }

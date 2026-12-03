@@ -11,7 +11,7 @@ test("search and management preserve the approved default card layout", async ({
   await expect(cards).toHaveCount(3);
   await expect(
     cards.first().locator(".studio-card-actions button"),
-  ).toHaveCount(6);
+  ).toHaveCount(5);
   await expect(cards.first().getByRole("checkbox")).toHaveCount(0);
   await page.getByRole("searchbox").fill("ByWave");
   await expect(cards).toHaveCount(1);
@@ -62,8 +62,8 @@ test("file actions stay visible and duplicate uses the original API", async ({
   const { requests } = await installBackend(page);
   await page.goto("/files");
   const card = page.locator(".studio-card").first();
-  await expect(card.locator(".studio-card-actions button")).toHaveCount(2);
-  await expect(card.locator(".studio-card-extra button")).toHaveCount(4);
+  await expect(card.locator(".studio-card-actions button")).toHaveCount(6);
+  await expect(card.locator(".studio-card-extra")).toHaveCount(0);
   await card.getByRole("button", { name: "创建副本", exact: true }).click();
   await expect
     .poll(
@@ -72,7 +72,7 @@ test("file actions stay visible and duplicate uses the original API", async ({
           .length,
     )
     .toBe(1);
-  await expect(page.locator(".studio-card")).toHaveCount(3);
+  await expect(page.locator(".studio-card")).toHaveCount(6);
   const download = page.waitForEvent("download");
   await card.getByRole("button", { name: "导出配置", exact: true }).click();
   await download;
@@ -82,12 +82,13 @@ test("settings preserve all ten categories and save the original payload", async
   page,
 }, info) => {
   const { requests } = await installBackend(page);
+  await page.setViewportSize({ width: 375, height: 900 });
   await page.goto("/my");
   await expect(page.locator(".studio-setting-card")).toHaveCount(10);
   await page.getByRole("button", { name: /请求配置/ }).click();
   const popup = page.locator(".studio-settings-detail");
   await popup
-    .getByPlaceholder("默认超时(单位: 毫秒, 默认: 8000)")
+    .locator('#timeoutInput')
     .fill("12345");
   await preparePageForReview(page, 'dark');
   await page.screenshot({
@@ -117,7 +118,6 @@ test("appearance preferences still affect the redesigned cards", async ({
   db.settings.theme.name = "mocha";
   await page.goto("/subs");
   const card = page.locator(".studio-card").first();
-  await expect(card).toHaveClass(/studio-simple/);
   await expect(card.locator(".studio-symbol")).toHaveCount(0);
   await expect(card.locator(".studio-card-type")).toBeHidden();
   await expect

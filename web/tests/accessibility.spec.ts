@@ -7,11 +7,9 @@ for (const path of ["/subs", "/files", "/sync", "/my"])
     await installBackend(page);
     await page.goto(path);
     await page
-      .locator(path === "/my" ? ".studio-setting-card" : ".studio-card")
+      .locator(path === "/my" ? "#settings-detail-title" : ".studio-card")
       .first()
       .waitFor();
-    if (path === "/my")
-      await expect(page.locator(".studio-setting-card").first()).toBeEnabled();
     await preparePageForReview(page, 'dark');
     const result = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])

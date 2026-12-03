@@ -4,23 +4,25 @@
   gap: var(--s3);
   height: 66px;
   min-height: 66px;
-  padding: var(--s2) var(--s4);
+  padding: var(--s3) var(--s4);
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: calc(var(--radius) - 4px);
   position: relative;
   overflow: visible;
   .studio-card-main { display:flex; align-items:center; gap:var(--s3); min-height:0; flex:1; min-width:0; position:relative; }
   .studio-card-content { min-width:0; flex:1; }
-  .studio-card-content h2 { margin:0; font-size:16px; line-height:22px; letter-spacing:normal; }
+  .studio-card-content h2 { margin:0; font-size:16px; font-weight:600; line-height:1.4; letter-spacing:-.02em; }
   .studio-card-title.studio-button { display:block; width:100%; min-height:0; height:auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font:inherit; padding:0; text-align:left; border:0; background:none; }
   .studio-symbol { flex:0 0 36px; height:36px; width:36px; border-radius:var(--radius-sm); }
   .studio-symbol .studio-icon-button.studio-button { min-width:36px; width:36px; height:36px; font-size:var(--icon); color:inherit; }
   .studio-card-actions { flex:none; gap:4px; position:relative; }
-  .studio-card-actions .studio-icon-button.studio-button { width:40px; height:40px; min-width:40px; font-size:var(--icon); }
+  .studio-card-actions .studio-icon-button.studio-button { width:40px; height:40px; min-width:40px; font-size:16px; }
+  .studio-card-actions .studio-icon-button.danger { color:var(--muted); }
+  .studio-card-actions .studio-icon-button.danger:hover { color:var(--danger); }
   .studio-auto-pill.studio-refresh-split { display:inline-flex; flex:none; height:40px; border:1px solid var(--line-soft); border-radius:var(--radius-sm); color:var(--ok); background:transparent; overflow:hidden; }
   .studio-auto-pill.studio-refresh-split.off { color:var(--muted); }
   .studio-refresh-split .studio-icon-button.studio-button { color:inherit; }
-  .studio-refresh-split .studio-select { min-height:0; height:100%; min-width:58px; padding:0 var(--s3); font-size:12px; border-left:1px solid var(--line-soft); color:inherit; gap:var(--s2); }
+  .studio-refresh-split .studio-select { min-height:0; height:100%; min-width:65px; padding:0 var(--s3); font-size:14px; border-left:1px solid var(--line-soft); color:inherit; gap:var(--s2); }
   .studio-refresh-split.spinning .studio-icon-button svg { animation:studio-refresh-spin 1s linear infinite; }
   .studio-sync-toggle { display:flex; align-items:center; justify-content:center; flex:none; width:36px; height:40px; padding:0; border:0; background:transparent; color:var(--text); }
   .studio-checkbox-visual { display:grid; place-items:center; width:13px; height:13px; border:1px solid var(--muted); border-radius:3px; font-size:10px; }

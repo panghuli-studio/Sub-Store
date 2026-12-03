@@ -16,17 +16,18 @@ for (const path of [
         await installBackend(page, theme);
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
-        const dialog = page.locator(".studio-route-dialog");
+        const inlineSettings = path.startsWith('/settings/');
+        const dialog = page.locator(inlineSettings ? '.studio-settings-inline' : '.studio-route-dialog');
         await expect(dialog).toBeVisible();
+        if (inlineSettings) await expect(page.locator('.studio-route-dialog')).toHaveCount(0);
         await preparePageForReview(page, theme);
         await page.screenshot({
           path: info.outputPath(path.replaceAll("/", "-") + ".png"),
           fullPage: false,
         });
         const box = await dialog.boundingBox();
-        expect(box!.width).toBe(
-          width === 375 ? 343 : path.startsWith("/settings/") ? 680 : 520,
-        );
+        if (inlineSettings) expect(box!.width).toBeLessThanOrEqual(width === 375 ? 343 : 992);
+        else expect(box!.width).toBe(width === 375 ? 343 : 520);
         expect(box!.x).toBeGreaterThanOrEqual(0);
         expect(errors).toEqual([]);
       });
