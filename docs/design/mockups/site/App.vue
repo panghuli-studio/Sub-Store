@@ -8,7 +8,7 @@ import ResourceEditor from './ResourceEditor.vue';
 import ResourcePreview from './ResourcePreview.vue';
 import LogsPanel from './LogsPanel.vue';
 import SubQrPanel from './SubQrPanel.vue';
-import RefreshSplit from './RefreshSplit.vue';
+import RefreshSplit from './RefreshSplit.vue'; import CardMenu from './CardMenu.vue';
 import QRCode from 'qrcode';
 import { t, actionHelp } from './i18n.js';
 import { files as fileFixtures, lists } from './data.js';
@@ -60,6 +60,13 @@ function resumeEditor(){const previous=returnEditor.value;returnEditor.value=nul
 async function shareDetails(item){shareLink.value='https://demo.example.invalid/share/'+encodeURIComponent(item.token||item.id);qr.value=await QRCode.toDataURL(shareLink.value,{width:220,margin:2});show('shareDetails',item)}
 function add(){show(page.value==='sync'?'sync':page.value==='shares'?'share':page.value==='subs'?'sub':'editor')}
 function refresh(){const before=state.value;state.value='loading';setTimeout(()=>{state.value=before==='disconnected'?'disconnected':'ready';notify('refreshed')},550)}
+const cardActions=item=>{const d=disabled.value;const A=(label,icon,run,o={})=>({label,icon,run,disabled:d,...o});
+ if(page.value==='subs')return [A('preview','faEye',()=>perform('preview',item)),...(item.type!=='collection'?[A(item.type==='local'?'nodeQr':'subQr','faQrcode',()=>show('qr',item))]:[]),A('subDelete','faTrashCan',()=>perform('subDelete',item),{danger:true})];
+ if(page.value==='files')return [A('fileCopy','faClone',()=>perform('fileCopy',item)),A('fileEdit','faPenNib',()=>perform('fileEdit',item),{primary:true}),A('preview','faEye',()=>perform('preview',item)),A('duplicate','faPaste',()=>perform('duplicate',item)),A('export','faFileExport',()=>perform('export',item)),A('delete','faTrashCan',()=>perform('delete',item),{danger:true})];
+ if(page.value==='shares')return [A('shareSource','faLink',()=>perform('shareSource',item)),A('shareCopy','faClone',()=>perform('shareCopy',item),{primary:true}),A('shareEdit','faPenNib',()=>perform('shareEdit',item)),A('shareDelete','faTrashCan',()=>perform('shareDelete',item),{danger:true})];
+ if(page.value==='sync')return [A('下载远端同步产物','faDownload',()=>notify('演示：未请求远端下载'),{disabled:false}),A('预览产物','faEye',()=>show('preview',item),{disabled:false}),A('syncNow','faCloudArrowUp',()=>perform('syncNow',item),{primary:true,disabled:d||saving.value}),A('syncCopy','faClone',()=>perform('syncCopy',item)),A('syncEdit','faPenNib',()=>perform('syncEdit',item)),A('syncDelete','faTrashCan',()=>perform('syncDelete',item),{danger:true})];
+ if(page.value==='archives')return [A('restore','faReply',()=>perform('restore',item),{primary:true}),A('permanentlyDelete','faTrashCan',()=>perform('permanentlyDelete',item),{danger:true})];
+ return []};
 const updating=ref('');
 const manual=item=>item.type==='remote'&&item.updateMode==='manual';
 function refreshSub(item){
@@ -127,20 +134,9 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
       <div class="card-head">
        <div class="file-symbol" :class="['shares','archives','sync'].includes(page)?'':'type-'+item.type"><IconButton :label="labelForIcon(item.type)" :icon="page==='shares'?'faLink':page==='archives'?'faBoxArchive':page==='sync'?'faGlobe':item.type==='collection'?'faLayerGroup':item.type==='remote'?'faGlobe':'faFileLines'" read-only /></div>
        <h2><button class="name-button" :disabled="disabled" @click="page==='shares'?shareDetails(item):page==='subs'?perform('subEdit',item):show('preview',item)">{{ item.displayName||t(item.name) }}</button></h2>
-       <div class="card-actions" v-if="page==='files'">
-        <IconButton label="fileCopy" icon="faClone" :disabled="disabled" @activate="perform('fileCopy',item)" /><IconButton label="fileEdit" icon="faPenNib" :disabled="disabled" @activate="perform('fileEdit',item)" /><IconButton label="preview" icon="faEye" :disabled="disabled" @activate="perform('preview',item)" /><IconButton label="duplicate" icon="faPaste" :disabled="disabled" @activate="perform('duplicate',item)" /><IconButton label="export" icon="faFileExport" :disabled="disabled" @activate="perform('export',item)" /><IconButton label="delete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('delete',item)" />
+       <div class="card-actions">
+        <label v-if="page==='sync'" class="item-selection"><input type="checkbox" v-model="item.upload" aria-label="启用此同步产物"/></label><RefreshSplit v-if="page==='subs'" :item="item" :busy="updating===item.id" :disabled="disabled" @refresh="refreshSub(item)" @update="patch=>Object.assign(item,patch)" /><IconButton v-for="action in cardActions(item)" :key="action.label" :class="{'card-secondary':!action.primary}" :label="action.label" :icon="action.icon" :danger="action.danger" :disabled="action.disabled" @activate="action.run()" /><CardMenu class="card-more" :items="cardActions(item).filter(action=>!action.primary)" @select="action=>action.run()" />
        </div>
-       <div class="card-actions" v-else-if="page==='shares'">
-        <IconButton label="shareSource" icon="faLink" :disabled="disabled" @activate="perform('shareSource',item)" /><IconButton label="shareCopy" icon="faClone" :disabled="disabled" @activate="perform('shareCopy',item)" /><IconButton label="shareEdit" icon="faPenNib" :disabled="disabled" @activate="perform('shareEdit',item)" /><IconButton label="shareDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('shareDelete',item)" />
-       </div>
-       <div class="card-actions" v-else-if="page==='subs'">
-        <RefreshSplit :item="item" :busy="updating===item.id" :disabled="disabled" @refresh="refreshSub(item)" @update="patch=>Object.assign(item,patch)" /><IconButton label="preview" icon="faEye" :disabled="disabled" @activate="perform('preview',item)" /><IconButton v-if="item.type!=='collection'" :label="item.type==='local'?'nodeQr':'subQr'" icon="faQrcode" :disabled="disabled" @activate="show('qr',item)" /><IconButton label="subDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('subDelete',item)" />
-       </div>
-       <div class="card-actions" v-else-if="page==='sync'">
-        <label class="item-selection"><input type="checkbox" v-model="item.upload" aria-label="启用此同步产物"/></label><IconButton label="下载远端同步产物" icon="faDownload" @activate="notify('演示：未请求远端下载')"/><IconButton label="预览产物" icon="faEye" @activate="show('preview',item)"/>
-        <IconButton label="syncNow" icon="faCloudArrowUp" :disabled="disabled||saving" @activate="perform('syncNow',item)" /><IconButton label="syncCopy" icon="faClone" :disabled="disabled" @activate="perform('syncCopy',item)" /><IconButton label="syncEdit" icon="faPenNib" :disabled="disabled" @activate="perform('syncEdit',item)" /><IconButton label="syncDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('syncDelete',item)" />
-       </div>
-       <div class="card-actions" v-else-if="page==='archives'"><IconButton label="restore" icon="faReply" :disabled="disabled" @activate="perform('restore',item)" /><IconButton label="permanentlyDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('permanentlyDelete',item)" /></div>
       </div>
      </article>
     </section>
