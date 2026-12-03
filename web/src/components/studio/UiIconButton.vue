@@ -1,7 +1,7 @@
 <template>
   <VTooltip
     :delay="{ show: 300, hide: 0 }"
-    :container="false"
+    container="body"
     :triggers="['hover', 'focus']"
     ><UiButton
       class="studio-icon-button"
