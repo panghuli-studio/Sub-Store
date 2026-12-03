@@ -128,7 +128,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
        <div class="file-symbol" :class="['shares','archives','sync'].includes(page)?'':'type-'+item.type"><IconButton :label="labelForIcon(item.type)" :icon="page==='shares'?'faLink':page==='archives'?'faBoxArchive':page==='sync'?'faGlobe':item.type==='collection'?'faLayerGroup':item.type==='remote'?'faGlobe':'faFileLines'" read-only /></div>
        <h2><button class="name-button" :disabled="disabled" @click="page==='shares'?shareDetails(item):page==='subs'?perform('subEdit',item):show('preview',item)">{{ item.displayName||t(item.name) }}</button></h2>
        <div class="card-actions" v-if="page==='files'">
-        <IconButton label="fileCopy" icon="faClone" :disabled="disabled" @activate="perform('fileCopy',item)" /><IconButton label="fileEdit" icon="faPenNib" :disabled="disabled" @activate="perform('fileEdit',item)" />
+        <IconButton label="fileCopy" icon="faClone" :disabled="disabled" @activate="perform('fileCopy',item)" /><IconButton label="fileEdit" icon="faPenNib" :disabled="disabled" @activate="perform('fileEdit',item)" /><IconButton label="preview" icon="faEye" :disabled="disabled" @activate="perform('preview',item)" /><IconButton label="duplicate" icon="faPaste" :disabled="disabled" @activate="perform('duplicate',item)" /><IconButton label="export" icon="faFileExport" :disabled="disabled" @activate="perform('export',item)" /><IconButton label="delete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('delete',item)" />
        </div>
        <div class="card-actions" v-else-if="page==='shares'">
         <IconButton label="shareSource" icon="faLink" :disabled="disabled" @activate="perform('shareSource',item)" /><IconButton label="shareCopy" icon="faClone" :disabled="disabled" @activate="perform('shareCopy',item)" /><IconButton label="shareEdit" icon="faPenNib" :disabled="disabled" @activate="perform('shareEdit',item)" /><IconButton label="shareDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('shareDelete',item)" />
@@ -141,10 +141,6 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
         <IconButton label="syncNow" icon="faCloudArrowUp" :disabled="disabled||saving" @activate="perform('syncNow',item)" /><IconButton label="syncCopy" icon="faClone" :disabled="disabled" @activate="perform('syncCopy',item)" /><IconButton label="syncEdit" icon="faPenNib" :disabled="disabled" @activate="perform('syncEdit',item)" /><IconButton label="syncDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('syncDelete',item)" />
        </div>
        <div class="card-actions" v-else-if="page==='archives'"><IconButton label="restore" icon="faReply" :disabled="disabled" @activate="perform('restore',item)" /><IconButton label="permanentlyDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('permanentlyDelete',item)" /></div>
-      </div>
-      <div class="card-content"><p v-if="page!=='subs'" class="item-type">{{ item.platform||kindName(item.type) }}</p><p v-if="page!=='subs'&&(!fullAppearance.isSimpleMode||fullAppearance.isSimpleShowRemark)" class="item-detail">{{ item.remark||(item.type==='collection'&&item.subscriptions?'手动选择的订阅: '+item.subscriptions.join(', '):t(item.detail)) }}</p><a v-if="item.website" :href="item.website" class="card-link" target="_blank" rel="noopener">官网 ↗</a></div>
-      <div v-if="page==='files'" class="expanded-actions">
-       <IconButton label="preview" icon="faEye" :disabled="disabled" @activate="perform('preview',item)" /><IconButton label="duplicate" icon="faPaste" :disabled="disabled" @activate="perform('duplicate',item)" /><IconButton label="export" icon="faFileExport" :disabled="disabled" @activate="perform('export',item)" /><IconButton label="delete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('delete',item)" />
       </div>
      </article>
     </section>
