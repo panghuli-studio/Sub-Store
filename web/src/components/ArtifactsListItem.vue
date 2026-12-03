@@ -262,7 +262,7 @@ const onClickDownload = async () => {
   if (downloadLoading.value) return;
   downloadLoading.value = true;
   try {
-    const response = await (useArtifactsApi() as any).downloadArtifact(artifact.value.name);
+    const response = await useArtifactsApi().downloadArtifact(artifact.value.name);
     downloadBlobResponse(response, artifact.value.name);
   } catch (error) {
     showNotify({ type: 'danger', title: t('studio.downloadArtifactFailed', { reason: error?.message ?? String(error) }) });
