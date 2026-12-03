@@ -6,7 +6,7 @@ const props=defineProps({item:Object,disabled:Boolean,busy:Boolean});
 const emit=defineEmits(['refresh','update']);
 const remote=computed(()=>props.item.type==='remote');
 const on=computed(()=>props.item.updateMode!=='manual');
-const intervals=[['off',t('refreshOff')],['','1h'],['1800','30m'],['21600','6h'],['86400','24h']];
+const intervals=[['off',t('refreshOff')],['1800','30m'],['','1h'],['21600','6h'],['86400','24h']];
 const value=computed(()=>on.value?props.item.updateInterval||'':'off');
 const text=computed(()=>intervals.find(([v])=>v===value.value)?.[1]);
 const rtf=new Intl.RelativeTimeFormat('zh-CN',{numeric:'always'});

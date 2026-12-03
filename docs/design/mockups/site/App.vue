@@ -62,7 +62,6 @@ function add(){show(page.value==='sync'?'sync':page.value==='shares'?'share':pag
 function refresh(){const before=state.value;state.value='loading';setTimeout(()=>{state.value=before==='disconnected'?'disconnected':'ready';notify('refreshed')},550)}
 const updating=ref('');
 const manual=item=>item.type==='remote'&&item.updateMode==='manual';
-const updatedText=value=>value?'更新于 '+new Date(value).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'尚未更新';
 function refreshSub(item){
  if(!manual(item))return notify('演示：未请求远端订阅更新');
  if(updating.value)return;updating.value=item.id;
@@ -143,7 +142,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
        </div>
        <div class="card-actions" v-else-if="page==='archives'"><IconButton label="restore" icon="faReply" :disabled="disabled" @activate="perform('restore',item)" /><IconButton label="permanentlyDelete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('permanentlyDelete',item)" /></div>
       </div>
-      <div class="card-content"><p class="item-type">{{ item.platform||kindName(item.type) }}</p><p v-if="page==='subs'&&manual(item)" class="item-update">仅手动 · {{ updatedText(item.updatedAt) }}</p><p v-if="!fullAppearance.isSimpleMode||fullAppearance.isSimpleShowRemark" class="item-detail">{{ item.remark||(item.type==='collection'&&item.subscriptions?'手动选择的订阅: '+item.subscriptions.join(', '):t(item.detail)) }}</p><a v-if="item.website" :href="item.website" class="card-link" target="_blank" rel="noopener">官网 ↗</a></div>
+      <div class="card-content"><p v-if="page!=='subs'" class="item-type">{{ item.platform||kindName(item.type) }}</p><p v-if="page!=='subs'&&(!fullAppearance.isSimpleMode||fullAppearance.isSimpleShowRemark)" class="item-detail">{{ item.remark||(item.type==='collection'&&item.subscriptions?'手动选择的订阅: '+item.subscriptions.join(', '):t(item.detail)) }}</p><a v-if="item.website" :href="item.website" class="card-link" target="_blank" rel="noopener">官网 ↗</a></div>
       <div v-if="page==='files'" class="expanded-actions">
        <IconButton label="preview" icon="faEye" :disabled="disabled" @activate="perform('preview',item)" /><IconButton label="duplicate" icon="faPaste" :disabled="disabled" @activate="perform('duplicate',item)" /><IconButton label="export" icon="faFileExport" :disabled="disabled" @activate="perform('export',item)" /><IconButton label="delete" icon="faTrashCan" danger :disabled="disabled" @activate="perform('delete',item)" />
       </div>
