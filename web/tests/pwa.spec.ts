@@ -171,7 +171,7 @@ test("an update preserves an open settings draft until the user leaves", async (
   await page.goto(origin + "/settings/requests");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
-  const timeout = page.locator("#timeoutInput");
+  const timeout = page.locator("#defaultTimeoutInput");
   await timeout.fill("12345");
   version = 2;
   await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.update());

@@ -1,7 +1,6 @@
 import { expect } from 'chai';
 import { after, before, beforeEach, describe, it } from 'mocha';
 import {
-    ARTIFACTS_KEY,
     COLLECTIONS_KEY,
     FILES_KEY,
     MANUAL_SUBS_KEY,
@@ -33,7 +32,6 @@ const cases = [
     ['subscriptions', '/api/sub/:name', SUBS_KEY],
     ['collections', '/api/collection/:name', COLLECTIONS_KEY],
     ['file', '/api/file/:name', FILES_KEY],
-    ['artifacts', '/api/artifact/:name', ARTIFACTS_KEY],
     ['token', '/api/token/:token', TOKENS_KEY],
 ];
 
@@ -51,7 +49,6 @@ describe('permanent resource deletion', function () {
             [SUBS_KEY]: [{ name: 'sample', source: 'local' }],
             [COLLECTIONS_KEY]: [{ name: 'sample', subscriptions: ['sample'] }],
             [FILES_KEY]: [{ name: 'sample', source: 'local' }],
-            [ARTIFACTS_KEY]: [{ name: 'sample', upload: false }],
             [TOKENS_KEY]: [{ name: 'sample', type: 'file', token: 'sample' }],
             [SETTINGS_KEY]: {},
             [MANUAL_SUBS_KEY]: { sample: { url: 'https://example.invalid' } },
@@ -86,7 +83,6 @@ describe('permanent resource deletion', function () {
             require('@/restful/subscriptions').default,
             require('@/restful/collections').default,
             require('@/restful/file').default,
-            require('@/restful/artifacts').default,
             require('@/restful/token').default,
         ])
             register(app);

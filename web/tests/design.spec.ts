@@ -11,7 +11,6 @@ for (const width of [375, 1280])
       for (const path of [
         "/subs",
         "/files",
-        "/sync",
         "/my",
       ]) {
         await page.goto(path);

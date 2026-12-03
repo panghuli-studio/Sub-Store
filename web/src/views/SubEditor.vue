@@ -569,7 +569,6 @@
 </template>
 
 <script lang="ts" setup>
-import { useArtifactsStore } from "@/store/artifacts";
 import { useSubsApi } from "@/api/subs";
 import QuotaFields from "@/components/studio/QuotaFields.vue";
 import {
@@ -1338,7 +1337,6 @@ const submit = () => {
         await subsStore.updateOneData(editType, configName);
       } else {
         await subsStore.fetchSubsData();
-        await useArtifactsStore().fetchArtifactsData();
       }
     }
 

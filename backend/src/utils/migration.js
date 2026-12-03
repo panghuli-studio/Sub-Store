@@ -2,7 +2,6 @@ import {
     SUBS_KEY,
     COLLECTIONS_KEY,
     SCHEMA_VERSION_KEY,
-    ARTIFACTS_KEY,
     RULES_KEY,
     FILES_KEY,
     TOKENS_KEY,
@@ -46,11 +45,6 @@ function doMigrationV2() {
         return collection;
     });
     $.write(newCollections, COLLECTIONS_KEY);
-
-    // 3. migrate artifacts
-    const artifacts = $.read(ARTIFACTS_KEY) || {};
-    const newArtifacts = Object.values(artifacts);
-    $.write(newArtifacts, ARTIFACTS_KEY);
 
     // 4. migrate rules
     const rules = $.read(RULES_KEY) || {};

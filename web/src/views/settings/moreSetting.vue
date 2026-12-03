@@ -73,6 +73,19 @@
         </div>
       </template>
     </section>
+    <section class="studio-settings-section">
+      <h3>{{ $t("studio.language") }}</h3>
+      <Label for="appearance-language">{{
+        $t("navBar.langSwitcher.cellTitle")
+      }}</Label
+      ><UiSelect
+        id="appearance-language"
+        v-model="draftLanguage"
+        :label="$t('navBar.langSwitcher.cellTitle')"
+        :options="languageOptions"
+        :disabled="saving"
+      />
+    </section>
     <div class="studio-settings-actions">
       <UiButton class="cancel-btn" :disabled="saving" @click="resetDraft">{{
         $t("myPage.btn.cancel")
@@ -101,8 +114,15 @@ import { useSettingsApi } from "@/api/settings";
 import { useAppNotifyStore } from "@/store/appNotify";
 import { initStores } from "@/utils/initApp";
 import { useThemes } from "@/hooks/useThemes";
+import { SUPPORTED_LOCALES } from "@/locales/languages";
 import { IMAGE_FIT_OPTIONS } from "@/utils/iconFit";
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const draftLanguage = ref(String(locale.value));
+const languageOptions = computed(() =>
+  Object.fromEntries(
+    SUPPORTED_LOCALES.map((item) => [item.key, t(item.labelKey)])
+  )
+);
 const settingsStore = useSettingsStore();
 const { showNotify } = useAppNotifyStore();
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -111,7 +131,7 @@ const theme = ref(clone(settingsStore.theme));
 const saving = ref(false);
 const fieldValue = (key: string) =>
   key === "listPageViewModeInWideScreenNarrowMode"
-    ? (appearanceSetting.value[key] ?? appearanceSetting.value.listPageViewMode)
+    ? appearanceSetting.value[key] ?? appearanceSetting.value.listPageViewMode
     : appearanceSetting.value[key];
 const { pickerList, pickerLightList, pickerDarkList } = useThemes();
 const themeOptions = (mode: string) =>
@@ -119,11 +139,12 @@ const themeOptions = (mode: string) =>
     (mode === "dark"
       ? pickerDarkList.value
       : mode === "light"
-        ? pickerLightList.value
-        : pickerList.value
-    ).map((item) => [item.value, item.text]),
+      ? pickerLightList.value
+      : pickerList.value
+    ).map((item) => [item.value, item.text])
   );
 const resetDraft = () => {
+  draftLanguage.value = String(locale.value);
   appearanceSetting.value = clone(settingsStore.appearanceSetting);
   theme.value = clone(settingsStore.theme);
 };
@@ -141,6 +162,8 @@ const saveDraft = async () => {
       });
       return;
     }
+    locale.value = draftLanguage.value;
+    localStorage.setItem("locale", draftLanguage.value);
     await settingsStore.fetchSettings();
     resetDraft();
     showNotify({ type: "success", title: t("myPage.notify.save.succeed") });
@@ -159,14 +182,14 @@ const checkbox = (key: string, label: string) => ({
 const select = (
   key: string,
   label: string,
-  options: Record<string, string>,
+  options: Record<string, string>
 ) => ({ key, label, type: "select", options });
 const groups = computed(() => {
   const modes = Object.fromEntries(
     ["expanded", "collapsed", "hidden"].map((key) => [
       key,
       t("moreSettingPage.editorDisplayMode." + key),
-    ]),
+    ])
   );
   const layouts = {
     "single-column": t("myPage.appearanceOptions.single"),
@@ -177,7 +200,6 @@ const groups = computed(() => {
       key: "cards",
       fields: [
         checkbox("isSimpleMode", "moreSettingPage.simple"),
-        checkbox("isSimpleReicon", "moreSettingPage.isSimpleReicon"),
         checkbox("isSimpleShowRemark", "moreSettingPage.isSimpleShowRemarks"),
         checkbox("isDefaultIcon", "moreSettingPage.isDefaultIcon"),
         checkbox("isShowIcon", "moreSettingPage.isShowIcon"),
@@ -186,22 +208,16 @@ const groups = computed(() => {
           "iconFit",
           "moreSettingPage.iconFit",
           Object.fromEntries(
-            IMAGE_FIT_OPTIONS.map((key) => [key, t("imageFit." + key)]),
-          ),
+            IMAGE_FIT_OPTIONS.map((key) => [key, t("imageFit." + key)])
+          )
         ),
-        checkbox("isLeftRight", "moreSettingPage.islr"),
-        checkbox("isSubItemMenuFold", "moreSettingPage.isSubItemMenuFold"),
         select("subProgressStyle", "moreSettingPage.subProgress.title", {
           hidden: t("moreSettingPage.subProgress.hidden"),
           background: t("moreSettingPage.subProgress.background"),
         }),
         checkbox(
-          "hidePublicLinkActionButton",
-          "moreSettingPage.hideOfficialSiteButton",
-        ),
-        checkbox(
           "displayPreviewInWebPage",
-          "moreSettingPage.displayPreviewInWebPage",
+          "moreSettingPage.displayPreviewInWebPage"
         ),
       ],
     },
@@ -216,7 +232,7 @@ const groups = computed(() => {
         select(
           "editorCommonDisplayMode",
           "moreSettingPage.editorCommon.title",
-          modes,
+          modes
         ),
         select(
           "actionButtonsDisplayMode",
@@ -225,13 +241,13 @@ const groups = computed(() => {
             ["responsive", "compact", "loose"].map((key) => [
               key,
               t("moreSettingPage.actionButtons." + key),
-            ]),
-          ),
+            ])
+          )
         ),
         select(
           "manualSubscriptionsDisplayMode",
           "moreSettingPage.manualSubscriptions.title",
-          { expanded: modes.expanded, collapsed: modes.collapsed },
+          { expanded: modes.expanded, collapsed: modes.collapsed }
         ),
       ],
     },
@@ -244,27 +260,22 @@ const groups = computed(() => {
           {
             top: t("moreSettingPage.createItemPosition.top"),
             bottom: t("moreSettingPage.createItemPosition.bottom"),
-          },
+          }
         ),
         checkbox(
           "showFloatingAddButton",
-          "moreSettingPage.showFloatingAddButton",
-        ),
-        checkbox(
-          "showFloatingRefreshButton",
-          "moreSettingPage.showFloatingRefreshButton",
+          "moreSettingPage.showFloatingAddButton"
         ),
         checkbox("istabBar2", "moreSettingPage.tabBar2"),
-        checkbox("istabBar", "moreSettingPage.tabBar"),
         select("listPageViewMode", "myPage.appearanceOptions.layout", layouts),
         select(
           "listPageViewModeInWideScreenNarrowMode",
           "myPage.appearanceOptions.narrowLayout",
-          layouts,
+          layouts
         ),
         checkbox(
           "useNarrowModeOnWideScreen",
-          "navBar.navigationMode.switchToNarrow",
+          "navBar.navigationMode.switchToNarrow"
         ),
       ],
     },

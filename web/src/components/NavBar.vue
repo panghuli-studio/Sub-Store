@@ -1,5 +1,5 @@
 <template>
-  <StudioToolbar v-if="['/subs','/files','/sync'].includes(route.path)"/>
+  <StudioToolbar v-if="['/subs','/files'].includes(route.path)"/>
   <template v-else-if="!route.meta.inlineSettings&&route.path!=='/my'&&!/^\/(edit|settings)\//.test(route.path)&&!['/aboutUs','/logs','/preview'].includes(route.path)">
   <!-- isPWA 时候顶部边距 -->
   <div v-if="isPWA" class="pwa_top_padding" />
@@ -260,7 +260,7 @@ const currentTitle = computed(() => {
 const currentTitleWhetherAsk = computed(() => {
   if (isLogsOverlayOpen.value || isListSearchActive.value) return "";
 
-  const ownAsk = ["sync"];
+  const ownAsk = [];
   const metaTitle = route.meta.title;
   return ownAsk.includes(metaTitle) ? "ask" : "";
 });
@@ -269,7 +269,7 @@ const showRefreshButton = computed(() => {
   return !isNeedBack.value && !appearanceSetting.value.showFloatingRefreshButton;
 });
 const showAddButton = computed(() => {
-  return ["/subs", "/sync", "/files"].includes(route.path)
+  return ["/subs", "/files"].includes(route.path)
     && !appearanceSetting.value.showFloatingAddButton;
 });
 const showSearchButton = computed(() => {
@@ -363,7 +363,6 @@ const add = (route: any) => {
   const addMethodMap = {
     "/subs": "addSub",
     "/files": "addFile",
-    "/sync": "addSync",
   };
   methodStore.invokeMethod(addMethodMap[routePath], {});
 };
@@ -459,7 +458,7 @@ const openLogsOverlay = () => {
 const refresh = async () => {
   if (["/preview"].includes(route.path)) {
     window.location.reload();
-  } else if (["/subs", "/sync", "/files"].includes(route.path)) {
+  } else if (["/subs", "/files"].includes(route.path)) {
     initStores(true, true, true);
   } else {
     await resetPwaCacheAndReload({ notify: showNotify, t: i18n_global });

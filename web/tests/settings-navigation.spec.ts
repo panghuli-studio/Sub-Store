@@ -15,7 +15,7 @@ for (const width of [375, 1280])
       await page.goto("/settings");
       await preparePageForReview(page, theme);
       if (width === 375) {
-        await expect(page.locator(".studio-setting-card")).toHaveCount(10);
+        await expect(page.locator(".studio-setting-card")).toHaveCount(4);
         await expect(page.locator(".studio-setting-card").first()).toHaveCSS(
           "height",
           "56px",
@@ -28,21 +28,21 @@ for (const width of [375, 1280])
         ).toHaveCSS("font-weight", "500");
         await page
           .locator(".studio-setting-card")
-          .filter({ hasText: "请求配置" })
+          .filter({ hasText: "高级设置" })
           .click();
       } else {
         await expect(page.locator("#settings-detail-title")).toHaveText(
-          "GitHub 配置",
+          "外观与语言",
         );
         await expect(page.locator(".studio-setting-card")).toHaveCount(0);
         await page
           .locator(".studio-settings-subnav")
-          .getByRole("link", { name: "请求配置", exact: true })
+          .getByRole("link", { name: "高级设置", exact: true })
           .click();
       }
-      await expect(page).toHaveURL(/\/settings\/requests$/);
+      await expect(page).toHaveURL(/\/settings\/advanced$/);
       await expect(page.locator(".studio-route-dialog")).toHaveCount(0);
-      const timeout = page.locator("#timeoutInput");
+      const timeout = page.locator("#defaultTimeoutInput");
       await timeout.fill("12345");
       await page.locator(".cancel-btn").click();
       await expect(timeout).toHaveValue("10000");
@@ -50,7 +50,7 @@ for (const width of [375, 1280])
       await timeout.fill("12345");
       await page.locator(".save-btn").click();
       await expect.poll(() => db.settings.defaultTimeout).toBe("12345");
-      await expect(page).toHaveURL(/\/settings\/requests$/);
+      await expect(page).toHaveURL(/\/settings\/advanced$/);
       await page.reload();
       await expect(timeout).toHaveValue("12345");
       await preparePageForReview(page, theme);
@@ -73,24 +73,24 @@ for (const width of [375, 1280])
           .getByRole("button")
           .click();
         await expect(page).toHaveURL(/\/settings$/);
-        await expect(page.locator(".studio-setting-card")).toHaveCount(10);
-        await expect(page.locator('[data-group="requests"]')).toBeFocused();
+        await expect(page.locator(".studio-setting-card")).toHaveCount(4);
+        await expect(page.locator('[data-group="advanced"]')).toBeFocused();
       } else {
         await page
           .locator(".studio-settings-subnav")
-          .getByRole("link", { name: "缓存配置", exact: true })
+          .getByRole("link", { name: "本地备份", exact: true })
           .click();
         await page.goBack();
         await expect(page.locator("#settings-detail-title")).toHaveText(
-          "请求配置",
+          "高级设置",
         );
         await page.goForward();
         await expect(page.locator("#settings-detail-title")).toHaveText(
-          "缓存配置",
+          "本地备份",
         );
         await page.reload();
         await expect(page.locator("#settings-detail-title")).toHaveText(
-          "缓存配置",
+          "本地备份",
         );
       }
       expect(errors).toEqual([]);
@@ -102,16 +102,16 @@ test("logs stay on the settings route and legacy links enter inline groups", asy
 }) => {
   await installBackend(page);
   await page.goto("/my?tab=cache");
-  await expect(page.locator("#settings-detail-title")).toHaveText("缓存配置");
+  await expect(page.locator("#settings-detail-title")).toHaveText("高级设置");
   await page.goto("/settings/more");
   await expect(page).toHaveURL(/\/settings\/appearance$/);
   await expect(page.locator(".studio-appearance-form")).toBeVisible();
   await page
     .locator(".studio-settings-subnav")
-    .getByRole("button", { name: "Sub-Store 日志", exact: true })
+    .getByRole("link", { name: "日志", exact: true })
     .click();
-  await expect(page.locator(".logs-overlay-panel")).toBeVisible();
-  await expect(page).toHaveURL(/\/settings\/appearance$/);
+  await expect(page.locator(".logs-page-wrapper")).toBeVisible();
+  await expect(page).toHaveURL(/\/settings\/logs$/);
 });
 
 test("appearance settings keep changes as a draft until save", async ({
@@ -143,14 +143,10 @@ for (const width of [375, 1280])
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
       for (const group of [
-        "github",
-        "requests",
-        "cache",
-        "frontend",
+        "advanced",
+        "logs",
         "appearance",
-        "backends",
         "backup",
-        "language",
         "about",
       ]) {
         await page.goto("/settings/" + group);
@@ -185,7 +181,7 @@ test("backend forms check real endpoints, save edits and cancel without changing
   await page.locator("#backend-url").fill("http://127.0.0.1:4402");
   await page.getByRole("button", { name: "检查连接", exact: true }).click();
   await expect(page.getByRole("status")).toBeVisible();
-  await page.locator(".save-btn").click();
+  await page.locator(".studio-backend-form .save-btn").click();
   await expect(
     page
       .locator(".studio-settings-backend")
@@ -197,7 +193,7 @@ test("backend forms check real endpoints, save edits and cancel without changing
     .getByRole("button", { name: "编辑配置", exact: true })
     .click();
   await page.locator("#backend-name").fill("discarded-name");
-  await page.locator(".cancel-btn").click();
+  await page.locator(".studio-backend-form .cancel-btn").click();
   await expect(
     page
       .locator(".studio-settings-backend")
@@ -209,7 +205,7 @@ test("backend forms check real endpoints, save edits and cancel without changing
     .getByRole("button", { name: "编辑配置", exact: true })
     .click();
   await page.locator("#backend-url").fill("http://localhost:4402");
-  await page.locator(".save-btn").click();
+  await page.locator(".studio-backend-form .save-btn").click();
   await expect
     .poll(() =>
       page.evaluate(

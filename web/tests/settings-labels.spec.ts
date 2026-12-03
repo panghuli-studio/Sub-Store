@@ -5,7 +5,7 @@ test('long translated settings labels remain readable without overflowing the si
   await installBackend(page);
   await page.addInitScript(() => localStorage.setItem('locale', 'en'));
   await page.goto('/settings');
-  const link = page.locator('.studio-settings-subnav').getByRole('link', { name: 'Backup and restore', exact: true });
+  const link = page.locator('.studio-settings-subnav').getByRole('link', { name: 'Local backup', exact: true });
   await expect(link).toBeVisible();
   const label = link.locator('span').last();
   await expect(label).toHaveCSS('text-overflow', 'ellipsis');
@@ -13,5 +13,5 @@ test('long translated settings labels remain readable without overflowing the si
   const sidebar = await page.locator('.studio-sidebar').boundingBox();
   expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(sidebar!.x + sidebar!.width);
   await link.hover();
-  await expect(page.locator('.v-popper__popper--shown').getByText('Backup and restore', { exact: true })).toBeVisible();
+  await expect(page.locator('.v-popper__popper--shown').getByText('Local backup', { exact: true })).toBeVisible();
 });

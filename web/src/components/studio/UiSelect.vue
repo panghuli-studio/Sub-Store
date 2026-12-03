@@ -3,7 +3,7 @@
     :model-value="modelValue"
     :disabled="disabled"
     @update:model-value="$emit('update:modelValue', $event)"
-    ><SelectTrigger class="studio-select" :aria-label="label"
+    ><SelectTrigger :id="id" class="studio-select" :aria-label="label"
       ><SelectValue /><font-awesome-icon
         icon="fa-solid fa-chevron-down"
         aria-hidden="true" /></SelectTrigger
@@ -37,6 +37,7 @@ import {
   SelectItemText,
 } from "reka-ui";
 defineProps<{
+  id?: string;
   modelValue?: string;
   options: Record<string, string>;
   label: string;

@@ -78,17 +78,17 @@ test("file actions stay visible and duplicate uses the original API", async ({
   await download;
 });
 
-test("settings preserve all ten categories and save the original payload", async ({
+test("settings expose four categories and preserve retained payloads", async ({
   page,
 }, info) => {
   const { requests } = await installBackend(page);
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto("/my");
-  await expect(page.locator(".studio-setting-card")).toHaveCount(10);
-  await page.getByRole("button", { name: /请求配置/ }).click();
+  await expect(page.locator(".studio-setting-card")).toHaveCount(4);
+  await page.getByRole("button", { name: /高级设置/ }).click();
   const popup = page.locator(".studio-settings-detail");
   await popup
-    .locator('#timeoutInput')
+    .locator('#defaultTimeoutInput')
     .fill("12345");
   await preparePageForReview(page, 'dark');
   await page.screenshot({
@@ -129,26 +129,6 @@ test("appearance preferences still affect the redesigned cards", async ({
       ),
     )
     .toBe("#f5f3ee");
-});
-
-test("sync switch in management still saves the original artifact", async ({
-  page,
-}) => {
-  const { requests } = await installBackend(page);
-  await page.goto("/sync");
-  await page.locator(".studio-card").first().waitFor();
-  await page
-    .getByRole("button", { name: "筛选与批量管理", exact: true })
-    .click();
-  await page.locator(".studio-management .nut-switch").click();
-  await expect
-    .poll(
-      () =>
-        requests.find(
-          (r) => r.method === "PATCH" && r.path === "/api/artifact/phone",
-        )?.payload.sync,
-    )
-    .toBe(true);
 });
 
 test("wide screen narrow navigation remains available", async ({ page }) => {

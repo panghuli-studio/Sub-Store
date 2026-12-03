@@ -5,7 +5,7 @@ import {
     updateByName,
 } from '@/utils/database';
 import { getCreateItemPosition } from '@/utils/create-item-position';
-import { COLLECTIONS_KEY, ARTIFACTS_KEY, FILES_KEY } from '@/constants';
+import { COLLECTIONS_KEY, FILES_KEY } from '@/constants';
 import { rejectUnsupportedDeleteMode } from '@/restful/delete-mode';
 import { failed, success } from '@/restful/response';
 import $ from '@/core/app';
@@ -87,16 +87,6 @@ function updateCollection(req, res) {
         $.info(`正在更新组合订阅：${name}...`);
 
         if (name !== newCol.name) {
-            // update all artifacts referring this collection
-            const allArtifacts = $.read(ARTIFACTS_KEY) || [];
-            for (const artifact of allArtifacts) {
-                if (
-                    artifact.type === 'collection' &&
-                    artifact.source === oldCol.name
-                ) {
-                    artifact.source = newCol.name;
-                }
-            }
             // update all files referring this collection
             const allFiles = $.read(FILES_KEY) || [];
             for (const file of allFiles) {
@@ -107,7 +97,6 @@ function updateCollection(req, res) {
                     file.sourceName = newCol.name;
                 }
             }
-            $.write(allArtifacts, ARTIFACTS_KEY);
             $.write(allFiles, FILES_KEY);
         }
 

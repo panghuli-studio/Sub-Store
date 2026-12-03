@@ -4,7 +4,6 @@ export default {
     singleSub: "Single",
     collectionSub: "Collection",
     file: "File",
-    syncConfig: "Sync Configuration",
     share: "Share",
     unknownType: "Unknown Type",
     unknownSource: "Unknown Source",
@@ -78,12 +77,10 @@ export default {
     pagesTitle: {
       sub: "Subscription",
       file: "File",
-      sync: "Sync",
       my: "My Profile",
       editScript: "Script Edit",
       subEditor: "Subscription Editor",
       fileEditor: "File Editor",
-      syncEditor: "Sync Editor",
       preview: 'Preview',
       logs: "Backend Logs",
       themeSetting: "Theme Setting",
@@ -92,11 +89,6 @@ export default {
       aboutUs: "About Sub-Store",
       notFound: "404 Not Found",
       askWhat: {
-        sync: {
-          title: "What is Sync?",
-          content:
-            "Upload your subscriptions/files to a private Gist, which can be accessed at any time on devices that do not run the Sub-Store (e.g. routers, etc.).",
-        },
         subEditor: {
           title: "Download no subscription?",
           content: "Try replacing UA· Download. The default isQuanX UA",
@@ -110,7 +102,6 @@ export default {
   },
   tabBar: {
     sub: "Subs...",
-    sync: "Sync",
     my: "Profile",
     file: "File",
   },
@@ -244,7 +235,7 @@ export default {
       },
     },
     copyNotify: {
-      succeed: "Link copied successfully\nUse sync to avoid exposing the path",
+      succeed: "Link copied successfully",
       failed: "Failed to copy subscription link!\n{e}",
     },
     copyConfigNotify: {
@@ -300,7 +291,6 @@ export default {
         content: "Content",
         common: "Common",
         actions: "Actions",
-        sync: "Sync",
         expiration: "Expiration",
         display: "Display",
         quota: "Quota",
@@ -818,17 +808,10 @@ export default {
     },
   },
   myPage: {
-    backupForm: {"mode": "Storage mode", "githubNotice": "Configure a GitHub token to use Gist sync."},
     backendForm: {"switch": "Switch", "add": "Add backend", "name": "Backend name", "url": "Backend URL", "check": "Check connection", "deleteConfirm": "Delete backend {name}?"},
     appearanceGroups: {"theme": "Theme", "cards": "Cards and icons", "editor": "Editor", "navigation": "Lists and navigation"},
     appearanceOptions: {"single": "Single column", "dual": "Two columns", "layout": "List layout", "narrowLayout": "List layout with narrow navigation"},
     settingLabels: {
-      "githubUser": "GitHub username",
-      "gistToken": "GitHub token",
-      "gistAgeSecretKey": "age backup decryption key",
-      "githubApiUrl": "GitHub API URL",
-      "githubApiTimeout": "GitHub API timeout (ms)",
-      "artifactSyncBatchSize": "Sync upload batch size",
       "githubProxy": "GitHub proxy",
       "githubProxyRegex": "Proxy URL pattern",
       "defaultProxy": "Default proxy / policy",
@@ -837,7 +820,7 @@ export default {
       "defaultTimeout": "Default request timeout (ms)",
       "backendRequestConcurrency": "Backend request concurrency",
       "backendRequestConcurrencyWaitTime": "Backend concurrency delay (ms)",
-      "cacheThreshold": "Cache threshold (KB)",
+      "cacheThreshold": "Maximum cached resource size (KB)",
       "resourceCacheTtl": "Resource cache (seconds)",
       "headersCacheTtl": "Header cache (seconds)",
       "scriptCacheTtl": "Script cache (seconds)",
@@ -848,17 +831,7 @@ export default {
       "apiRequestTimeout": "Frontend request timeout (ms)"
 },
     placeholder: {
-      name: "Gist Sync not set",
-      des: "Configure GitHub Token to enable sync",
-      uploadTime: "Last upload time",
-      haveNotDownload: "Not download yet",
-      githubUser: "Please input GitHub username",
-      gistToken: "Please input GitHub Token",
-      gistAgeSecretKey: "Enter Gist backup age decryption secret key",
       githubProxy: "Please input GitHub Proxy",
-      githubApiUrl: "GitHub API URL (default: https://api.github.com)",
-      githubApiTimeout: "GitHub API Request Timeout (in ms, default: 10000)",
-      artifactSyncBatchSize: "Sync upload batch size (default: 10)",
       githubProxyRegex: "Please input GitHub proxy match regex",
       defaultUserAgent: "Please input Default User-Agent",
       defaultFlowUserAgent: "Please input Default Flow User-Agent",
@@ -876,7 +849,6 @@ export default {
       apiCheckTimeout: 'API Check Timeout, default: 3000(ms)',
       apiRequestTimeout: 'Front-End Request Timeout, default: 50000(ms)',
       noGithubUser: "Not set GitHub username",
-      noGistToken: "Not set GitHub Token",
       noGithubProxy: "Not set GitHub Proxy",
       noGithubProxyRegex: "Not set GitHub proxy match regex",
       noDefaultUserAgent: "Not set default user-agent",
@@ -916,26 +888,8 @@ export default {
     requestConfig: "Request Configuration",
     cacheConfig: "Cache Configuration",
     frontEndConfig: "Front-End Configuration",
-    githubConfig: 'GitHub Configuration',
-    downloadTokenStrategy: {
-      label: "Token handling when downloading",
-      ask: "Always ask (default)",
-      overwrite: "Overwrite Token",
-      keep: "Keep current Token",
-      dialog: {
-        title: "Please choose",
-        content: "To keep the GitHub Token currently configured on this device, choose Keep (backend version must be >= 2.19.83).",
-        doNotAskAgain: "Don't ask again (GitHub settings)",
-        overwrite: "Overwrite (Token may need to be configured again)",
-        keep: "Keep current Token and overwrite other data",
-      },
-    },
     logsTitle: 'Backend Logs',
     storage: {
-      gist: {
-        label: "Gist",
-        info: 'Sync file/subscription(s) to Gist in "Sync Page"',
-      },
       manual: {
         label: "Manual",
         info: "",
@@ -944,7 +898,26 @@ export default {
         restore: "Restore",
       },
     },
-  },
+    settingHelp: {
+      "defaultProxy": "Default proxy or policy for backend downloads; individual resources can override it.",
+      "defaultUserAgent": "User-Agent for subscription downloads. Leave empty for the default.",
+      "defaultFlowUserAgent": "User-Agent for subscription usage requests.",
+      "defaultTimeout": "Backend download timeout. Default: 8000 ms.",
+      "backendRequestConcurrency": "Concurrent backend downloads and usage requests. Default: 10.",
+      "backendRequestConcurrencyWaitTime": "Delay after obtaining a backend request slot. Default: 0 ms.",
+      "githubProxy": "Download acceleration for GitHub icons and matching resource URLs.",
+      "githubProxyRegex": "Matching resource URLs are prefixed with the acceleration URL.",
+      "cacheThreshold": "Resources larger than this are not cached. Default: 1024 KB.",
+      "resourceCacheTtl": "Downloaded resource cache lifetime. Default: 3600 seconds.",
+      "headersCacheTtl": "Response header cache lifetime for subscription usage. Default: 60 seconds.",
+      "scriptCacheTtl": "Script resource cache lifetime. Default: 172800 seconds.",
+      "concurrency": "Concurrent managed requests in this browser. Default: 3.",
+      "concurrencyWaitTime": "Delay after obtaining a browser request slot. Default: 0 ms.",
+      "apiCheckTimeout": "Backend connection check timeout. Default: 3000 ms.",
+      "apiRequestTimeout": "Browser API request timeout. Default: 50000 ms. Reload to apply.",
+      "logsMaxCount": "Maximum stored backend log entries. Set to 0 to disable."
+    }
+},
   logsPage: {
     placeholder: {
       keyword: "Keyword search",
@@ -966,7 +939,7 @@ export default {
     confirmClear: "Clear persisted backend logs?",
     empty: "No logs",
     disabled: {
-      desc: 'Logs are off by default. Set "My Profile" - "Cache Configuration" - "Max stored logs" to enable them. This frequently reads and writes persistent cache and may affect performance.\n\nYou can also access the logs popup anytime from the top right corner of the navigation bar.',
+      desc: "Logs are off by default. Set the maximum stored entries above 0 in Settings → Logs. Persisted logs use storage and incur reads and writes.",
       alternatives: {
         title: "How to view logs in different setups",
         proxyApp: "Proxy app: view the script logs in the proxy app",
@@ -1048,120 +1021,6 @@ export default {
   codePage: {
     title: "Editor",
     des: "Auto save when exit",
-  },
-  syncPage: {
-    title: "Sync Artifacts",
-    globalCronTip: "Global Cron: {cron}",
-    globalCronUnsetTip: "Global Cron: Not set",
-    syncSwitcher: "Enable Sync",
-    syncAllSucceed: "Sync succeed",
-    emptySub: {
-      title: "You haven't add any synced artifacts",
-      desc: "You can access the artifact anywhere via Gist",
-      btn: "Add an artifact",
-    },
-    detail: {
-      firstLine: "Type: {type}, Source: {name}",
-      secondLine: "Last run: {time}",
-      notSync: "Not run yet",
-    },
-    deleteArt: {
-      title: "Delete Sync Configuration",
-      desc: "Are you sure to delete sync configuration {displayName}? \nDeleted cannot be restored!\n\n⚠️ If the current item has been uploaded before, an attempt will be made to delete gist files with the original filename and the encoded filename.",
-      succeedNotify: "Successfully deleted!",
-      remotePlaceholderNotice: "The remote configuration file was deleted, and a placeholder file was kept to prevent the Gist from becoming empty.",
-      remoteDeleteFailedNotice: "The sync configuration was deleted, but deleting the remote configuration file failed. Check logs for details.",
-      btn: {
-        confirm: "Delete",
-        cancel: "Cancel",
-      },
-    },
-    copyNotify: {
-      succeed: "Copy Gist link successfully",
-      failed: "Failed to copy Gist link\n{e}",
-    },
-    addArtForm: {
-      title: "Add Synced Artifact",
-      cancel: "Cancel",
-      confirm: "Add",
-      name: {
-        label: "Name",
-        placeholder: "Name",
-        isRequired: "Name is required",
-        isExist: "Name is already taken",
-        isValid:
-          "Name should only include letters, numbers, underscores, and dashes",
-      },
-      displayName: {
-        label: "Display Name",
-        placeholder: "Display name",
-      },
-      source: {
-        label: "Source",
-        isRequired: "Source is required",
-        placeholder: "Please select a source",
-      },
-      upload: {
-        label: "Upload Artifact",
-        tips: {
-          title: "Upload Artifact",
-          content:
-            "Requires backend >= 2.23.16.\n\nWhen enabled, scheduled sync uploads the generated artifact to the current sync storage, such as Gist.\n\nWhen disabled, scheduled sync only runs artifact generation and updates the last run time. It does not upload or create a new Gist URL. Use this to refresh caches, or to run custom upload/backup logic in subscriptions/files, such as uploading to another Gist or backing up/restoring via WebDAV.\n\nReferences:\nhttps://telegram.me/zhetengsha/1428\nhttps://telegram.me/zhetengsha/5261",
-        },
-      },
-      cron: {
-        label: "Custom Cron",
-        placeholder: "See the ℹ️ info on the left",
-        tips: {
-          title: "Custom Cron",
-          content:
-            "Requires backend >= 2.23.18.\n\nExample: 55 23 * * *\n\nNode environment: when set, this sync configuration runs independently on this cron and no longer follows the global cron. Leave it empty to keep following the global cron.\n\nNon-Node environments: the built-in custom cron does not run. Use any scheduled request method to trigger sync yourself, for example schedule Shortcuts to request GET https://sub.store/api/sync/artifact/name. To keep it independent, turn off this item's sync switch and rely only on that request.",
-        },
-      },
-      includeUnsupportedProxy: {
-        label: "Includes unsupported protocols",
-        tips: {
-          title:
-            "Includes unsupported protocols",
-          content: "https://github.com/sub-store-org/Sub-Store/wiki/%E9%93%BE%E6%8E%A5%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E",
-        },
-      },
-      prettyYaml: {
-        label: "More readable YAML",
-      },
-      platform: {
-        label: "Target Platform",
-        isRequired: "Target platform is required",
-      },
-      pop: {
-        errorTitle: "Failed to save artifact",
-        errorBtn: "Modify",
-      },
-      succeedNotify: "Added artifact successfully!",
-      submitLoading: "Saving...",
-    },
-    editArtForm: {
-      title: "Edit Synced Artifacts",
-      succeedNotify: "Edited artifact successfully!",
-    },
-    selectSource: {
-      title: "Select Source",
-    },
-    preview: {
-      title: "Sub-Store Gist",
-      content:
-        "⚠️ The status of the latest check: {status}.\nYou can update the configuration to trigger a new check.",
-      url: "The current gist is the last one that was checked successfully.",
-      noUrl:
-        "Once you have successfully checked and uploaded the synchronized configuration, you can view the gist.",
-      cancel: "Cancel",
-      confirm: "View Gist",
-    },
-    download: {
-      content:
-        "⚠️ This feature will only add files to the sync configuration that are not already in the sync configuration.\nYou need to manually set the source.",
-      confirm: "Restore From Gist",
-    },
   },
   // 图标仓库页
   iconCollectionPage: {
@@ -1258,12 +1117,6 @@ export default {
     },
   },
   moreSettingPage: {
-    gistUpload: {
-      title: 'Gist Upload',
-      base64: 'Base64 Encoded',
-      plaintext: 'Plaintext(w/o GitHub Token)',
-      age: 'age Encrypted',
-    },
     subProgress: {
       title: "Subscription Progress Style",
       hidden: "Hidden",
@@ -1331,7 +1184,6 @@ export default {
     },
     showFloatingAddButton: "Show floating add button",
     displayPreviewInWebPage: 'Display preview in web page',
-    tabBar: 'Hide "Sync" Page',
     tabBar2: 'Hide "File" Page',
     auto2: "MoreSetting Key",
     hostapi: "Custom Backend API",
@@ -1366,7 +1218,7 @@ export default {
       tips: {
         title: "age Output Encryption",
         content:
-          "Backend >= 2.24.1\nProxy app runtimes may lack required APIs; complete testing has not been done yet.\nThe key configured in a share or sync artifact takes priority.\nBecause encrypted output is inconvenient to inspect after this is set, it is recommended to configure it only in shares or sync artifacts.\nClick the button on the right to generate keys.",
+          "Backend >= 2.24.1. Some proxy app runtimes may lack the required APIs. This encrypts the final output. Use the key helper on the right and keep the secret key secure.",
       },
     },
     secretKey: {
@@ -1394,7 +1246,7 @@ export default {
       tips:
         "Only native age X25519 and MLKEM768-X25519 keys are supported. The generated age decryption secret key is shown only in this dialog; save it securely. The age encryption public key can be written to the config field to encrypt final output.",
       secretTips:
-        "Only native age X25519 and MLKEM768-X25519 keys are supported. The generated age decryption secret key is shown only in this dialog; save it securely. Gist age encryption derives the public key from this secret key on the backend.",
+        "Only native age X25519 and MLKEM768-X25519 keys are supported. The generated secret key is shown only in this window; store it securely.",
     },
   },
   magicPath: {
@@ -1426,5 +1278,12 @@ export default {
       unknown: "An unknown error occurred",
       portRequired: "Host format must include port number"
     }
-  },
+  },includeUnsupportedProxy:{
+        label: "Includes unsupported protocols",
+        tips: {
+          title:
+            "Includes unsupported protocols",
+          content: "https://github.com/sub-store-org/Sub-Store/wiki/%E9%93%BE%E6%8E%A5%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E",
+        },
+      }
 };

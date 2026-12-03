@@ -39,7 +39,7 @@ test.describe("isolated real backend", () => {
     await page.goto('/settings/requests');
     const settingsPopup = page.locator(".studio-settings-detail");
     await settingsPopup
-      .locator('#timeoutInput')
+      .locator('#defaultTimeoutInput')
       .fill("12345");
     const patched = page.waitForResponse(
       (r) =>

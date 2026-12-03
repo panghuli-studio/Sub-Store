@@ -19,15 +19,10 @@ export async function installBackend(page: Page, theme = "dark") {
   });
   const defaults = {
     settings: {
-      syncPlatform: "gist",
-      githubUser: "",
-      gistToken: "",
       defaultTimeout: "10000",
       backendRequestConcurrency: "10",
       backendRequestConcurrencyWaitTime: "0",
       logsMaxCount: "100",
-      gistUpload: "base64",
-      gistDownloadTokenStrategy: "ask",
       theme: { auto: false, name: theme, dark: "dark", light: "light" },
       appearanceSetting: {
         isSimpleMode: false,
@@ -84,17 +79,6 @@ export async function installBackend(page: Page, theme = "dark") {
         ...file("import-urls", "file"),
         uiCategory: "other",
         tag: ["普通文件"],
-      },
-    ],
-    artifacts: [
-      {
-        name: "phone",
-        displayName: "手机配置",
-        type: "file",
-        source: "Stash configuration",
-        platform: "Stash",
-        sync: false,
-        tag: [],
       },
     ],
     tokens: [
@@ -186,8 +170,6 @@ export async function installBackend(page: Page, theme = "dark") {
         file: "files",
         wholeFiles: "files",
         wholeFile: "files",
-        artifacts: "artifacts",
-        artifact: "artifacts",
         tokens: "tokens",
         token: "tokens",
       };

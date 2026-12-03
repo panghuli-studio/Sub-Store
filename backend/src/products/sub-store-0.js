@@ -16,7 +16,6 @@ import express from '@/vendor/express';
 import $ from '@/core/app';
 import registerCollectionRoutes from '@/restful/collections';
 import registerSubscriptionRoutes from '@/restful/subscriptions';
-import registerArtifactRoutes from '@/restful/artifacts';
 import registerSettingRoutes from '@/restful/settings';
 import registerMiscRoutes from '@/restful/miscs';
 import registerSortRoutes from '@/restful/sort';
@@ -38,7 +37,6 @@ function serve() {
     registerTokenRoutes($app);
     registerFileRoutes($app);
     registerModuleRoutes($app);
-    registerArtifactRoutes($app);
     registerSettingRoutes($app);
     registerSortRoutes($app);
     registerMiscRoutes($app);

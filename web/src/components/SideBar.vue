@@ -21,19 +21,10 @@
           <span class="label" v-show="isExpanded">{{ $t('tabBar.file') }}</span>
         </div>
 
-        <div 
-          v-show="!shouldHideSyncTab"
-          class="menu-item" 
-          :class="{ active: activeTab === 2 }" 
-          @click="router.push('/sync')"
-        >
-          <nut-icon v-tooltip="{content: $t('studio.close')}" name="refresh2" size="22px" />
-          <span class="label" v-show="isExpanded">{{ $t('tabBar.sync') }}</span>
-        </div>
 
         <div
           class="menu-item"
-          :class="{ active: activeTab === 3 }"
+          :class="{ active: activeTab === 2 }"
           @click="router.push('/my')"
         >
           <div class="icon-container">
@@ -59,7 +50,7 @@ import { useWindowSize } from '@vueuse/core';
 
 const route = useRoute();
 const router = useRouter();
-const routeList = ['/subs', '/files', '/sync', '/my'];
+const routeList = ['/subs', '/files', '/my'];
 const activeTab = ref(routeList.indexOf(route.path));
 
 watch(
@@ -69,8 +60,7 @@ watch(
     if (matchedIndex === -1) {
       if (newPath.includes('/files')) matchedIndex = 1;
       else if (newPath.includes('/subs')) matchedIndex = 0;
-      else if (newPath.includes('/sync')) matchedIndex = 2;
-      else if (newPath.includes('/my')) matchedIndex = 3;
+      else if (newPath.includes('/my')) matchedIndex = 2;
     }
     if (matchedIndex !== -1) {
       activeTab.value = matchedIndex;
@@ -102,17 +92,6 @@ const shouldHideFilesTab = computed(() => {
   }
 
   return !!appearanceSetting.value.istabBar2;
-});
-const shouldHideSyncTab = computed(() => {
-  if (hasCachedAppearanceNavigationSetting.value) {
-    return !!appearanceSetting.value.istabBar;
-  }
-
-  if (!hasFetchedSettings.value) {
-    return false;
-  }
-
-  return !!appearanceSetting.value.istabBar;
 });
 
 </script>

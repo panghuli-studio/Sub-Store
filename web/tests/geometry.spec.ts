@@ -4,7 +4,7 @@ for (const width of [375, 1280])
   test(`approved compact geometry ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await installBackend(page);
-    for (const path of ['/subs', '/files', '/sync']) {
+    for (const path of ['/subs', '/files']) {
       await page.goto(path);
       const cards = page.locator('.studio-card');
       await expect(cards.first()).toBeVisible();

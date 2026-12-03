@@ -30,21 +30,7 @@
           class="studio-settings-subnav"
         >
           <template v-for="group in settingsGroups" :key="group.key">
-            <UiButton
-              v-if="group.key === 'logs'"
-              class="studio-nav-link"
-              :aria-label="t('studio.' + group.label)"
-              v-tooltip="{ content: t('studio.' + group.label) }"
-              @click="logs.open()"
-            >
-              <span class="studio-settings-nav-icon"
-                ><font-awesome-icon
-                  :icon="'fa-solid fa-' + group.icon"
-                  aria-hidden="true" /></span
-              ><span>{{ t("studio." + group.label) }}</span>
-            </UiButton>
             <router-link
-              v-else
               :to="'/settings/' + group.key"
               class="studio-nav-link"
               :class="{ active: activeGroup === group.key }"
@@ -62,6 +48,7 @@
         </div>
       </template>
     </nav>
+    <router-link class="studio-nav-link" to="/settings/about">{{ t("studio.about") }}</router-link>
     <small class="studio-version"
       >{{ t("studio.version") }} {{ version }}</small
     >
@@ -88,7 +75,6 @@ import {
   settingsGroups,
   normalizeSettingsGroup,
 } from "@/utils/settingsNavigation";
-import { useLogsOverlayStore } from "@/store/logsOverlay";
 import { version } from "../../../package.json";
 import { useWideScreenNarrowMode } from "@/hooks/useWideScreenNarrowMode";
 import { computed } from "vue";
@@ -99,10 +85,9 @@ const { isWideScreenNarrowModeActive } = useWideScreenNarrowMode();
 const route = useRoute();
 const { t } = useI18n();
 const settings = useSettingsStore();
-const logs = useLogsOverlayStore();
 const activeGroup = computed(
   () =>
-    normalizeSettingsGroup(route.params.group || route.query.tab) || "github",
+    normalizeSettingsGroup(route.params.group || route.query.tab) || "appearance",
 );
 const isActive = (path: string) =>
   path === "/settings" ? !!route.meta.inlineSettings : route.path === path;
@@ -114,12 +99,6 @@ const navigation = computed(() =>
       label: "tabBar.file",
       icon: "layer-group",
       hidden: settings.appearanceSetting.istabBar2,
-    },
-    {
-      path: "/sync",
-      label: "tabBar.sync",
-      icon: "arrows-rotate",
-      hidden: settings.appearanceSetting.istabBar,
     },
     { path: "/settings", label: "studio.settings", icon: "gear" },
   ].filter((item) => !item.hidden),

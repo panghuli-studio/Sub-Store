@@ -15,12 +15,6 @@
         icon="category"
       />
 
-      <nut-tabbar-item
-        v-show="!shouldHideSyncTab"
-        class="tabbar-item"
-        to="/sync"
-        icon="refresh2"
-      />
       <nut-tabbar-item class="tabbar-item" to="/my" icon="setting" :dot="env.hasNewVersion"/>
     </nut-tabbar>
   </div>
@@ -35,7 +29,7 @@
   import { onBeforeRouteUpdate, useRoute } from 'vue-router';
 
   const route = useRoute();
-  const routeList = ['/subs', '/files', '/sync', '/my'];
+  const routeList = ['/subs', '/files', '/my'];
   const activeTab = ref(routeList.indexOf(route.path));
   const { isWideScreenNarrowModeActive } = useWideScreenNarrowMode();
 
@@ -54,17 +48,6 @@
     }
 
     return !!appearanceSetting.value.istabBar2;
-  });
-  const shouldHideSyncTab = computed(() => {
-    if (hasCachedAppearanceNavigationSetting.value) {
-      return !!appearanceSetting.value.istabBar;
-    }
-
-    if (!hasFetchedSettings.value) {
-      return false;
-    }
-
-    return !!appearanceSetting.value.istabBar;
   });
 
   const {

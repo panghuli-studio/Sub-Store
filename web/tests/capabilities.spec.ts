@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { installBackend } from "./fixtures";
+import { preparePageForReview } from "./pageReady";
 
 for (const simple of [false, true]) {
   test(`compact subscription cards omit type and summary rows (simple=${simple})`, async ({ page }) => {
@@ -13,17 +14,6 @@ for (const simple of [false, true]) {
     await expect(page.locator('.studio-card').first()).not.toContainText(db.subs[0].remark);
     await page.getByRole('button', { name: 'JMS · 示例订阅', exact: true }).click();
     await expect(page.locator('.studio-route-dialog')).toBeVisible();
-  });
-  test(`compact sync cards expose the real switch without a description row (simple=${simple})`, async ({ page }) => {
-    const { db } = await installBackend(page);
-    db.settings.appearanceSetting.isSimpleMode = simple;
-    db.settings.appearanceSetting.isSimpleShowRemark = true;
-    db.artifacts[0].remark = 'A sync remark';
-    await page.goto('/sync');
-    const card = page.locator('.studio-card').first();
-    await expect(card.getByRole('checkbox')).not.toBeChecked();
-    await expect(card.locator('.studio-card-type, .studio-card-detail, .studio-card-footer')).toHaveCount(0);
-    await expect(card).not.toContainText(db.artifacts[0].remark);
   });
 }
 
@@ -50,24 +40,10 @@ test("saved collapsed sections can be restored without opening management", asyn
 test("language preference remains reachable from settings", async ({ page }) => {
   await installBackend(page);
   await page.goto('/settings/language');
-  await page.locator('.studio-settings-inline').getByRole('combobox').click();
+  await page.locator('#appearance-language').click();
   await page.getByRole('option', { name: 'English', exact: true }).click();
   await page.locator('.studio-settings-inline .save-btn').click();
-  await expect(page.locator('#settings-detail-title')).toContainText('Language');
-});
-
-test("sync management keeps the upstream platform and empty-list guards", async ({ page }) => {
-  const { db } = await installBackend(page);
-  db.settings.syncPlatform = "gitlab";
-  db.artifacts[0].sync = false;
-  await page.goto("/sync");
-  await page.getByRole("button", { name: "筛选与批量管理", exact: true }).click();
-  const bulk = page.locator(".studio-management-bulk");
-  await expect(bulk.getByRole("button", { name: "下载", exact: true })).toHaveCount(0);
-  db.artifacts = [];
-  await page.reload();
-  await page.getByRole("button", { name: "筛选与批量管理", exact: true }).click();
-  await expect(bulk.getByRole("button", { name: "上传", exact: true })).toHaveCount(0);
+  await expect(page.locator('#settings-detail-title')).toContainText('Appearance and language');
 });
 
 test("mobile search can expose both a source filter and collapsed state", async ({ page }) => {
@@ -81,6 +57,7 @@ test("mobile search can expose both a source filter and collapsed state", async 
   const expand = page.getByRole("button", { name: "展开全部分组", exact: true });
   await expect(expand).toBeVisible();
   await expect(page.getByRole("button", { name: "清除筛选：远程订阅", exact: true })).toBeVisible();
+  await preparePageForReview(page, "dark");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expand.click();
   await expect(page.locator(".studio-card")).toHaveCount(1);

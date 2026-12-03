@@ -64,14 +64,11 @@ const height = computed(() => {
 const backgroundPages = {
   subs: defineAsyncComponent(() => import("@/views/Sub.vue")),
   files: defineAsyncComponent(() => import("@/views/File.vue")),
-  sync: defineAsyncComponent(() => import("@/views/Sync.vue")),
   settings: defineAsyncComponent(() => import("@/views/My.vue")),
 };
 const backgroundKey = computed(() =>
   route.path.startsWith("/edit/files")
     ? "files"
-    : route.path.startsWith("/edit/sync")
-      ? "sync"
       : route.path.startsWith("/edit/")
         ? "subs"
         : "settings",
@@ -94,8 +91,6 @@ function closeDetail() {
   router.push(
     route.path.startsWith("/edit/files")
       ? "/files"
-      : route.path.startsWith("/edit/sync")
-        ? "/sync"
         : route.path.startsWith("/edit/")
           ? "/subs"
           : "/my",

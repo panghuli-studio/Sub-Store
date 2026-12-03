@@ -121,7 +121,7 @@ export function useSubsApi() {
     },
     sortSub: (
       type: string,
-      data: Sub | Collection | Artifacts
+      data: Sub | Collection
     ): AxiosPromise<MyAxiosRes> => {
       return request({
         url: `/api/${type}`,
