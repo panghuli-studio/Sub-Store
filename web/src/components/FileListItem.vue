@@ -2,66 +2,17 @@
   <ListCard
     variant="file"
     :title="displayName"
-    :type-label="categoryLabel"
-    :footer-label="categoryLabel"
+    :title-disabled="props.disabled"
     :icon="cardIcon"
     :icon-fit="iconFit"
     :icon-gray="!isIconColor"
-    :symbol-tone="getFileCategory(props.file) === 'nodes' ? 'blue' : undefined"
-    placeholder-icon="file-lines"
-    :placeholder-label="t('studio.preview')"
-    compact-actions
+    :symbol-tone="getFileCategory(props.file) === 'nodes' ? 'blue' : getFileCategory(props.file) === 'config' ? 'group' : undefined"
+    :placeholder-icon="getFileCategory(props.file) === 'nodes' ? 'share-nodes' : getFileCategory(props.file) === 'config' ? 'code' : 'file-lines'"
+    :placeholder-label="categoryLabel"
     @open="previewFile"
     @symbol="previewFile"
   >
-    <template #detail>
-      <p
-        v-if="
-          !appearanceSetting.isSimpleMode ||
-          appearanceSetting.isSimpleShowRemark
-        "
-        class="studio-card-detail"
-      >
-        {{ remarkText }}
-      </p>
-    </template>
-    <template #actions>
-      <UiIconButton
-        :label="t('studio.copy')"
-        icon="clone"
-        :disabled="props.disabled"
-        @activate="onClickCopyLink"
-      /><UiIconButton
-        :label="t('studio.edit')"
-        icon="pen-nib"
-        :disabled="props.disabled"
-        @activate="onClickEdit"
-      />
-    </template>
-    <template #extra>
-      <UiIconButton
-        :label="t('studio.preview')"
-        icon="eye"
-        :disabled="props.disabled"
-        @activate="previewFile"
-      /><UiIconButton
-        :label="t('studio.duplicate')"
-        icon="paste"
-        :disabled="props.disabled"
-        @activate="onClickCopyConfig"
-      /><UiIconButton
-        :label="t('studio.export')"
-        icon="file-export"
-        :disabled="props.disabled"
-        @activate="onClickExportFile(name)"
-      /><UiIconButton
-        :label="t('studio.delete')"
-        icon="trash-can"
-        :disabled="props.disabled"
-        danger
-        @activate="onClickDelete"
-      />
-    </template>
+    <template #actions><CardActions :actions="cardActions" :disabled="props.disabled" /></template>
   </ListCard>
 
   <FilePreview
@@ -92,6 +43,8 @@ import { resolveImageFit } from "@/utils/iconFit";
 import { openDeleteDialog } from "@/utils/deleteDialog";
 import FilePreview from "@/views/FilePreview.vue";
 import ListCard from "@/components/studio/ListCard.vue";
+import CardActions from "@/components/studio/CardActions.vue";
+import type { CardAction } from "@/components/studio/cardActions";
 import { Toast } from "@nutui/nutui";
 import { storeToRefs } from "pinia";
 import { computed, ref, toRaw } from "vue";
@@ -133,14 +86,6 @@ const displayName =
 
 const name = props[props.type].name;
 const tag = props[props.type].tag;
-const remark = props[props.type].remark;
-const remarkText = computed(() => {
-  if (remark) {
-    return remark;
-  } else {
-    return "";
-  }
-});
 const cardIcon = computed(() => {
   if (props.file.icon) return props.file.icon;
   if (!appearanceSetting.value.isDefaultIcon) return "";
@@ -330,4 +275,12 @@ studioEffect(() => {
   };
 });
 studioUnmounted(() => delete studio.resources[studioKey]);
+const cardActions = computed<CardAction[]>(() => [
+  { key: 'copy', label: t('studio.copy'), icon: 'clone', run: onClickCopyLink },
+  { key: 'edit', label: t('studio.edit'), icon: 'pen-nib', primary: true, run: onClickEdit },
+  { key: 'preview', label: t('studio.preview'), icon: 'eye', run: previewFile },
+  { key: 'duplicate', label: t('studio.duplicate'), icon: 'paste', run: onClickCopyConfig },
+  { key: 'export', label: t('studio.export'), icon: 'file-export', run: () => onClickExportFile(name) },
+  { key: 'delete', label: t('studio.delete'), icon: 'trash-can', danger: true, run: onClickDelete },
+]);
 </script>

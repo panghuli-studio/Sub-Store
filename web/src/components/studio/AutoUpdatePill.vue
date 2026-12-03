@@ -1,67 +1,36 @@
 <template>
-  <span class="studio-auto-pill" :class="{ off: !enabled }">
-    <UiButton
-      class="studio-auto-pill-switch"
-      role="switch"
-      :aria-checked="enabled"
-      :aria-label="t('studio.autoUpdate')"
-      :title="t('studio.autoUpdate')"
-      :disabled="disabled"
-      @click.stop="$emit('update', { updateMode: enabled ? 'manual' : null })"
-      ><font-awesome-icon icon="fa-solid fa-clock" aria-hidden="true"
-    /></UiButton>
-    <UiSelect
-      v-if="enabled"
-      class="studio-auto-pill-interval"
-      :model-value="current"
-      :label="t('studio.updateInterval')"
-      :options="options"
-      :disabled="disabled"
-      @update:model-value="
-        $emit('update', {
-          updateInterval: Number($event) === DEFAULT_INTERVAL ? null : Number($event),
-        })
-      "
-    />
+  <span class="studio-auto-pill studio-refresh-split" :class="{ off: updateMode === 'manual', spinning: busy }" :aria-busy="busy">
+    <UiIconButton :label="refreshLabel" icon="arrows-rotate" :disabled="disabled || busy" @activate="$emit('refresh')" />
+    <UiSelect class="studio-auto-pill-interval" :model-value="current" :label="t('studio.updateInterval')" :options="options" :disabled="disabled"
+      @update:model-value="choose(String($event))" />
   </span>
 </template>
 <script setup lang="ts">
-import { computed } from "vue";
-import { useI18n } from "vue-i18n";
-import UiButton from "./UiButton.vue";
-import UiSelect from "./UiSelect.vue";
-
-const props = defineProps<{
-  updateMode?: string | null;
-  updateInterval?: string | number | null;
-  disabled?: boolean;
-}>();
-defineEmits<{
-  (e: "update", patch: { updateMode?: string | null; updateInterval?: number | null }): void;
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import UiIconButton from './UiIconButton.vue';
+import UiSelect from './UiSelect.vue';
+const props = defineProps<{ updateMode?: string | null; updateInterval?: string | number | null; disabled?: boolean; busy?: boolean; refreshLabel: string }>();
+const emit = defineEmits<{
+  (e: 'refresh'): void;
+  (e: 'update', patch: { updateMode?: string | null; updateInterval?: number | null }): void;
 }>();
 const { t } = useI18n();
-
-// An unset interval means one hour; numeric keys also keep the options in order.
 const DEFAULT_INTERVAL = 3600;
-const enabled = computed(() => props.updateMode !== "manual");
-const current = computed(() =>
-  String(Number(props.updateInterval) || DEFAULT_INTERVAL),
-);
-const format = (seconds: number) =>
-  seconds % 3600 === 0
-    ? t("studio.hours", { n: seconds / 3600 })
-    : seconds % 60 === 0
-      ? t("studio.minutes", { n: seconds / 60 })
-      : t("studio.seconds", { n: seconds });
+const current = computed(() => props.updateMode === 'manual' ? 'off' : 'every:' + String(Number(props.updateInterval) || DEFAULT_INTERVAL));
 const options = computed<Record<string, string>>(() => {
   const values = [1800, DEFAULT_INTERVAL, 21600, 86400];
-  // A value set through the API still has to show up.
   const stored = Number(props.updateInterval);
-  const extra = stored && !values.includes(stored) ? [stored] : [];
-  const result: Record<string, string> = {};
-  for (const value of [...values, ...extra].sort((a, b) => a - b)) {
-    result[value] = format(value);
-  }
-  return result;
+  if (stored > 0 && !values.includes(stored)) values.push(stored);
+  return Object.fromEntries([
+    ['off', 'off'],
+    ...values.sort((a, b) => a - b).map(value => ['every:' + String(value), value % 3600 === 0 ? `${value / 3600}h` : value % 60 === 0 ? `${value / 60}m` : `${value}s`]),
+  ]);
 });
+function choose(value: string) {
+  if (value === 'off') return emit('update', { updateMode: 'manual' });
+  const patch: { updateMode?: string | null; updateInterval: number | null } = { updateInterval: Number(value.slice(6)) === DEFAULT_INTERVAL ? null : Number(value.slice(6)) };
+  if (props.updateMode === 'manual') patch.updateMode = null;
+  emit('update', patch);
+}
 </script>

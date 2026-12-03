@@ -2,9 +2,6 @@
   <ListCard
     variant="sub"
     :title="displayName"
-    :type-label="typeLabel"
-    :footer-label="t('studio.groupSub')"
-    :detail="cardDetailLine"
     :icon="cardIcon"
     :icon-fit="iconFit"
     :icon-gray="!isIconColor"
@@ -20,10 +17,9 @@
           ? 'globe'
           : 'file-lines'
     "
-    :placeholder-label="t('studio.preview')"
+    :placeholder-label="typeLabel"
     :title-disabled="props.disabled"
     open-on-card-click
-    compact-actions
     @open="onClickEdit"
     @symbol="compareSub"
   >
@@ -38,55 +34,17 @@
         :style="{ width: Math.min(100, flow.progress * 100) + '%' }"
       />
     </template>
-    <template #status>
-      <p v-if="isManual" class="studio-card-update">
-        {{
-          manualUpdatedAt
-            ? t("studio.manualUpdatedAt", { time: manualUpdatedAt })
-            : t("studio.manualNever")
-        }}
-      </p>
-    </template>
     <template #actions>
-      <span
-        class="studio-refresh"
-        :class="{ spinning: updating }"
-        :aria-busy="updating"
-        ><UiIconButton
-          :label="isManual ? t('studio.manualRefresh') : t('studio.refresh')"
-          icon="arrows-rotate"
-          :disabled="props.disabled"
-          @activate="
-            isManual
-              ? onClickManualUpdate()
-              : props.type === 'sub'
-                ? onClickRefresh()
-                : refreshCollection()
-          " /></span
-      ><AutoUpdatePill
-        v-if="props.type === 'sub' && props.sub.source === 'remote'"
-        :update-mode="autoMode"
-        :update-interval="autoInterval"
-        :disabled="props.disabled || autoSaving"
-        @update="onAutoUpdate"
-      /><UiIconButton
-        :label="t('studio.preview')"
-        icon="eye"
-        :disabled="props.disabled"
-        @activate="compareSub"
-      /><UiIconButton
-        v-if="props.type === 'sub'"
-        :label="t(props.sub.source === 'local' ? 'studio.nodeQr' : 'studio.subQr')"
-        icon="qrcode"
-        :disabled="props.disabled"
-        @activate="qrIsVisible = true"
-      /><UiIconButton
-        :label="t('studio.deleteSub')"
-        icon="trash-can"
-        danger
-        :disabled="props.disabled"
-        @activate="onClickDelete"
-      />
+      <CardActions :actions="cardActions" :disabled="props.disabled">
+        <template #primary>
+          <AutoUpdatePill v-if="props.type === 'sub' && props.sub.source === 'remote'"
+            :update-mode="autoMode" :update-interval="autoInterval" :disabled="props.disabled || autoSaving"
+            :busy="updating" :refresh-label="refreshLabel" @refresh="refreshCard" @update="onAutoUpdate" />
+          <span v-else class="studio-refresh" :class="{ spinning: updating }" :aria-busy="updating">
+            <UiIconButton :label="refreshLabel" icon="arrows-rotate" :disabled="props.disabled || updating" @activate="refreshCard" />
+          </span>
+        </template>
+      </CardActions>
     </template>
   </ListCard>
 
@@ -121,6 +79,8 @@ import { isManualSub } from "@/utils/manualUpdate";
 import logoIcon from "@/assets/icons/logo.png";
 import AutoUpdatePill from "@/components/studio/AutoUpdatePill.vue";
 import ListCard from "@/components/studio/ListCard.vue";
+import CardActions from "@/components/studio/CardActions.vue";
+import type { CardAction } from "@/components/studio/cardActions";
 import SubQrDialog from "@/components/studio/SubQrDialog.vue";
 import { usePopupRoute } from "@/hooks/usePopupRoute";
 import { useAppNotifyStore } from "@/store/appNotify";
@@ -166,14 +126,6 @@ const displayName =
   props[props.type].name;
 
 const name = props[props.type].name;
-const remark = props[props.type].remark;
-const remarkText = computed(() => {
-  if (remark) {
-    return remark;
-  } else {
-    return "";
-  }
-});
 const { flows } = storeToRefs(subsStore);
 
 const cardIcon = computed(() => {
@@ -197,32 +149,6 @@ const iconFit = computed(() => {
     props[props.type].iconFit,
     appearanceSetting.value.iconFit,
   );
-});
-
-const collectionDetail = computed(() => {
-  const nameList = props?.collection.subscriptions || [];
-  const subTags = props?.collection.subscriptionTags || [];
-  if (nameList.length === 0 && subTags.length === 0) {
-    return t("subPage.collectionItem.noSub");
-  } else {
-    const displayNameList = nameList.map((name) => {
-      const sub = subsStore.getOneSub(name);
-      return (
-        sub?.displayName || sub?.["display-name"] || sub?.name || `${name}(🚫)`
-      );
-    });
-    if (nameList.length === 0) {
-      return `${t("subPage.collectionItem.containTag")}: ${subTags.join(", ")}`;
-    }
-    if (subTags.length === 0) {
-      return `${t("subPage.collectionItem.contain")}: ${displayNameList.join(
-        ", ",
-      )}`;
-    }
-    return `${t("subPage.collectionItem.containTag")}: ${subTags.join(
-      ", ",
-    )} | ${t("subPage.collectionItem.contain")}: ${displayNameList.join(", ")}`;
-  }
 });
 
 const flow = computed(() => {
@@ -373,18 +299,6 @@ const flow = computed(() => {
       secondLine: ``,
     };
   }
-});
-
-const cardDetailLine = computed(() => {
-  const showRemark = !appearanceSetting.value.isSimpleMode || appearanceSetting.value.isSimpleShowRemark;
-  const detail = props.type === "collection"
-    ? collectionDetail.value
-    : props.sub.noFlow
-      ? ""
-      : typeof flow.value === "object"
-        ? [flow.value.firstLine, flow.value.secondLine].filter(Boolean).join(" · ")
-        : props.sub.source === "remote" ? flow.value : "";
-  return [detail, showRemark ? remarkText.value : ""].filter(Boolean).join(" · ");
 });
 
 const closeCompare = () => {
@@ -608,4 +522,25 @@ const refreshSubFlowsIfNeeded = async () => {
   }
 };
 
+const refreshLabel = computed(() => {
+  const status = isManual.value
+    ? manualUpdatedAt.value ? t('studio.manualUpdatedAt', { time: manualUpdatedAt.value }) : t('studio.manualNever')
+    : '';
+  return [isManual.value ? t('studio.manualRefresh') : t('studio.refresh'), status].filter(Boolean).join(' · ');
+});
+const refreshCard = async () => {
+  if (isManual.value) return onClickManualUpdate();
+  if (updating.value) return;
+  updating.value = true;
+  try {
+    await (props.type === 'sub' ? onClickRefresh() : refreshCollection());
+  } finally {
+    updating.value = false;
+  }
+};
+const cardActions = computed<CardAction[]>(() => [
+  { key: 'preview', label: t('studio.preview'), icon: 'eye', run: compareSub },
+  ...(props.type === 'sub' ? [{ key: 'qr', label: t(props.sub.source === 'local' ? 'studio.nodeQr' : 'studio.subQr'), icon: 'qrcode', run: () => qrIsVisible.value = true }] : []),
+  { key: 'delete', label: t('studio.deleteSub'), icon: 'trash-can', danger: true, run: onClickDelete },
+]);
 </script>

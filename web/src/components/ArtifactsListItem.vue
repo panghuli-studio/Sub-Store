@@ -2,9 +2,7 @@
   <ListCard
     variant="artifact"
     :title="displayName"
-    :type-label="artifact.platform"
-    :footer-label="artifact.platform"
-    :detail="cardDetailLine"
+    :title-disabled="props.disabled"
     :icon="cardIcon"
     :icon-fit="iconFit"
     :icon-gray="!isIconColor"
@@ -14,28 +12,12 @@
     @symbol="openUrl"
   >
     <template #actions>
-      <UiIconButton
-        :label="t('studio.upload')"
-        icon="cloud-arrow-up"
-        :disabled="props.disabled"
-        @activate="onClickSync"
-      /><UiIconButton
-        :label="t('studio.copy')"
-        icon="clone"
-        :disabled="props.disabled"
-        @activate="onClickCopyLink"
-      /><UiIconButton
-        :label="t('studio.edit')"
-        icon="pen-nib"
-        :disabled="props.disabled"
-        @activate="onClickEdit"
-      /><UiIconButton
-        :label="t('studio.delete')"
-        icon="trash-can"
-        :disabled="props.disabled"
-        danger
-        @activate="onClickDelete"
-      />
+      <CardActions :actions="cardActions" :disabled="props.disabled">
+        <template #primary>
+          <CheckboxRoot class="studio-sync-toggle" :model-value="Boolean(artifact.sync)" :disabled="props.disabled || isSwitcherLoading"
+            :aria-label="t('syncPage.syncSwitcher')" v-tooltip="{ content: t('syncPage.syncSwitcher') }" @update:model-value="setSync($event === true)"><span class="studio-checkbox-visual"><CheckboxIndicator><font-awesome-icon icon="fa-solid fa-check" aria-hidden="true" /></CheckboxIndicator></span></CheckboxRoot>
+        </template>
+      </CardActions>
     </template>
   </ListCard>
 </template>
@@ -44,22 +26,26 @@ import {
   watchEffect as studioEffect,
   onBeforeUnmount as studioUnmounted,
 } from "vue";
+import { CheckboxRoot, CheckboxIndicator } from "reka-ui";
+import { useArtifactsApi } from "@/api/artifacts";
+import { downloadBlobResponse } from "@/utils/download";
 import { useStudioStore } from "@/store/studio";
 import { useAppNotifyStore } from "@/store/appNotify";
 import { useArtifactsStore } from "@/store/artifacts";
 import { useSettingsStore } from "@/store/settings";
 import { useSubsStore } from "@/store/subs";
-import { butifyDate } from "@/utils/butifyDate";
 import { resolveArtifactIcon } from "@/utils/artifactIcon";
 import { resolveImageFit } from "@/utils/iconFit";
 import { Dialog, Toast } from "@nutui/nutui";
 import { storeToRefs } from "pinia";
-import { computed, ref, toRaw, watch, watchEffect } from "vue";
+import { computed, ref, toRaw } from "vue";
 import { copyText } from "@/utils/clipboard";
 import { useI18n } from "vue-i18n";
 import { useHostAPI } from "@/hooks/useHostAPI";
 import { openDeleteDialog } from "@/utils/deleteDialog";
 import ListCard from "@/components/studio/ListCard.vue";
+import CardActions from "@/components/studio/CardActions.vue";
+import type { CardAction } from "@/components/studio/cardActions";
 
 const { t } = useI18n();
 const { currentUrl: host } = useHostAPI();
@@ -91,16 +77,6 @@ const displayName = computed(() => {
   );
 });
 const tag = computed(() => artifact.value?.tag || []);
-const remark = computed(() => artifact.value?.remark || "");
-const remarkText = computed(() => {
-  if (remark.value) {
-    return remark.value;
-  }
-  return "";
-});
-
-const isInit = ref(false);
-const isSyncOpen = ref(false);
 const isSwitcherLoading = ref(false);
 
 const sourceSub = computed(() => {
@@ -186,70 +162,6 @@ const openPreviewSource = () => {
   });
 };
 
-const transferText = (type: string) => {
-  const transType = () => {
-    switch (artifact.value.type) {
-      case "subscription":
-        return t("specificWord.singleSub");
-      case "collection":
-        return t("specificWord.collectionSub");
-      case "file":
-        return t("specificWord.file");
-      default:
-        return t("specificWord.unknownType");
-    }
-  };
-
-  const transTime = () => {
-    if (appearanceSetting.value.isSimpleMode) {
-      return artifact.value.updated ? butifyDate(artifact.value.updated) : "";
-    } else {
-      return artifact.value.updated
-        ? t(`syncPage.detail.secondLine`, {
-            time: butifyDate(artifact.value.updated),
-          })
-        : t(`syncPage.detail.notSync`);
-    }
-  };
-
-  switch (type) {
-    case "type":
-      return transType();
-    case "time":
-      return transTime();
-  }
-};
-
-const detail = computed(() => {
-  const name = sourceSub.value
-    ? sourceSub.value?.displayName ||
-      sourceSub.value?.["display-name"] ||
-      sourceSub.value?.name
-    : artifact.value.source
-      ? `${artifact.value.source}(🚫)`
-      : t("specificWord.unknownSource");
-  const type = transferText("type") || "";
-  if (appearanceSetting.value.isSimpleMode) {
-    return {
-      firstLine: "",
-      secondLine: type + " " + name + " " + transferText("time"),
-    };
-  } else {
-    return {
-      firstLine: t(`syncPage.detail.firstLine`, {
-        type,
-        name,
-      }),
-      secondLine: transferText("time"),
-    };
-  }
-});
-const cardDetailLine = computed(() => {
-  const showRemark = !appearanceSetting.value.isSimpleMode || appearanceSetting.value.isSimpleShowRemark;
-  return [detail.value.firstLine, detail.value.secondLine, t(isSyncOpen.value ? "studio.syncEnabled" : "studio.syncDisabled"), showRemark ? remarkText.value : ""]
-    .filter(Boolean).join(" · ");
-});
-
 const onClickCopyLink = async () => {
   try {
     await copyText(encodeURI(artifactUrl.value));
@@ -303,24 +215,15 @@ const onClickDelete = () => {
   });
 };
 
-// 初始化开关状态
-watchEffect(() => {
-  if (!isInit.value && artifact.value.name) {
-    isSyncOpen.value = artifact.value.sync;
-    isInit.value = true;
-  } else {
-  }
-});
-
-// 切换开关修改数据
-watch(isSyncOpen, async () => {
-  if (!isInit.value) return;
+const setSync = async (enabled: boolean) => {
+  if (isSwitcherLoading.value) return;
   isSwitcherLoading.value = true;
-  const data = toRaw(artifact.value);
-  data.sync = !artifact.value.sync;
-  await artifactsStore.editArtifact(artifact.value.name, data);
-  isSwitcherLoading.value = false;
-});
+  try {
+    await artifactsStore.editArtifact(artifact.value.name, { ...toRaw(artifact.value), sync: enabled });
+  } finally {
+    isSwitcherLoading.value = false;
+  }
+};
 
 const studio = useStudioStore();
 const studioKey = "artifact" + ":" + artifact.value.name;
@@ -331,8 +234,8 @@ studioEffect(() => {
     controls: [
       {
         label: t("syncPage.syncSwitcher"),
-        get: () => isSyncOpen.value,
-        set: (value) => (isSyncOpen.value = value),
+        get: () => Boolean(artifact.value.sync),
+        set: setSync,
         disabled: () => isSwitcherLoading.value,
       },
     ],
@@ -354,4 +257,25 @@ studioEffect(() => {
   };
 });
 studioUnmounted(() => delete studio.resources[studioKey]);
+const downloadLoading = ref(false);
+const onClickDownload = async () => {
+  if (downloadLoading.value) return;
+  downloadLoading.value = true;
+  try {
+    const response = await (useArtifactsApi() as any).downloadArtifact(artifact.value.name);
+    downloadBlobResponse(response, artifact.value.name);
+  } catch (error) {
+    showNotify({ type: 'danger', title: t('studio.downloadArtifactFailed', { reason: error?.message ?? String(error) }) });
+  } finally {
+    downloadLoading.value = false;
+  }
+};
+const cardActions = computed<CardAction[]>(() => [
+  { key: 'download', label: t('studio.downloadArtifact'), icon: downloadLoading.value ? 'spinner' : 'download', run: onClickDownload, disabled: !artifactUrl.value || downloadLoading.value, loading: downloadLoading.value },
+  { key: 'preview', label: t('studio.preview'), icon: 'eye', run: openUrl, disabled: !artifactUrl.value },
+  { key: 'sync', label: t('studio.upload'), icon: 'cloud-arrow-up', primary: true, run: onClickSync },
+  { key: 'copy', label: t('studio.copy'), icon: 'clone', run: onClickCopyLink, disabled: !artifactUrl.value },
+  { key: 'edit', label: t('studio.edit'), icon: 'pen-nib', run: onClickEdit },
+  { key: 'delete', label: t('studio.delete'), icon: 'trash-can', danger: true, run: onClickDelete },
+]);
 </script>

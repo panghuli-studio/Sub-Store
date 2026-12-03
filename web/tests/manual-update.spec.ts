@@ -45,14 +45,14 @@ test("a manual card shows its last update and updates only through its button", 
   const { state } = await manualBackend(page, { updatedAt: null, hasContent: false });
   await page.goto("/subs");
   const target = card(page, NAME);
-  await expect(target).toContainText("仅手动 · 尚未更新");
+  await expect(target.getByRole("button", { name: /手动更新.*仅手动 · 尚未更新/ })).toBeVisible();
   expect(state.updates).toBe(0);
 
-  const button = target.getByRole("button", { name: "手动更新", exact: true });
+  const button = target.getByRole("button", { name: /手动更新/ });
   await button.click();
-  await expect(target.locator(".studio-refresh")).toHaveAttribute("aria-busy", "true");
+  await expect(target.locator(".studio-refresh-split")).toHaveAttribute("aria-busy", "true");
   await expect(page.getByText("已更新", { exact: true })).toBeVisible();
-  await expect(target).toContainText(/仅手动 · 更新于 11\/2[78] \d\d:\d\d/);
+  await expect(button).toHaveAccessibleName(/手动更新.*仅手动 · 更新于 11\/2[78] \d\d:\d\d/);
   expect(state.updates).toBe(1);
   expect(downloads).toEqual([]);
   await expect(page).toHaveURL(/\/subs$/);
@@ -64,15 +64,19 @@ test("a failed manual update says why and that the old content stays", async ({ 
   state.fail = "未返回有效节点";
   await page.goto("/subs");
   const target = card(page, NAME);
-  const before = await target.locator(".studio-card-update").textContent();
-  await target.getByRole("button", { name: "手动更新", exact: true }).click();
+  const button = target.getByRole("button", { name: /手动更新/ });
+  const before = await button.getAttribute("aria-label");
+  await button.click();
   await expect(page.getByText("更新失败：未返回有效节点，已保留上次内容")).toBeVisible();
-  await expect(target.locator(".studio-card-update")).toHaveText(before!.trim());
+  await expect(button).toHaveAccessibleName(before!);
 });
 
 const pill = (page: Page, name = NAME) => card(page, name).locator(".studio-auto-pill");
 const interval = (page: Page) => pill(page).getByRole("combobox", { name: "更新间隔", exact: true });
-const toggle = (page: Page) => pill(page).getByRole("switch", { name: "自动更新", exact: true });
+async function chooseInterval(page: Page, value: string) {
+  await interval(page).click();
+  await page.getByRole("option", { name: value, exact: true }).click();
+}
 const cardPatch = (requests: any[]) =>
   requests.filter((r) => r.method === "PATCH" && r.path === "/api/sub/JMS-demo");
 
@@ -81,8 +85,8 @@ test("automatic subscriptions look and behave as before", async ({ page }) => {
   await page.goto("/subs");
   await expect(card(page, NAME).getByRole("button", { name: "更新订阅" })).toBeVisible();
   await expect(page.locator(".studio-card-update")).toHaveCount(0);
-  await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
-  await expect(interval(page)).toContainText("1 小时");
+  await expect(pill(page)).not.toHaveClass(/off/);
+  await expect(interval(page)).toContainText("1h");
   await page.goto("/edit/subs/JMS-demo");
   await expect(select(page, "更新方式")).toHaveCount(0);
   await expect(select(page, "更新间隔")).toHaveCount(0);
@@ -96,37 +100,36 @@ test("the card saves a new interval and nothing else", async ({ page }) => {
   const { requests, db } = await installBackend(page);
   await page.goto("/subs");
   await interval(page).click();
-  await expect(page.getByRole("option")).toHaveText(["30 分钟", "1 小时", "6 小时", "24 小时"]);
-  await page.getByRole("option", { name: "6 小时", exact: true }).click();
+  await expect(page.getByRole("option")).toHaveText(["off", "30m", "1h", "6h", "24h"]);
+  await page.getByRole("option", { name: "6h", exact: true }).click();
   await expect.poll(() => cardPatch(requests).length).toBe(1);
   expect(cardPatch(requests)[0].payload).toEqual({ updateInterval: 21600 });
-  await expect(interval(page)).toContainText("6 小时");
+  await expect(interval(page)).toContainText("6h");
   expect(db.subs[0].updateInterval).toBe(21600);
 
   await interval(page).click();
-  await page.getByRole("option", { name: "1 小时", exact: true }).click();
+  await page.getByRole("option", { name: "1h", exact: true }).click();
   await expect.poll(() => cardPatch(requests).length).toBe(2);
   expect(cardPatch(requests)[1].payload).toEqual({ updateInterval: null });
 });
 
-test("the card switch turns automatic updates off and on, and hides the interval", async ({ page }) => {
+test("the interval menu turns automatic updates off and on", async ({ page }) => {
   const { requests, db } = await installBackend(page);
   await page.route("**/api/subs/manual-status", (route) =>
     route.fulfill({ json: { status: "success", data: {} } }),
   );
   await page.goto("/subs");
-  await toggle(page).click();
+  await chooseInterval(page, "off");
   await expect.poll(() => cardPatch(requests).length).toBe(1);
   expect(cardPatch(requests)[0].payload).toEqual({ updateMode: "manual" });
-  await expect(toggle(page)).toHaveAttribute("aria-checked", "false");
-  await expect(interval(page)).toHaveCount(0);
-  await expect(card(page, NAME)).toContainText("仅手动");
+  await expect(pill(page)).toHaveClass(/off/);
+  await expect(interval(page)).toContainText("off");
   expect(db.subs[0].updateMode).toBe("manual");
 
-  await toggle(page).click();
+  await chooseInterval(page, "1h");
   await expect.poll(() => cardPatch(requests).length).toBe(2);
-  expect(cardPatch(requests)[1].payload).toEqual({ updateMode: null });
-  await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
+  expect(cardPatch(requests)[1].payload).toEqual({ updateMode: null, updateInterval: null });
+  await expect(pill(page)).not.toHaveClass(/off/);
   await expect(interval(page)).toBeVisible();
 });
 
@@ -138,16 +141,16 @@ test("a failed save puts the card back and says so", async ({ page }) => {
       : route.fallback(),
   );
   await page.goto("/subs");
-  await toggle(page).click();
+  await chooseInterval(page, "off");
   await expect(page.getByText("保存自动更新设置失败：磁盘已满")).toBeVisible();
-  await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
+  await expect(pill(page)).not.toHaveClass(/off/);
   await interval(page).click();
-  await page.getByRole("option", { name: "24 小时", exact: true }).click();
-  await expect(interval(page)).toContainText("1 小时");
+  await page.getByRole("option", { name: "24h", exact: true }).click();
+  await expect(interval(page)).toContainText("1h");
   expect(db.subs[0].updateMode).toBeUndefined();
 });
 
-test("only remote subscriptions get the switch", async ({ page }) => {
+test("only remote subscriptions get the interval menu", async ({ page }) => {
   await installBackend(page);
   await page.goto("/subs");
   await expect(page.locator(".studio-auto-pill")).toHaveCount(1);
@@ -162,7 +165,7 @@ for (const theme of ["dark", "light"])
     await preparePageForReview(page, theme);
     await expect(pill(page)).toBeVisible();
     expect((await new AxeBuilder({ page }).include(".studio-auto-pill").analyze()).violations).toEqual([]);
-    await toggle(page).click();
+    await chooseInterval(page, "off");
     expect((await new AxeBuilder({ page }).include(".studio-auto-pill").analyze()).violations).toEqual([]);
   });
 
