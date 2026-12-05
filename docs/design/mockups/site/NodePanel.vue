@@ -28,7 +28,7 @@ async function testAll() {
  status.value = t('nodeTestDone').replace('{n}', nodes.value.length);
 }
 const msText = node => node.testing ? '' : node.ms == null ? (node.ago === 0 || node.dead ? t('nodeTimeout') : '—') : node.ms;
-const agoText = node => node.ago == null ? '' : node.ago === 0 ? t('justNow') : t('minutesAgo').replace('{n}', node.ago);
+const agoText = node => node.ago == null ? '' : node.ago === 0 ? t('justNow') : node.ago < 60 ? t('minutesAgo').replace('{n}', node.ago) : node.ago < 1440 ? t('hoursAgo').replace('{n}', Math.floor(node.ago / 60)) : t('daysAgo').replace('{n}', Math.floor(node.ago / 1440));
 const nodeLevel = node => node.testing ? 'none' : node.ms == null ? (node.ago === 0 || node.dead ? 'bad' : 'none') : level(node.ms);
 </script>
 <template>
