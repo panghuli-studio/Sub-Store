@@ -22,7 +22,7 @@ test("search and management preserve the approved default card layout", async ({
   ).toHaveCount(0);
 });
 
-test("subscription editor retains URL, request fields, processing and saving", async ({
+test("subscription editor retains URL, request fields and saving", async ({
   page,
 }) => {
   const { db, requests } = await installBackend(page);
@@ -38,9 +38,7 @@ test("subscription editor retains URL, request fields, processing and saving", a
   await popup
     .locator("textarea:visible")
     .fill("https://example.invalid/updated");
-  await expect(popup.getByRole("tab")).toHaveText(["来源与内容", "额度", "加工链"]);
-  await popup.getByRole("tab", { name: "加工链", exact: true }).click();
-  await expect(popup.locator(".actions-title-wrapper")).toBeVisible();
+  await expect(popup.getByRole("tab")).toHaveText(["来源与内容", "额度"]);
   await popup.locator(".submit-btn").click();
   await expect
     .poll(
@@ -50,6 +48,40 @@ test("subscription editor retains URL, request fields, processing and saving", a
         )?.payload.url,
     )
     .toBe("https://example.invalid/updated");
+});
+
+test("saving a subscription keeps its existing processing chain unchanged", async ({
+  page,
+}) => {
+  const { db, requests } = await installBackend(page);
+  const process = [
+    { type: "Script Operator", id: "script-1", args: { mode: "link", content: "https://example.invalid/a.js" }, customName: "custom", disabled: false, extra: "kept" },
+    { type: "Quick Setting Operator", args: { useless: "DISABLE", udp: "DEFAULT" } },
+    { type: "Sort Operator", id: "sort-1", args: "asc", disabled: true },
+  ];
+  db.subs[0].process = structuredClone(process);
+  await page.goto("/edit/subs/JMS-demo");
+  const popup = page.locator(".studio-route-dialog");
+  await popup.locator("textarea:visible").fill("https://example.invalid/updated");
+  await popup.locator(".submit-btn").click();
+  await expect
+    .poll(() => requests.find((r) => r.method === "PATCH" && r.path === "/api/sub/JMS-demo")?.payload.process)
+    .toEqual(process);
+});
+
+test("collections edit without a tab bar and keep their processing chain", async ({
+  page,
+}) => {
+  const { db, requests } = await installBackend(page);
+  const process = [{ type: "Sort Operator", id: "sort-1", args: "desc", disabled: false }];
+  db.collections[0].process = structuredClone(process);
+  await page.goto("/edit/collections/all");
+  const popup = page.locator(".studio-route-dialog");
+  await expect(popup.getByRole("tab")).toHaveCount(0);
+  await popup.locator(".submit-btn").click();
+  await expect
+    .poll(() => requests.find((r) => r.method === "PATCH" && r.path === "/api/collection/all")?.payload.process)
+    .toEqual(process);
 });
 
 test("file actions stay visible and duplicate uses the original API", async ({
