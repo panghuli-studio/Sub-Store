@@ -6,7 +6,8 @@ import IconButton from './IconButton.vue';
 import { t } from './i18n.js';
 import { demoNodes, level } from './nodes.js';
 const props = defineProps({ id: String, itemId: String });
-const nodes = ref(demoNodes(props.itemId));
+const byLatency = list => [...list].sort((a, b) => (a.ms == null) - (b.ms == null) || (a.ms ?? 0) - (b.ms ?? 0) || a.order - b.order);
+const nodes = ref(byLatency(demoNodes(props.itemId).map((node, order) => ({ ...node, order }))));
 const status = ref('');
 const busy = computed(() => nodes.value.some(node => node.testing));
 const latency = (id, name) => 40 + ([...id + name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) * 37) % 460;
@@ -23,6 +24,7 @@ async function testAll() {
  if (busy.value) return;
  status.value = '';
  await Promise.all(nodes.value.map((node, index) => new Promise(resolve => setTimeout(resolve, index * 90)).then(() => testOne(node))));
+ nodes.value = byLatency(nodes.value);
  status.value = t('nodeTestDone').replace('{n}', nodes.value.length);
 }
 const msText = node => node.testing ? '' : node.ms == null ? (node.ago === 0 || node.dead ? t('nodeTimeout') : '—') : node.ms;
