@@ -52,6 +52,10 @@ jobs:
         with:
           node-version-file: ".node-version"
 
+      # The backend tests run the speed test against a real mihomo.
+      - name: Fetch mihomo
+        run: .github/panghuli/fetch-mihomo.sh
+
       - name: Test and bundle
         working-directory: backend
         run: |

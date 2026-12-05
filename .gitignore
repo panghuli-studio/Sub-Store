@@ -151,3 +151,6 @@ frontend/
 /sub-store.bundle.js
 /checksums.txt
 .worktrees/
+
+# mihomo release binaries fetched by .github/panghuli/fetch-mihomo.sh at image build time
+mihomo/
