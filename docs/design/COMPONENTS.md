@@ -9,6 +9,7 @@ The approved prototype and review are pinned in `approved-baseline.json`. Do not
 | Search/management toolbar | StudioToolbar | Reka UI Input/Button + NutUI Popup |
 | Subscription/file cards | ListCard + shared card actions | Reka UI buttons, dropdown menus and checkbox; existing API/store actions |
 | Card "more" menu on phone widths (CardMenu) | card action menu | Reka UI DropdownMenu |
+| Node list with speed test (NodePanel) and the card arrow | components/studio/NodePanel and the card toggle in CardActions | UiIconButton (Reka UI Primitive + Floating Vue tooltip); backend `/api/speed` |
 | Subscription quota tab (QuotaFields) | components/studio/QuotaFields | Reka UI Label + existing UiInput/UiSelect |
 | Subscription QR (SubQrPanel) | components/studio/SubQrDialog | NutUI Popup + UiSelect/UiIconButton/UiInput, `qrcode` |
 | Settings groups/details | shared group definitions, StudioNavigation, My.vue and existing forms | Vue Router, Reka UI buttons and existing NutUI forms |
