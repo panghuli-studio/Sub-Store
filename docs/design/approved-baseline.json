@@ -1,7 +1,7 @@
 {
   "designCommit": "0302bc4dc753b0f0fbb966bea8d64799742ecb52",
-  "approvedAt": "2026-12-03",
-  "approval": "开发者：删除设置，不支持主题和语言切换；设计稿通过，开始改代码；移除显示信息页签；移除请求与输出页签，沿用已有值或默认值。 修正用户反馈的提示文字裁切，恢复完整显示，不改变已批准的卡片布局。",
+  "approvedAt": "2026-12-06",
+  "approval": "开发者：删除设置，不支持主题和语言切换；设计稿通过，开始改代码；移除显示信息页签；移除请求与输出页签，沿用已有值或默认值。 修正用户反馈的提示文字裁切，恢复完整显示，不改变已批准的卡片布局。 开发者确认后端初始化状态方案：请求未完成时保持加载，成功后继续初始化，失败沿用现有处理；删除独立的三秒计时器。",
   "files": {
     "DESIGN.md": "300dc8e51f212f54a6b5463dab650ddd6fcaf10452779ce6e4fc014622cc19eb",
     "docs/design/mockups/DESIGN-COMMENTS.md": "f9bbdd5acb7f5d277e35646551f29d5d38d9c6ce1bd6b2a3e42f51db9b91b000",
@@ -22,6 +22,7 @@
     "docs/design/mockups/site/main.js": "2e89ebac1a7bc11fb95592223ba3d2415934f3cc062c9242e7acf518afc59267",
     "docs/design/mockups/site/proto.css": "0d9cff99555737c3b3e9f957148d0bbaf121f6d018d7509787529cd8ec9bf88e",
     "docs/design/mockups/site/AboutView.vue": "089989aeb8e54b25643ad12ed6dcc82b93181acd97fb1138d0a180ee62343255",
-    "docs/design/mockups/site/about-data.js": "e2feeececfc9d2ab8118f726b9ee12b64bda7a49eeb71d6f2a8c878943d58978"
+    "docs/design/mockups/site/about-data.js": "e2feeececfc9d2ab8118f726b9ee12b64bda7a49eeb71d6f2a8c878943d58978",
+    "docs/design/mockups/BACKEND-INITIALIZATION.md": "8b002109c3029fbd23e6dec7014b2a8a617d4d19f0db2edd5c468d6001892f49"
   }
 }

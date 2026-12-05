@@ -12,6 +12,8 @@ The existing API clients, stores, editors, processing actions and settings remai
 
 The packaged frontend defaults to its own serving origin rather than a public third-party API. Explicit `VITE_API_URL`, saved backends and URL `api`/`magicpath` configuration retain precedence. Set the backend's `SUB_STORE_CORS_ALLOWED_ORIGINS` to the actual serving origin when serving the merged application.
 
+Initialization waits for the environment API request before loading subscriptions and settings. The API client's existing request timeout also governs this request; there is no separate three-second initialization deadline. Successful responses after three seconds continue initialization, while failed requests and invalid environment responses retain the existing error handling. `tests/backend-initialization.spec.ts` covers slow success, failed responses and the request timeout.
+
 ## Updating upstream
 
 Update the vendored source and lockfile together with `FRONTEND_VERSION`. The shared build script rejects a version mismatch, so an archive-only update from the upstream watcher cannot silently package the previous source. Reapply the reviewed UI changes and run the design and functional checks before accepting an update.
