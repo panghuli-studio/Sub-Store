@@ -35,18 +35,7 @@ export const initStores = async (
 
     // 尝试获取后端环境信息，这是判断后端连接是否成功的关键
     try {
-      // 设置超时，如果3秒内无法连接，则认为连接失败
-      const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => {
-          reject(new Error('Backend connection timeout'));
-        }, localStorage.getItem('timeout') ? parseInt(localStorage.getItem('timeout') as string, 10) : 3000); // 3秒超时
-      });
-
-      // 尝试获取环境信息
-      const envPromise = globalStore.setEnv();
-
-      // 使用Promise.race，哪个先完成就用哪个结果
-      await Promise.race([envPromise, timeoutPromise]);
+      await globalStore.setEnv();
 
       // 检查是否成功获取到后端环境信息
       const hasBackendEnv = Object.keys(globalStore.env).length > 0 && globalStore.env.backend;
