@@ -1,21 +1,17 @@
 .studio-card.studio-card {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  height: 66px;
-  min-height: 66px;
   padding: var(--s3) var(--s4);
   border: 1px solid transparent;
   border-radius: calc(var(--radius) - 4px);
   position: relative;
   overflow: visible;
-  .studio-card-main { display:flex; align-items:center; gap:var(--s3); min-height:0; flex:1; min-width:0; position:relative; }
+  .studio-card-head { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s1) var(--s3); min-height:40px; }
+  .studio-card-main { display:flex; align-items:center; gap:var(--s3); min-height:0; flex:1 1 calc(36px + var(--s3) + 56px); min-width:0; position:relative; }
   .studio-card-content { min-width:0; flex:1; }
   .studio-card-content h2 { margin:0; font-size:16px; font-weight:600; line-height:1.4; letter-spacing:-.02em; }
   .studio-card-title.studio-button { display:block; width:100%; min-height:0; height:auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font:inherit; padding:0; text-align:left; border:0; background:none; }
   .studio-symbol { flex:0 0 36px; height:36px; width:36px; border-radius:var(--radius-sm); }
   .studio-symbol .studio-icon-button.studio-button { min-width:36px; width:36px; height:36px; font-size:var(--icon); color:inherit; }
-  .studio-card-actions { flex:none; gap:4px; position:relative; }
+  .studio-card-actions { flex:none; gap:4px; position:relative; margin-left:auto; }
   .studio-card-actions .studio-icon-button.studio-button { width:40px; height:40px; min-width:40px; font-size:16px; }
   .studio-card-actions .studio-icon-button.danger { color:var(--muted); }
   .studio-card-actions .studio-icon-button.danger:hover { color:var(--danger); }
@@ -31,10 +27,13 @@
 .studio-card-menu-item.danger { color:var(--danger); }
 .studio-card-menu-item[data-disabled] { opacity:.45; cursor:default; }
 @media (max-width:700px) {
-  .studio-card.studio-card { height:70px; min-height:70px; gap:var(--s3); }
+  .studio-card.studio-card .studio-card-head { min-height:44px; }
   .studio-card.studio-card .studio-card-actions { gap:0; }
   .studio-card.studio-card .studio-card-actions .studio-icon-button.studio-button { width:44px; height:44px; min-width:44px; }
   .studio-card.studio-card .studio-auto-pill.studio-refresh-split { height:44px; }
 }
 
 .studio-action-busy svg { animation:studio-refresh-spin 1s linear infinite; }
+.studio-page .draggable-item:has(.studio-card.is-open) { grid-column: 1 / -1; }
+.studio-card-toggle svg { transition: transform var(--duration); }
+.studio-card-toggle [aria-expanded=true] svg { transform: rotate(180deg); }

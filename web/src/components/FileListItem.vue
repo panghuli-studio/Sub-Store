@@ -9,10 +9,16 @@
     :symbol-tone="getFileCategory(props.file) === 'nodes' ? 'blue' : getFileCategory(props.file) === 'config' ? 'group' : undefined"
     :placeholder-icon="getFileCategory(props.file) === 'nodes' ? 'share-nodes' : getFileCategory(props.file) === 'config' ? 'code' : 'file-lines'"
     :placeholder-label="categoryLabel"
+    :open="nodesOpen"
     @open="previewFile"
     @symbol="previewFile"
   >
-    <template #actions><CardActions :actions="cardActions" :disabled="props.disabled" /></template>
+    <template #actions>
+      <CardActions :actions="cardActions" :disabled="props.disabled" :toggle="hasNodes ? { expanded: nodesOpen, controls: nodesId } : undefined" @toggle="nodesOpen = !nodesOpen" />
+    </template>
+    <template #panel>
+      <NodePanel v-if="hasNodes && nodesOpen" :id="nodesId" type="file" :source="props.file" />
+    </template>
   </ListCard>
 
   <FilePreview
@@ -43,11 +49,12 @@ import { resolveImageFit } from "@/utils/iconFit";
 import { openDeleteDialog } from "@/utils/deleteDialog";
 import FilePreview from "@/views/FilePreview.vue";
 import ListCard from "@/components/studio/ListCard.vue";
+import NodePanel from "@/components/studio/NodePanel.vue";
 import CardActions from "@/components/studio/CardActions.vue";
 import type { CardAction } from "@/components/studio/cardActions";
 import { Toast } from "@nutui/nutui";
 import { storeToRefs } from "pinia";
-import { computed, ref, toRaw } from "vue";
+import { computed, ref, toRaw, useId } from "vue";
 import { copyText } from "@/utils/clipboard";
 import { useI18n } from "vue-i18n";
 import { useRouter, useRoute } from "vue-router";
@@ -66,6 +73,9 @@ const props = defineProps<{
   collection?: Collection;
   disabled?: boolean;
 }>();
+const nodesOpen = ref(false);
+const nodesId = "nodes-" + useId();
+const hasNodes = computed(() => getFileCategory(props.file) !== "config");
 let scrollTop = 0;
 const filePreviewIsVisible = ref(false);
 usePopupRoute(filePreviewIsVisible);

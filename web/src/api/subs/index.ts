@@ -72,6 +72,33 @@ export function useSubsApi() {
         data: { data: JSON.stringify({ proxies: [node] }), client: 'URI' },
       });
     },
+    parseNodes: (data: string): AxiosPromise<MyAxiosRes> => {
+      return request({
+        url: '/api/proxy/parse',
+        method: 'post',
+        data: { data, client: 'JSON', type: 'internal' },
+      });
+    },
+    getSpeedHistory: (type: string, name: string): AxiosPromise<MyAxiosRes> => {
+      return request({
+        url: '/api/speed',
+        method: 'get',
+        params: { type, name },
+      });
+    },
+    // A batch can wait behind other batches on the backend.
+    testSpeed: (
+      type: string,
+      name: string,
+      nodes: unknown[],
+    ): AxiosPromise<MyAxiosRes> => {
+      return request({
+        url: '/api/speed',
+        method: 'post',
+        data: { type, name, nodes },
+        timeout: 120000,
+      });
+    },
     getSubInfo: (data: NodeInfo): AxiosPromise<MyAxiosRes> => {
       return request({
         url: `/api/utils/node-info`,
