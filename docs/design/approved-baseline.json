@@ -1,10 +1,10 @@
 {
-  "designCommit": "0302bc4dc753b0f0fbb966bea8d64799742ecb52",
+  "designCommit": "2cd692d5f871409b815c7ed2190671f68c3334f5",
   "approvedAt": "2026-12-06",
-  "approval": "开发者：删除设置，不支持主题和语言切换；设计稿通过，开始改代码；移除显示信息页签；移除请求与输出页签，沿用已有值或默认值。 修正用户反馈的提示文字裁切，恢复完整显示，不改变已批准的卡片布局。 开发者确认后端初始化状态方案：请求未完成时保持加载，成功后继续初始化，失败沿用现有处理；删除独立的三秒计时器。",
+  "approval": "开发者：删除设置，不支持主题和语言切换；设计稿通过，开始改代码；移除显示信息页签；移除请求与输出页签，沿用已有值或默认值。 修正用户反馈的提示文字裁切，恢复完整显示，不改变已批准的卡片布局。 开发者确认后端初始化状态方案：请求未完成时保持加载，成功后继续初始化，失败沿用现有处理；删除独立的三秒计时器。 订阅编辑和组合订阅编辑去掉加工链页签，订阅只剩来源与内容、额度，组合订阅只剩来源与内容；文件编辑不变。",
   "files": {
     "DESIGN.md": "300dc8e51f212f54a6b5463dab650ddd6fcaf10452779ce6e4fc014622cc19eb",
-    "docs/design/mockups/DESIGN-COMMENTS.md": "f9bbdd5acb7f5d277e35646551f29d5d38d9c6ce1bd6b2a3e42f51db9b91b000",
+    "docs/design/mockups/DESIGN-COMMENTS.md": "3f2194e6ecf50209b6d8595292496f9589adfa44ac54d3d73bf98b1c17084d3b",
     "docs/design/mockups/site/AgeKeyField.vue": "75277fd1f9adf49ccf7bf2dbd1e0803fee133f7f3958ac8985fb0c6a651854cb",
     "docs/design/mockups/site/App.vue": "0e7b2c3e6398412760a8f2043923a155619c5134911c7731a29827fa0c46b076",
     "docs/design/mockups/site/CardMenu.vue": "3b8c9272877dc2311e3950a129bf0c0b4b20bc9f7faece5658f75e720e520f77",
@@ -13,7 +13,7 @@
     "docs/design/mockups/site/ProcessorEditor.vue": "d56da7e40d2015b38315813ae731e36fd835cc77c4afbb1beb697f757594a219",
     "docs/design/mockups/site/QuotaFields.vue": "2e8a80eed747b76e4307e7a8ad6d5df3ac8db58572bdd926cd92fcbdc1750b24",
     "docs/design/mockups/site/RefreshSplit.vue": "b9969c90a7765e096f7c2125ecc1d5e7cef24957baa1eb4124a228b3007859b0",
-    "docs/design/mockups/site/ResourceEditor.vue": "660c54f442ca8c6be74af6e2e7ec7c0cb2158e696dd627af92e775f1eeb4f628",
+    "docs/design/mockups/site/ResourceEditor.vue": "17c644ac6b80a401107515e8b3300337530e0e07149cd598de092aa92b6798ca",
     "docs/design/mockups/site/ResourcePreview.vue": "b710877547baa15de5754b484f0faef226983619880c2501f4423fae255b2337",
     "docs/design/mockups/site/SubQrPanel.vue": "28bff6b09df093f1103a2701914c2e18a77787453732565e62a5888c388f81a5",
     "docs/design/mockups/site/data.js": "4d55d40301eb1407d80d2865094f7e360651e70b97bdb80a1e18b3ef37b24cb0",

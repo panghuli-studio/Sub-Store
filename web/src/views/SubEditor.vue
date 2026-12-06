@@ -1,7 +1,7 @@
 <template>
-  <div class="page-wrapper" @click="handleEditGlobalClick"><div class="studio-editor-name"><span>{{t('editorPage.subConfig.basic.name.label')}}</span><UiInput v-model="form.name" :aria-label="t('editorPage.subConfig.basic.name.label')"/></div>
+  <div class="page-wrapper"><div class="studio-editor-name"><span>{{t('editorPage.subConfig.basic.name.label')}}</span><UiInput v-model="form.name" :aria-label="t('editorPage.subConfig.basic.name.label')"/></div>
     <div
-      v-if="editorTabsEnabled"
+      v-if="editorTabsEnabled && SUB_EDITOR_TABS.length > 1"
       class="editor-section-tabs"
       :style="{ top: navBarHeight }"
     >
@@ -265,28 +265,6 @@
         </div>
       </nut-form>
     </div>
-
-    <!-- 常用配置 -->
-
-
-    <!-- 节点操作 -->
-    <div
-      v-show="!editorTabsEnabled || activeEditorTab === 'actions'"
-      class="editor-tab-content editor-actions-content"
-      :class="{
-        'editor-tab-fixed-offset': editorTabsEnabled,
-      }"
-    >
-      <ActionBlock
-        ref="actionBlockRef"
-        :checked="actionsChecked"
-        :list="actionsList"
-        @updateCustomNameModeFlag="updateCustomNameModeFlag"
-        @addAction="addAction"
-        @deleteAction="deleteAction"
-        @toggleAction="toggleAction"
-      />
-    </div>
   </div>
 
   <div class="bottom-btn-wrapper">
@@ -325,8 +303,6 @@ import { useGlobalStore } from "@/store/global";
 import { useSettingsStore } from '@/store/settings';
 import { useSubsStore } from "@/store/subs";
 import { useSystemStore } from "@/store/system";
-import { addItem, deleteItem, toggleItem } from "@/utils/actionsOperate";
-import { actionsToProcess } from "@/utils/actionsToPorcess";
 import {
   getEditorFoldState,
   getEditorIsFolded,
@@ -341,12 +317,6 @@ import {
 import { getEditorTabForValidationErrors } from "@/utils/editorTabValidation";
 import { initStores } from "@/utils/initApp";
 import draggable from "vuedraggable";
-import ActionBlock from "@/views/editor/ActionBlock.vue";
-import ActionRadio from "@/views/editor/components/ActionRadio.vue";
-import FilterSelect from "@/views/editor/components/FilterSelect.vue";
-import HandleDuplicate from "@/views/editor/components/HandleDuplicate.vue";
-import Regex from "@/views/editor/components/Regex.vue";
-import Script from "@/views/editor/components/Script.vue";
 import TagPopup from "@/components/TagPopup.vue";
 import { Dialog, Toast } from "@nutui/nutui";
 import { storeToRefs } from "pinia";
@@ -355,7 +325,6 @@ import {
   provide,
   reactive,
   ref,
-  shallowRef,
   toRaw,
   watchEffect,
   watch,
@@ -406,11 +375,11 @@ const editorTabsEnabled = computed(() => {
   if (editorGroupingMode.value === "always") return true;
   return isEditMode.value;
 });
-type SubEditorTab = "content" | "quota" | "actions";
+type SubEditorTab = "content" | "quota";
 const SUB_EDITOR_TABS: readonly SubEditorTab[] =
   editType === "subs"
-    ? ["content", "quota", "actions"]
-    : ["content", "actions"];
+    ? ["content", "quota"]
+    : ["content"];
 const SUB_EDITOR_PROP_TO_TAB: Partial<Record<string, SubEditorTab>> = {
   name: "content",
   source: "content",
@@ -581,8 +550,6 @@ const selectedSubsDisplay = computed(() => selectedSubs.value.replace(/^:\s*/, "
 
 const isInit = ref(false);
 const ruleForm = ref<any>(null);
-const actionsChecked = reactive([]);
-const actionsList = reactive([]);
 const isget = ref(false);
 const form = reactive<any>({
   name: "",
@@ -604,8 +571,6 @@ const form = reactive<any>({
 });
 provide("form", form);
 
-// 排除非动作卡片
-const ignoreList = ["Quick Setting Operator"];
 watch(
   () => cmStore.EditCode['SubEditer'],
   (newCode) => {
@@ -702,51 +667,6 @@ watchEffect(() => {
       break;
   }
 
-  if (sourceData.process.length > 0) {
-    form.process.forEach((item) => {
-      const { type, id, customName, disabled } = item;
-
-      if (!ignoreList.includes(type)) {
-        actionsChecked.push([id, type !== "Response Transformer"]);
-        const action = {
-          type,
-          id,
-          customName,
-          tipsDes: t(`editorPage.subConfig.nodeActions['${type}'].tipsDes`),
-          component: null,
-          enabled: !disabled,
-        };
-        switch (type) {
-          case "Flag Operator":
-          case "Sort Operator":
-          case "Resolve Domain Operator":
-            action.component = shallowRef(ActionRadio);
-            break;
-          case "Region Filter":
-          case "Type Filter":
-            action.component = shallowRef(FilterSelect);
-            break;
-          case "Regex Filter":
-          case "Regex Sort Operator":
-          case "Regex Delete Operator":
-          case "Regex Rename Operator":
-            action.component = shallowRef(Regex);
-            break;
-          case "Handle Duplicate Operator":
-            action.component = shallowRef(HandleDuplicate);
-            break;
-          case "Script Filter":
-          case "Script Operator":
-          case "Response Transformer":
-            action.component = shallowRef(Script);
-            break;
-          default:
-            break;
-        }
-        actionsList.push(action);
-      }
-    });
-  }
   // 标记 加载完成
   isInit.value = true;
   return;
@@ -802,20 +722,8 @@ watch(
   { immediate: true },
 );
 
-const addAction = (val) => {
-  addItem(form, actionsList, actionsChecked, val, t);
-};
-
 const setEditorLanguage = (language) => {
   form.editorLanguage = language || null;
-};
-
-const deleteAction = (id) => {
-  deleteItem(form, actionsList, actionsChecked, id);
-};
-
-const toggleAction = (id) => {
-  toggleItem(actionsList, id);
 };
 
 // Only the origin is opened, so the path, query and token in the link never leave the page.
@@ -931,7 +839,6 @@ const submit = () => {
     } else {
       delete data.quota;
     }
-    data.process = actionsToProcess(data.process, actionsList, ignoreList);
     if (data.ignoreFailedRemoteSub === "disabled"){
       data.ignoreFailedRemoteSub = false;
     }
@@ -1313,17 +1220,6 @@ const urlValidator = (val: string): Promise<boolean> => {
   //   return true
   // });
 
-const actionBlockRef = ref(null)
-const customNameModeFlag = ref(false)
-const updateCustomNameModeFlag = (flag) => customNameModeFlag.value = flag
-const handleEditGlobalClick = () => {
-  if (actionBlockRef.value) {
-    if (customNameModeFlag.value) {
-      // exit
-      actionBlockRef.value.exitAllEditName();
-    }
-  }
-}
 </script>
 
 <style lang="scss" scoped>

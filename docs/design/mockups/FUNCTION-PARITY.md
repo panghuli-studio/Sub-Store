@@ -8,15 +8,15 @@
 
 默认界面由 `site/App.vue` 与当前设计组件组成，不加载原版页面或 iframe。原版源码仅用于核对字段和操作，不能以文件存在或源码一致代替当前设计的功能验收。
 
-当前设计组件：`AboutView.vue`（关于）、`ResourceEditor.vue`（订阅／文件／分享）、`ProcessorEditor.vue`（加工链）、`CodeEditor.vue`（代码工具）、`ResourcePreview.vue`（文件与节点比较）。FormKit 2.10.0 管理表单，CodeMirror 6 管理代码编辑，qrcode 1.5.4 生成示例链接二维码，保留原有 Vue 与图标体系。
+当前设计组件：`AboutView.vue`（关于）、`ResourceEditor.vue`（订阅／文件／分享）、`ProcessorEditor.vue`（文件编辑的加工链）、`CodeEditor.vue`（代码工具）、`ResourcePreview.vue`（文件与节点比较）。FormKit 2.10.0 管理表单，CodeMirror 6 管理代码编辑，qrcode 1.5.4 生成示例链接二维码，保留原有 Vue 与图标体系。
 
 ## 功能对照
 
 | 模块 | 保留范围 | 原版来源 |
 |---|---|---|
 | 订阅与组合 | 新建、导入、标签、分组、排序、流量、自动更新、预览、副本、导出、删除 | `views/Sub.vue`、`components/SubListItem.vue` |
-| 订阅编辑 | 名称、远程／本地来源、额度、组合选源和排序；已有隐藏字段保留 | `views/SubEditor.vue` |
-| 节点和脚本处理 | 加工链、脚本和参数、启停、排序、逐项预览 | `views/editor/`、`components/ParamsEditor.vue` |
+| 订阅编辑 | 名称、远程／本地来源、额度、组合选源和排序；已有加工配置和隐藏字段保留，界面不展示、不编辑 | `views/SubEditor.vue` |
+| 文件的节点和脚本处理 | 文件编辑里的加工链、脚本和参数、启停、排序、逐项预览 | `views/editor/`、`components/ParamsEditor.vue` |
 | 对比和预览 | 前后节点表、过滤结果、属性、复制、代码工具和外部资源 | `views/CompareTable.vue`、`views/FilePreview.vue` |
 | 文件编辑 | 名称、文件类型、来源、下载、内容、节点引用和加工链；已有请求配置保留 | `views/FileEditor.vue` |
 | 代码编辑器 | 全屏、导入、语言、撤销重做、格式化、搜索、复制、清空、粘贴 | `views/editCode/cmView.vue` |
