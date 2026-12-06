@@ -7,7 +7,7 @@ import AboutView from './AboutView.vue';
 import ResourceEditor from './ResourceEditor.vue';
 import ResourcePreview from './ResourcePreview.vue';
 import SubQrPanel from './SubQrPanel.vue';
-import RefreshSplit from './RefreshSplit.vue'; import CardMenu from './CardMenu.vue'; import NodePanel from './NodePanel.vue';
+import { ago, exactTime } from './ago.js'; import RefreshSplit from './RefreshSplit.vue'; import CardMenu from './CardMenu.vue'; import NodePanel from './NodePanel.vue';
 import QRCode from 'qrcode';
 import { t, actionHelp } from './i18n.js';
 import { files as fileFixtures, lists } from './data.js';
@@ -130,7 +130,8 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
      <article v-for="item in rows" :key="item.id" class="card" :data-edit="page==='subs'||null" draggable="true" @dragstart="dragIndex=currentSource.indexOf(item)" @dragover.prevent @drop.prevent="reorder(dragIndex,currentSource.indexOf(item))" :class="{'card-disabled':disabled,'is-open':openIds.has(item.id)}">
       <div class="card-head">
        <div class="file-symbol" :class="page==='shares'?'':'type-'+item.type"><IconButton :label="labelForIcon(item.type)" :icon="page==='files'?fileIcons[item.type]:page==='shares'?'faLink':item.type==='collection'?'faLayerGroup':item.type==='remote'?'faGlobe':'faFileLines'" read-only /></div>
-       <h2><button class="name-button" :disabled="disabled" @click="page==='shares'?shareDetails(item):page==='subs'?perform('subEdit',item):show('preview',item)">{{ item.displayName||t(item.name) }}</button></h2>
+       <div class="card-title"><h2><button class="name-button" :disabled="disabled" @click="page==='shares'?shareDetails(item):page==='subs'?perform('subEdit',item):show('preview',item)">{{ item.displayName||t(item.name) }}</button></h2>
+       <span v-if="page==='subs'&&item.type==='remote'" class="card-updated" :title="item.updatedAt?exactTime(item.updatedAt):''">{{ item.updatedAt?t('cardUpdated').replace('{ago}',ago(item.updatedAt)):t('cardNeverUpdated') }}</span></div>
        <div class="card-actions">
         <RefreshSplit v-if="page==='subs'" :item="item" :busy="updating===item.id" :disabled="disabled" @refresh="refreshSub(item)" @update="patch=>Object.assign(item,patch)" /><IconButton v-for="action in cardActions(item)" :key="action.label" :class="{'card-secondary':!action.primary}" :label="action.label" :icon="action.icon" :danger="action.danger" :disabled="action.disabled" @activate="action.run()" /><CardMenu class="card-more" :items="cardActions(item).filter(action=>!action.primary)" @select="action=>action.run()" /><IconButton v-if="nodeCapable(item)" class="card-toggle" :label="openIds.has(item.id)?'nodeCollapse':'nodeExpand'" icon="faChevronDown" :expanded="openIds.has(item.id)" :controls="'nodes-'+item.id" @activate="toggleNodes(item)" />
        </div>
