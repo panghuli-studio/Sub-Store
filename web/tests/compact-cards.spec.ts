@@ -14,19 +14,20 @@ for (const width of [375, 1280]) for (const theme of ['dark']) {
       const geometry = await cards.evaluateAll(xs => xs.map(el => {
         const rect = el.getBoundingClientRect();
         const title = el.querySelector('h2')!.getBoundingClientRect();
+        const content = el.querySelector('.studio-card-content')!.getBoundingClientRect();
         const actions = el.querySelector('.studio-card-actions')!.getBoundingClientRect();
         const wrapped = actions.y >= title.y + title.height;
         return {
           wrapped,
           height: rect.height,
-          aligned: Math.abs(title.y + title.height / 2 - actions.y - actions.height / 2) < 1,
+          aligned: Math.abs(content.y + content.height / 2 - actions.y - actions.height / 2) < 1,
           flushRight: Math.abs(rect.right - 17 - actions.right) < 1,
         };
       }));
       for (const card of geometry) {
         if (card.wrapped) {
           expect(width).toBe(375);
-          expect(card.height).toBe(110);
+          expect(card.height).toBeCloseTo(112, 0);
           expect(card.flushRight).toBe(true);
         } else {
           expect(card.height).toBe(width === 375 ? 70 : 66);

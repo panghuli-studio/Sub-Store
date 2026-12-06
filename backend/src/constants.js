@@ -2,6 +2,7 @@ export const SCHEMA_VERSION_KEY = 'schemaVersion';
 export const SETTINGS_KEY = 'settings';
 export const SUBS_KEY = 'subs';
 export const MANUAL_SUBS_KEY = 'manualSubs';
+export const SUB_UPDATES_KEY = 'subUpdates';
 export const COLLECTIONS_KEY = 'collections';
 export const FILES_KEY = 'files';
 export const MODULES_KEY = 'modules';

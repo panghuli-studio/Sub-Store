@@ -18,6 +18,8 @@
           : 'file-lines'
     "
     :placeholder-label="typeLabel"
+    :subtitle="updatedText"
+    :subtitle-title="updatedExact"
     :title-disabled="props.disabled"
     open-on-card-click
     :open="nodesOpen"
@@ -424,6 +426,7 @@ const onClickRefresh = async () => {
       ? await subsApi.downloadOne(name, { noCache: true })
       : await service.get("/download/collection/" + encodeURIComponent(name), { params: { noCache: true } });
     if (!response || response.status < 200 || response.status >= 300) return;
+    await subsStore.fetchUpdateStatus();
     await refreshSubFlowsIfNeeded();
     showNotify({ title: t("globalNotify.refresh.succeed") });
   } catch {
@@ -515,6 +518,28 @@ const refreshSubFlowsIfNeeded = async () => {
   }
 };
 
+const updatedAt = computed(() => {
+  if (props.type !== "sub" || props.sub.source !== "remote") return undefined;
+  return isManual.value
+    ? subsStore.manualStatus[name]?.updatedAt
+    : subsStore.updateStatus[name]?.updatedAt;
+});
+const agoText = (iso: string) => {
+  const minutes = Math.max(0, Math.floor((Date.now() - dayjs(iso).valueOf()) / 60000));
+  if (minutes < 1) return t("studio.agoJustNow");
+  if (minutes < 60) return t("studio.agoMinutes", { n: minutes });
+  if (minutes < 1440) return t("studio.agoHours", { n: Math.floor(minutes / 60) });
+  return t("studio.agoDays", { n: Math.floor(minutes / 1440) });
+};
+const updatedText = computed(() => {
+  if (props.type !== "sub" || props.sub.source !== "remote") return undefined;
+  return updatedAt.value
+    ? t("studio.cardUpdated", { ago: agoText(updatedAt.value) })
+    : t("studio.cardNeverUpdated");
+});
+const updatedExact = computed(() =>
+  updatedAt.value ? dayjs(updatedAt.value).format("YYYY-MM-DD HH:mm:ss") : undefined,
+);
 const refreshLabel = computed(() => {
   if (!isManual.value) return t('studio.refreshNow');
   const at = subsStore.manualStatus[name]?.updatedAt;

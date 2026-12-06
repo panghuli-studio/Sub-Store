@@ -214,6 +214,7 @@ export const useSubsStore = defineStore('subsStore', {
     return {
       subs: [],
       manualStatus: {} as Record<string, { updatedAt: string | null; hasContent: boolean }>,
+      updateStatus: {} as Record<string, { updatedAt: string }>,
       collections: [],
       flows: {},
       files: [],
@@ -273,12 +274,20 @@ export const useSubsStore = defineStore('subsStore', {
         if (subs.status === 'fulfilled' && subs.value) state.subs = subs.value;
         if (collections.status === 'fulfilled' && collections.value) state.collections = collections.value;
       });
-      await this.fetchManualStatus();
+      await Promise.all([this.fetchManualStatus(), this.fetchUpdateStatus()]);
     },
     setOneData(type: string, name: string, data: any) {
       const index = this[type].findIndex(item => item.name === name);
       if (index !== -1) {
         this[type][index] = data;
+      }
+    },
+    async fetchUpdateStatus() {
+      try {
+        const res = await subsApi.getUpdateStatus();
+        if (res?.data?.status === 'success') this.updateStatus = res.data.data;
+      } catch (error) {
+        console.log('fetchUpdateStatus error', error);
       }
     },
     async fetchManualStatus() {
@@ -304,7 +313,7 @@ export const useSubsStore = defineStore('subsStore', {
         if (res?.data?.status === 'success') {
           const index = this[type].findIndex(item => item.name === name);
           this[type][index] = res.data.data;
-          if (type === 'subs') await this.fetchManualStatus();
+          if (type === 'subs') await Promise.all([this.fetchManualStatus(), this.fetchUpdateStatus()]);
         } 
       } catch (error) {
         console.log('updateOneData error', error);

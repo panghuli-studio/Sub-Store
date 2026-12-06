@@ -320,6 +320,7 @@ async function produceArtifact({
                                         returnRaw: true,
                                         noFlow: skipFlow,
                                         updateInterval: sub.updateInterval,
+                                        subName: sub.name,
                                     },
                                 );
                             } catch (err) {
@@ -392,6 +393,7 @@ async function produceArtifact({
                                               noFlow: skipFlow,
                                               updateInterval:
                                                   sub.updateInterval,
+                                              subName: sub.name,
                                           },
                                       );
                                   } catch (err) {
@@ -617,6 +619,7 @@ async function produceArtifact({
                                                               sub.noFlow,
                                                           updateInterval:
                                                               sub.updateInterval,
+                                                          subName: sub.name,
                                                       },
                                                   );
                                               } catch (err) {

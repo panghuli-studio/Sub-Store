@@ -4,6 +4,7 @@ interface SubsStoreState {
   flows: FlowsDict;
   files: any[];
   manualStatus: Record<string, { updatedAt: string | null; hasContent: boolean }>;
+  updateStatus: Record<string, { updatedAt: string }>;
 }
 
 interface FlowsDict {
