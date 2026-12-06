@@ -25,3 +25,29 @@ for (const width of [375, 1280])
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
   });
+
+for (const width of [375, 1280])
+  test(`untitled editor dialogs keep no empty heading row ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await installBackend(page);
+    for (const path of ['/edit/subs/JMS-demo', '/edit/collections/all']) {
+      await page.goto(path);
+      const dialog = page.locator('.studio-route-dialog');
+      await expect(dialog).toBeVisible();
+      const box = (await dialog.boundingBox())!;
+      const heading = (await dialog.locator('.studio-detail-heading').boundingBox())!;
+      const close = (await dialog.locator('.studio-detail-heading .studio-icon-button').boundingBox())!;
+      const name = (await dialog.locator('.studio-editor-name input').boundingBox())!;
+      expect(heading.height).toBe(0);
+      // The dialog's own padding is the only space above the first field.
+      expect((await dialog.locator('.studio-editor-name').boundingBox())!.y - box.y).toBeLessThanOrEqual(26);
+      expect(Math.min(close.width, close.height)).toBeGreaterThanOrEqual(36);
+      const overlaps = close.x < name.x + name.width && close.x + close.width > name.x && close.y < name.y + name.height && close.y + close.height > name.y;
+      expect(overlaps).toBe(false);
+      expect(close.x + close.width).toBeLessThanOrEqual(box.x + box.width);
+    }
+    await page.goto('/edit/files/import-urls');
+    const titled = page.locator('.studio-route-dialog .studio-detail-heading');
+    await expect(titled).toBeVisible();
+    expect((await titled.boundingBox())!.height).toBeGreaterThan(0);
+  });
