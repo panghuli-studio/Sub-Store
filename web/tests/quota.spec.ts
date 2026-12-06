@@ -22,9 +22,9 @@ test("subscription cards list their actions, and open the editor elsewhere", asy
   await installBackend(page);
   await page.goto("/subs");
   for (const [name, actions] of [
-    ["JMS · 示例订阅", [/^立即更新/, "更新间隔", "预览处理结果", "订阅二维码", "删除订阅"]],
-    ["ByWave · 示例订阅", [/^立即更新/, "预览处理结果", "节点二维码", "删除订阅"]],
-    ["全部来源 · 示例组合", [/^立即更新/, "预览处理结果", "删除订阅"]],
+    ["JMS · 示例订阅", [/^立即更新/, "更新间隔", "预览处理结果", "订阅二维码", "删除订阅", "展开节点列表"]],
+    ["ByWave · 示例订阅", [/^立即更新/, "预览处理结果", "节点二维码", "删除订阅", "展开节点列表"]],
+    ["全部来源 · 示例组合", [/^立即更新/, "预览处理结果", "删除订阅", "展开节点列表"]],
   ] as const) {
     const buttons = card(page, name).locator(".studio-card-actions button");
     await expect(buttons).toHaveCount(actions.length);

@@ -20,6 +20,7 @@
     :placeholder-label="typeLabel"
     :title-disabled="props.disabled"
     open-on-card-click
+    :open="nodesOpen"
     @open="onClickEdit"
     @symbol="compareSub"
   >
@@ -35,7 +36,7 @@
       />
     </template>
     <template #actions>
-      <CardActions :actions="cardActions" :disabled="props.disabled">
+      <CardActions :actions="cardActions" :disabled="props.disabled" :toggle="{ expanded: nodesOpen, controls: nodesId }" @toggle="nodesOpen = !nodesOpen">
         <template #primary>
           <AutoUpdatePill v-if="props.type === 'sub' && props.sub.source === 'remote'"
             :update-mode="autoMode" :update-interval="autoInterval" :disabled="props.disabled || autoSaving"
@@ -45,6 +46,9 @@
           </span>
         </template>
       </CardActions>
+    </template>
+    <template #panel>
+      <NodePanel v-if="nodesOpen" :id="nodesId" :type="props.type" :source="props[props.type]" />
     </template>
   </ListCard>
 
@@ -70,7 +74,7 @@ import service from "@/api";
 import { Toast } from "@nutui/nutui";
 import dayjs from "dayjs";
 import { storeToRefs } from "pinia";
-import { computed, ref, toRaw, watch } from "vue";
+import { computed, ref, toRaw, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 
@@ -82,6 +86,7 @@ import AutoUpdatePill from "@/components/studio/AutoUpdatePill.vue";
 import ListCard from "@/components/studio/ListCard.vue";
 import CardActions from "@/components/studio/CardActions.vue";
 import type { CardAction } from "@/components/studio/cardActions";
+import NodePanel from "@/components/studio/NodePanel.vue";
 import SubQrDialog from "@/components/studio/SubQrDialog.vue";
 import { usePopupRoute } from "@/hooks/usePopupRoute";
 import { useAppNotifyStore } from "@/store/appNotify";
@@ -105,6 +110,8 @@ const { t } = useI18n();
 
 let scrollTop = 0;
 
+const nodesOpen = ref(false);
+const nodesId = "nodes-" + useId();
 const qrIsVisible = ref(false);
 const compareTableIsVisible = ref(false);
 usePopupRoute(compareTableIsVisible);

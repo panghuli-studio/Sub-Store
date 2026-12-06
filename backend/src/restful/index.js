@@ -20,6 +20,7 @@ import registerSortingRoutes from './sort';
 import registerMiscRoutes from './miscs';
 import registerNodeInfoRoutes from './node-info';
 import registerParserRoutes from './parser';
+import registerSpeedRoutes from './speed';
 import registerAgeRoutes from './age';
 import { consumeShareToken } from './token';
 import { AGE_PUBLIC_KEY } from '@/utils/age';
@@ -134,6 +135,7 @@ export default function serve() {
     registerNodeInfoRoutes($app);
     registerMiscRoutes($app);
     registerParserRoutes($app);
+    registerSpeedRoutes($app);
     registerAgeRoutes($app);
 
     $app.start();

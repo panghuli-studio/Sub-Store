@@ -28,6 +28,15 @@
         </DropdownMenuContent>
       </DropdownMenuPortal>
     </DropdownMenuRoot>
+    <UiIconButton
+      v-if="toggle"
+      class="studio-card-toggle"
+      :label="t(toggle.expanded ? 'studio.nodeCollapse' : 'studio.nodeExpand')"
+      icon="chevron-down"
+      :expanded="toggle.expanded"
+      :controls="toggle.controls"
+      @activate="emit('toggle')"
+    />
   </div>
 </template>
 <script setup lang="ts">
@@ -38,7 +47,8 @@ import { DropdownMenuRoot, DropdownMenuTrigger, DropdownMenuPortal, DropdownMenu
 import UiIconButton from './UiIconButton.vue';
 import UiButton from './UiButton.vue';
 import type { CardAction } from './cardActions';
-const props = defineProps<{ actions: CardAction[]; disabled?: boolean }>();
+const props = defineProps<{ actions: CardAction[]; disabled?: boolean; toggle?: { expanded: boolean; controls: string } }>();
+const emit = defineEmits(['toggle']);
 const { t } = useI18n();
 const narrow = useMediaQuery('(max-width: 700px)');
 const visibleActions = computed(() => props.actions.filter(action => !narrow.value || action.primary));

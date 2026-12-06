@@ -7,7 +7,7 @@ import AboutView from './AboutView.vue';
 import ResourceEditor from './ResourceEditor.vue';
 import ResourcePreview from './ResourcePreview.vue';
 import SubQrPanel from './SubQrPanel.vue';
-import RefreshSplit from './RefreshSplit.vue'; import CardMenu from './CardMenu.vue';
+import RefreshSplit from './RefreshSplit.vue'; import CardMenu from './CardMenu.vue'; import NodePanel from './NodePanel.vue';
 import QRCode from 'qrcode';
 import { t, actionHelp } from './i18n.js';
 import { files as fileFixtures, lists } from './data.js';
@@ -51,9 +51,10 @@ const notify=key=>{toast.value=t(key);clearTimeout(toastTimer);toastTimer=setTim
 function navigateFromChild(key){page.value=key;location.hash='/'+key}
 function navigate(key){selectedIds.value=[];typeFilter.value='';tagFilter.value='';workspace.value?.navigate('/'+key);page.value=key;location.hash='/'+key;filter.value='all';query.value='';window.scrollTo(0,0)}
 window.addEventListener('hashchange',()=>{if(readHash()){filter.value='all';query.value=''}});
+const openIds=ref(new Set((params.get('expand')||'').split(',').filter(Boolean)));
 watch(theme,value=>{document.documentElement.dataset.theme=value;updateUrl()},{immediate:true});
 watch(state,()=>updateUrl());
-function updateUrl(){const q=new URLSearchParams({theme:theme.value,state:state.value});if(reference)q.set('reference','1');history.replaceState({},'',location.pathname+'?'+q.toString()+'#/'+pageHash())}
+function updateUrl(){const q=new URLSearchParams({theme:theme.value,state:state.value});if(openIds.value.size)q.set('expand',[...openIds.value].join(','));if(reference)q.set('reference','1');history.replaceState({},'',location.pathname+'?'+q.toString()+'#/'+pageHash())}
 function show(kind,item=null){toast.value='';activeItem.value=item;dialogKind.value=kind;nameInput.value=item?t(item.name):'';activePreview.value='processed';subUrl.value=item?(item.url||'https://example.com/subscription'):'';subContent.value=item?.content||'vless://example-node';subMembers.value=[...(item?.members||['jms','bywave'])];nextTick(()=>dialog.value.showModal())}
 function close(){dialog.value?.close();dialogKind.value='';returnEditor.value=null}
 async function copyLink(item,action){const url='https://demo.example.invalid/'+(action==='shareCopy'?'share/':'download/')+encodeURIComponent(action==='shareCopy'?(item.token||item.id):t(item.name));try{await navigator.clipboard.writeText(url);notify('已复制示例链接')}catch{notify('无法复制，请在分享详情中手动选择链接')}}
@@ -67,6 +68,8 @@ const cardActions=item=>{const d=disabled.value;const A=(label,icon,run,o={})=>(
  if(page.value==='files')return [A('fileCopy','faClone',()=>perform('fileCopy',item)),A('fileEdit','faPenNib',()=>perform('fileEdit',item),{primary:true}),A('preview','faEye',()=>perform('preview',item)),A('duplicate','faPaste',()=>perform('duplicate',item)),A('export','faFileExport',()=>perform('export',item)),A('delete','faTrashCan',()=>perform('delete',item),{danger:true})];
  if(page.value==='shares')return [A('shareSource','faLink',()=>perform('shareSource',item)),A('shareCopy','faClone',()=>perform('shareCopy',item),{primary:true}),A('shareEdit','faPenNib',()=>perform('shareEdit',item)),A('shareDelete','faTrashCan',()=>perform('shareDelete',item),{danger:true})];
  return []};
+const nodeCapable=item=>page.value==='subs'||(page.value==='files'&&item.type!=='config');
+function toggleNodes(item){const next=new Set(openIds.value);next.has(item.id)?next.delete(item.id):next.add(item.id);openIds.value=next;updateUrl()}
 const updating=ref('');
 const manual=item=>item.type==='remote'&&item.updateMode==='manual';
 function refreshSub(item){
@@ -124,14 +127,15 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
      <button class="button primary" @click="state==='empty'?add():state==='disconnected'?show('connection'):refresh()">{{ t(state==='empty'?'emptyAdd':state==='error'?'retry':'connect') }}</button>
     </section>
     <section v-else-if="rows.length" class="cards-grid" :class="{'single-column':single}" :aria-label="title">
-     <article v-for="item in rows" :key="item.id" class="card" :data-edit="page==='subs'||null" draggable="true" @dragstart="dragIndex=currentSource.indexOf(item)" @dragover.prevent @drop.prevent="reorder(dragIndex,currentSource.indexOf(item))" :class="{'card-disabled':disabled}">
+     <article v-for="item in rows" :key="item.id" class="card" :data-edit="page==='subs'||null" draggable="true" @dragstart="dragIndex=currentSource.indexOf(item)" @dragover.prevent @drop.prevent="reorder(dragIndex,currentSource.indexOf(item))" :class="{'card-disabled':disabled,'is-open':openIds.has(item.id)}">
       <div class="card-head">
        <div class="file-symbol" :class="page==='shares'?'':'type-'+item.type"><IconButton :label="labelForIcon(item.type)" :icon="page==='files'?fileIcons[item.type]:page==='shares'?'faLink':item.type==='collection'?'faLayerGroup':item.type==='remote'?'faGlobe':'faFileLines'" read-only /></div>
        <h2><button class="name-button" :disabled="disabled" @click="page==='shares'?shareDetails(item):page==='subs'?perform('subEdit',item):show('preview',item)">{{ item.displayName||t(item.name) }}</button></h2>
        <div class="card-actions">
-        <RefreshSplit v-if="page==='subs'" :item="item" :busy="updating===item.id" :disabled="disabled" @refresh="refreshSub(item)" @update="patch=>Object.assign(item,patch)" /><IconButton v-for="action in cardActions(item)" :key="action.label" :class="{'card-secondary':!action.primary}" :label="action.label" :icon="action.icon" :danger="action.danger" :disabled="action.disabled" @activate="action.run()" /><CardMenu class="card-more" :items="cardActions(item).filter(action=>!action.primary)" @select="action=>action.run()" />
+        <RefreshSplit v-if="page==='subs'" :item="item" :busy="updating===item.id" :disabled="disabled" @refresh="refreshSub(item)" @update="patch=>Object.assign(item,patch)" /><IconButton v-for="action in cardActions(item)" :key="action.label" :class="{'card-secondary':!action.primary}" :label="action.label" :icon="action.icon" :danger="action.danger" :disabled="action.disabled" @activate="action.run()" /><CardMenu class="card-more" :items="cardActions(item).filter(action=>!action.primary)" @select="action=>action.run()" /><IconButton v-if="nodeCapable(item)" class="card-toggle" :label="openIds.has(item.id)?'nodeCollapse':'nodeExpand'" icon="faChevronDown" :expanded="openIds.has(item.id)" :controls="'nodes-'+item.id" @activate="toggleNodes(item)" />
        </div>
       </div>
+      <NodePanel v-if="nodeCapable(item)&&openIds.has(item.id)" :id="'nodes-'+item.id" :item-id="item.id" />
      </article>
     </section>
     <section v-else class="state-panel"><h2>{{ t('noSearch') }}</h2><p>{{ t('noSearchBody') }}</p></section>

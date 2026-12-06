@@ -1,4 +1,5 @@
 export const I = {
+ nodeExpand:'展开节点列表', nodeCollapse:'收起节点列表', nodeList:'节点列表', nodeTestAll:'测试全部节点', nodeTest:'测速', nodeTesting:'测速中', nodeTimeout:'超时', nodeEmpty:'暂无节点', nodeCount:'共 {n} 个节点', nodeTestDone:'已测完 {n} 个节点', justNow:'刚刚', minutesAgo:'{n} 分钟前', hoursAgo:'{n} 小时前', daysAgo:'{n} 天前',
  订阅二维码:'订阅二维码', 节点二维码:'节点二维码',
  notes:'交互说明', notesIntro:'本轮设计的范围、真实行为与待确认内容', skipContent:'跳到主要内容', appearanceDemo:'已模拟切换图标提示偏好；本轮演示继续展示提示', app:'Sub-Store', prototype:'交互设计稿', sample:'示例数据 · 不连接真实后端',
  files:'文件', subs:'订阅', shares:'分享', about:'关于', help:'图标说明',

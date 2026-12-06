@@ -15,12 +15,25 @@ for (const width of [375, 1280]) for (const theme of ['dark']) {
         const rect = el.getBoundingClientRect();
         const title = el.querySelector('h2')!.getBoundingClientRect();
         const actions = el.querySelector('.studio-card-actions')!.getBoundingClientRect();
-        return { height: rect.height, aligned: Math.abs(title.y + title.height / 2 - actions.y - actions.height / 2) < 1 };
+        const wrapped = actions.y >= title.y + title.height;
+        return {
+          wrapped,
+          height: rect.height,
+          aligned: Math.abs(title.y + title.height / 2 - actions.y - actions.height / 2) < 1,
+          flushRight: Math.abs(rect.right - 17 - actions.right) < 1,
+        };
       }));
       for (const card of geometry) {
-        expect(card.height).toBe(width === 375 ? 70 : 66);
-        expect(card.aligned).toBe(true);
+        if (card.wrapped) {
+          expect(width).toBe(375);
+          expect(card.height).toBe(110);
+          expect(card.flushRight).toBe(true);
+        } else {
+          expect(card.height).toBe(width === 375 ? 70 : 66);
+          expect(card.aligned).toBe(true);
+        }
       }
+      if (width === 1280) expect(geometry.some(card => card.wrapped)).toBe(false);
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
       const violations = (await new AxeBuilder({ page }).include('.studio-card').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations;
       expect(violations).toEqual([]);

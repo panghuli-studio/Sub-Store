@@ -11,6 +11,10 @@ RUN apk add --no-cache curl tzdata git procps openssl ca-certificates \
     && cp /usr/share/zoneinfo/$TIME_ZONE /etc/localtime \
     && echo $TIME_ZONE > /etc/timezone
 
+# mihomo core for the node speed test, fetched and verified by fetch-mihomo.sh.
+ARG TARGETARCH
+COPY mihomo/linux-${TARGETARCH}/mihomo /usr/local/bin/mihomo
+
 COPY backend/dist/sub-store.bundle.js /opt/app/sub-store.bundle.js
 COPY frontend /opt/app/frontend
 
