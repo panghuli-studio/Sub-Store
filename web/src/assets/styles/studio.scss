@@ -813,6 +813,15 @@ body {
 .studio-detail-heading.title-hidden {
   justify-content: flex-end;
 }
+.studio-route-dialog.is-untitled .studio-detail-heading {
+  height: 0;
+  margin: 0;
+}
+.studio-route-dialog.is-untitled .studio-detail-heading .studio-icon-button {
+  position: relative;
+  z-index: 1;
+  margin: -14px -10px 0 0;
+}
 .studio-detail-heading h2 {
   margin: 0;
   font-size: 20px;
@@ -908,6 +917,9 @@ body {
   background: var(--surface) !important;
   border-top: 1px solid var(--line);
   justify-content: flex-end;
+}
+.studio-route-dialog.is-untitled .bottom-btn-wrapper {
+  margin-top: 16px !important;
 }
 .studio-route-dialog .bottom-btn-wrapper .nut-button {
   max-width: 160px;

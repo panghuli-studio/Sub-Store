@@ -16,7 +16,7 @@
         :visible="true"
         position="center"
         :pop-class="
-          'studio-route-dialog studio-dialog'
+          'studio-route-dialog studio-dialog' + (hideTitle ? ' is-untitled' : '')
         "
         :lock-scroll="true"
         role="dialog"

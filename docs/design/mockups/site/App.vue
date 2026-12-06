@@ -151,7 +151,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
  </div>
  <nav class="mobile-nav" :aria-label="t('app')"><a v-for="[key,icon] in visibleNav" :key="key" :href="'#/'+key" :class="{active:page===key}" @click.prevent="navigate(key)"><FontAwesomeIcon :icon="icons[icon]" aria-hidden="true" /><span>{{ t(key) }}</span></a></nav>
  <div v-if="toast" class="toast" role="status"><FontAwesomeIcon :icon="icons.faCheck" aria-hidden="true" />{{ toast }}</div>
- <dialog ref="dialog" aria-labelledby="resource-dialog-title" :class="{'wide-dialog':dialogKind==='preview'}" @close="dialogKind=''" @click="event=>event.target===dialog&&close()">
+ <dialog ref="dialog" aria-labelledby="resource-dialog-title" :class="{'wide-dialog':dialogKind==='preview','is-untitled':dialogKind==='sub'}" @close="dialogKind=''" @click="event=>event.target===dialog&&close()">
   <div v-if="toast" class="dialog-toast" role="status">{{ toast }}</div>
   <div class="dialog-heading"><div><p v-if="activeItem&&dialogKind!=='sub'" class="eyebrow">{{ t(activeItem.name) }}</p><h2 id="resource-dialog-title" :class="{'sr-only':dialogKind==='sub'}">{{ t(dialogTitle) }}</h2></div><IconButton label="close" icon="faXmark" @activate="close" /></div>
   <button v-if="returnEditor" class="button" @click="resumeEditor">返回编辑，保留草稿</button>

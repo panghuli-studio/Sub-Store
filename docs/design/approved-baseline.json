@@ -1,14 +1,14 @@
 {
-  "designCommit": "d303fde03fbdf29399585736f112f8c04c1798e5",
-  "approvedAt": "2026-12-06",
-  "approval": "开发者：删除设置，不支持主题和语言切换；设计稿通过，开始改代码；移除显示信息页签；移除请求与输出页签，沿用已有值或默认值。 修正用户反馈的提示文字裁切，恢复完整显示，不改变已批准的卡片布局。 开发者确认后端初始化状态方案：请求未完成时保持加载，成功后继续初始化，失败沿用现有处理；删除独立的三秒计时器。 订阅编辑和组合订阅编辑去掉加工链页签，订阅只剩来源与内容、额度，组合订阅只剩来源与内容；文件编辑不变。 开发者：订阅卡片折叠箭头、节点列表和节点测速设计稿通过，开始开发；节点默认按延迟从小到大排序。",
+  "designCommit": "47b8ab1dd03d2c99dde0314d5edabb3a7aa95e6c",
+  "approvedAt": "2026-12-07",
+  "approval": "开发者：删除设置，不支持主题和语言切换；设计稿通过，开始改代码；移除显示信息页签；移除请求与输出页签，沿用已有值或默认值。 修正用户反馈的提示文字裁切，恢复完整显示，不改变已批准的卡片布局。 开发者确认后端初始化状态方案：请求未完成时保持加载，成功后继续初始化，失败沿用现有处理；删除独立的三秒计时器。 订阅编辑和组合订阅编辑去掉加工链页签，订阅只剩来源与内容、额度，组合订阅只剩来源与内容；文件编辑不变。 开发者：订阅卡片折叠箭头、节点列表和节点测速设计稿通过，开始开发；节点默认按延迟从小到大排序。 开发者：订阅和组合订阅编辑弹窗去掉只放关闭按钮的空头部，关闭按钮浮在右上角，保存栏上边距收到 16px；设计稿通过，开始改代码。",
   "files": {
     "DESIGN.md": "0658d4144ddd079befe35d766f13cf6397861fcca7b6b3a8215c5d4f696d7c5a",
     "docs/design/mockups/BACKEND-INITIALIZATION.md": "8b002109c3029fbd23e6dec7014b2a8a617d4d19f0db2edd5c468d6001892f49",
     "docs/design/mockups/DESIGN-COMMENTS.md": "1b546f2f857576819a53957529f6ab3a96bfd18366fb773fa8009fba94468cab",
     "docs/design/mockups/site/AboutView.vue": "089989aeb8e54b25643ad12ed6dcc82b93181acd97fb1138d0a180ee62343255",
     "docs/design/mockups/site/AgeKeyField.vue": "75277fd1f9adf49ccf7bf2dbd1e0803fee133f7f3958ac8985fb0c6a651854cb",
-    "docs/design/mockups/site/App.vue": "d10445e6a16c01d3cb8d8704c9e2e94a6219cb7b3ad207f92a02672f6dd4a0ae",
+    "docs/design/mockups/site/App.vue": "4e6a31cc50a3b29ec9541a93f589c5986454241b042341bd4ac3003d13533688",
     "docs/design/mockups/site/CardMenu.vue": "3b8c9272877dc2311e3950a129bf0c0b4b20bc9f7faece5658f75e720e520f77",
     "docs/design/mockups/site/CodeEditor.vue": "43443d4b4b41c364c33635dbc57b1519fdafc833aa27df67daf0a5e79bb7ba9e",
     "docs/design/mockups/site/IconButton.vue": "fe993292a5860ba695a27f96dc67c1d51746eeb27accebc7219090e2ccfb09c8",
@@ -25,6 +25,6 @@
     "docs/design/mockups/site/icons.js": "f4a49e74611b43d8aa4beee2103ef923778091e4d6a3448751697b2563902983",
     "docs/design/mockups/site/main.js": "2e89ebac1a7bc11fb95592223ba3d2415934f3cc062c9242e7acf518afc59267",
     "docs/design/mockups/site/nodes.js": "aafe77ea58d6ecd7034351a3362a42e0f3b8bfe9cb801a4653811d4ec79e3fbf",
-    "docs/design/mockups/site/proto.css": "ccbbe5607330f0392c183030e988db4a30c9b837b5e434d02f2910111d5564b3"
+    "docs/design/mockups/site/proto.css": "2ffbe7d0eac8548e0c4242eb6492076819aedba48538aadeabe5ac5061930562"
   }
 }
