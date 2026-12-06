@@ -28,6 +28,7 @@ import {
     stampQuota,
 } from '@/utils/quota';
 import { rejectUnsupportedDeleteMode } from '@/restful/delete-mode';
+import { getSubUpdates } from '@/utils/sub-updates';
 import { success, failed } from './response';
 import $ from '@/core/app';
 import {
@@ -50,6 +51,7 @@ export default function register($app) {
     $app.get('/api/sub/flow/:name', getFlowInfo);
     $app.post('/api/subs/flow-preview', previewFlow);
     $app.get('/api/subs/manual-status', listManualStatus);
+    $app.get('/api/subs/update-status', listUpdateStatus);
     $app.post('/api/sub/update/:name', updateManually);
 
     $app.route('/api/sub/:name')
@@ -66,6 +68,10 @@ export default function register($app) {
 // subscriptions API
 function listManualStatus(req, res) {
     success(res, getManualStatus($.read(SUBS_KEY) || []));
+}
+
+function listUpdateStatus(req, res) {
+    success(res, getSubUpdates());
 }
 
 async function updateManually(req, res) {

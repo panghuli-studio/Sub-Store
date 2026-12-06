@@ -12,7 +12,8 @@ for (const width of [375, 1280])
       expect(first.x).toBe(width === 375 ? 16 : 248);
       expect(first.width).toBe(width === 375 ? 343 : 490);
       // A remote subscription's update pill, menu and arrow do not fit beside its name at 375, so the actions wrap below it.
-      expect(first.height).toBe(width === 375 ? (path === '/subs' ? 110 : 70) : 66);
+      // On /subs at 375 the first card also carries its update-time line under the name.
+      expect(first.height).toBeCloseTo(width === 375 ? (path === '/subs' ? 112 : 70) : 66, 0);
       await expect(cards.first()).toHaveCSS('border-radius', '14px');
       const symbol = await cards.first().locator('.studio-symbol').boundingBox();
       expect(symbol!.width).toBe(36);

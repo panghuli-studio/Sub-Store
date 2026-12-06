@@ -141,6 +141,7 @@ export async function installBackend(page: Page, theme = "dark") {
     } else if (path.startsWith("/api/sub/flow/"))
       data = db.flow?.[decodeURIComponent(path.slice("/api/sub/flow/".length))] ?? { status: "noFlow" };
     else if (path === "/api/subs/flow-preview") data = db.preview ?? {};
+    else if (path === "/api/subs/update-status") data = db.updateStatus ?? {};
     else {
       const [, api, key, name] = path.split("/");
       const mapping: any = {

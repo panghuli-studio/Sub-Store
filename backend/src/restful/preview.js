@@ -114,6 +114,7 @@ async function compareSub(req, res) {
                                       {
                                           returnRaw: true,
                                           updateInterval: sub.updateInterval,
+                                          subName: sub.name,
                                       },
                                   );
                               } catch (err) {
@@ -282,6 +283,7 @@ async function compareCollection(req, res) {
                                                       returnRaw: true,
                                                       updateInterval:
                                                           sub.updateInterval,
+                                                      subName: sub.name,
                                                   },
                                               );
                                           } catch (err) {

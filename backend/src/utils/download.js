@@ -3,6 +3,7 @@ import { HTTP, ENV } from '@/vendor/open-api';
 import { hex_md5 } from '@/vendor/md5';
 import { getPolicyDescriptor } from '@/utils';
 import resourceCache from '@/utils/resource-cache';
+import { recordSubUpdate } from '@/utils/sub-updates';
 import headersResourceCache from '@/utils/headers-resource-cache';
 import {
     getFlowField,
@@ -481,6 +482,10 @@ export default async function download(
                     );
                     $.write(body, customCacheKey);
                 }
+            }
+
+            if (result.shouldCache && options?.subName) {
+                recordSubUpdate(options.subName);
             }
 
             rawResult = body;

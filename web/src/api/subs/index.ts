@@ -50,6 +50,12 @@ export function useSubsApi() {
         data,
       });
     },
+    getUpdateStatus: (): AxiosPromise<MyAxiosRes> => {
+      return request({
+        url: '/api/subs/update-status',
+        method: 'get',
+      });
+    },
     getManualStatus: (): AxiosPromise<MyAxiosRes> => {
       return request({
         url: '/api/subs/manual-status',
