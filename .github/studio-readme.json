@@ -1,0 +1,17 @@
+{
+  "title": "Sub-Store",
+  "description": "Panghuli Studio 派生仓库 · sub-store-org/Sub-Store",
+  "navigation": {
+    "项目介绍": "#overview",
+    "问题反馈": "https://github.com/panghuli-studio/Sub-Store/issues",
+    "赞助": "#support"
+  },
+  "private": false,
+  "badges": [
+    {
+      "label": "Upstream",
+      "image": "https://img.shields.io/badge/upstream-sub--store--org%2FSub--Store-8b5cf6?style=flat-square",
+      "url": "https://github.com/sub-store-org/Sub-Store"
+    }
+  ]
+}
