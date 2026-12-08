@@ -213,7 +213,7 @@ for (const width of [1280, 375]) {
     { path: "/subs", name: COLLECTION, type: "collection", source: "all" },
     { path: "/files", name: "Stash nodes", type: "file", source: "Stash nodes" },
   ]) {
-    test(`collapsed ${resource.type} can test all nodes from the header (${width})`, async ({ page }) => {
+    test(`collapsed ${resource.type} opens its nodes when testing from the header (${width})`, async ({ page }) => {
       const { speedPosts } = await backend(page, { count: 25 });
       await page.setViewportSize({ width, height: 900 });
       await page.goto(resource.path);
@@ -225,9 +225,8 @@ for (const width of [1280, 375]) {
       await expect.poll(() => speedPosts.length).toBe(3);
       expect(speedPosts.map(post => post.names.length)).toEqual([10, 10, 5]);
       expect(speedPosts.every(post => post.type === resource.type && post.name === resource.source)).toBe(true);
-      await expect(item.getByRole("button", { name: "展开节点列表" })).toHaveAttribute("aria-expanded", "false");
-      await expect(item.locator(".studio-node-panel")).toBeHidden();
-      await item.getByRole("button", { name: "展开节点列表" }).click();
+      await expect(item.getByRole("button", { name: "收起节点列表" })).toHaveAttribute("aria-expanded", "true");
+      await expect(item.locator(".studio-node-panel")).toBeVisible();
       await expect(item.locator(".studio-node-ms").first()).toHaveText("100");
       await expect(item.getByRole("button", { name: "测试全部节点" })).toHaveCount(1);
       await expect(item.locator(".studio-node-panel").getByRole("button", { name: "测试全部节点" })).toHaveCount(0);
@@ -254,7 +253,8 @@ test("batch test stays disabled while its response is pending", async ({ page })
   const testAll = item.getByRole("button", { name: "测试全部节点" });
   await testAll.click();
   await expect(testAll).toBeDisabled();
-  await item.getByRole("button", { name: "展开节点列表" }).click();
+  await expect(item.getByRole("button", { name: "收起节点列表" })).toHaveAttribute("aria-expanded", "true");
+  await expect(item.locator(".studio-node-panel")).toBeVisible();
   await expect(item.locator(".studio-node-tile.is-testing")).toHaveCount(4);
   finish();
   await expect(testAll).toBeEnabled();
