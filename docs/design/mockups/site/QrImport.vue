@@ -25,13 +25,13 @@ function decoded(raw) {
 }
 async function scan(captured) {
  release(); stream = captured; const request = generation;
- visible.value = true; await nextTick(); if(!dialog.value.open) dialog.value.showModal();
+ visible.value = true; await nextTick(); if(!dialog.value.open) dialog.value.showModal(); dialog.value.focus();
  try {
   const decoder = await reader();
   if (!alive || request !== generation) return;
   const handle = await decoder.decodeFromStream(captured, video.value, (result, _error, handle) => {
    if (!alive || request !== generation) return handle.stop();
-   if (result && decoded(result.getText())) handle.stop();
+   if (!busy.value && result && decoded(result.getText())) handle.stop();
   });
   if (!alive || request !== generation) handle.stop(); else controls = handle;
  } catch { if (alive && request === generation) { release(); message.value = '无法打开摄像头'; } }
@@ -51,7 +51,7 @@ async function open() {
 }
 async function read(blob) {
  if (busy.value) return;
- release(); const request = generation; busy.value = true; message.value = '正在识别二维码';
+ const request = generation; busy.value = true; message.value = '正在识别二维码';
  const url = URL.createObjectURL(blob);
  try { const result = await (await reader()).decodeFromImageUrl(url); if (alive && request === generation) decoded(result.getText()); }
  catch { if (alive && request === generation) message.value = '未识别到二维码，请选择清晰完整的图片'; }
@@ -59,7 +59,7 @@ async function read(blob) {
 }
 function choose(event) { const file = event.target.files?.[0]; if (file) read(file); event.target.value = ''; }
 function paste(event) { const file = [...(event.clipboardData?.items || [])].find(item=>item.type.startsWith('image/'))?.getAsFile(); if(file) {event.preventDefault();read(file);} }
-onMounted(async () => { if(new URLSearchParams(location.search).get('qr') === 'phone') { visible.value=true; await nextTick(); dialog.value.showModal(); } });
+onMounted(async () => { if(new URLSearchParams(location.search).get('qr') === 'phone') { visible.value=true; await nextTick(); dialog.value.showModal(); dialog.value.focus(); } });
 onBeforeUnmount(() => { alive = false; release(); dialog.value?.close(); });
 </script>
 <template>
@@ -67,7 +67,7 @@ onBeforeUnmount(() => { alive = false; release(); dialog.value?.close(); });
   <slot :select-image="open" :busy="busy" />
   <input ref="input" type="file" accept="image/*" aria-label="二维码图片" class="sr-only" tabindex="-1" @change="choose" />
   <p v-if="message&&!visible" class="field-note" role="status">{{message}}</p>
-  <Teleport to="body"><dialog ref="dialog" class="qr-scan-dialog" aria-label="扫一扫" @cancel.prevent="close">
+  <Teleport to="body"><dialog ref="dialog" class="qr-scan-dialog" tabindex="-1" aria-label="扫一扫" @cancel.prevent="close">
    <header class="qr-scan-header"><IconButton label="返回订阅编辑" icon="faChevronLeft" @activate="close"/><h3>扫一扫</h3><span/></header>
    <div class="qr-scan-view"><video ref="video" muted playsinline aria-label="扫码取景"/><div class="qr-scan-frame" aria-hidden="true"><i/><i/><i/><i/></div><p v-if="message&&visible" class="qr-scan-status" role="status">{{message}}</p></div>
    <footer class="qr-scan-footer"><button type="button" class="qr-scan-album" :disabled="busy" aria-label="从相册选择二维码" @click="input.click()"><FontAwesomeIcon :icon="faImage" aria-hidden="true"/><span>相册</span></button></footer>
