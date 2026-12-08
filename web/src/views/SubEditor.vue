@@ -88,19 +88,23 @@
             ]"
           >
             <template v-slot:label>
-              <span class="label-tips" @click="urlTips">
+              <div class="studio-url-label">
+                <span class="label-tips" @click="urlTips">
                 <p>{{$t(`editorPage.subConfig.basic.url.label`)}}</p>
                 <span class="tips">
                   <span>{{$t(`editorPage.subConfig.basic.url.tips.label`)}}</span>
                   <!-- <nut-icon name="tips"></nut-icon> -->
                 </span>
               </span>
+                <QrImport ref="qrImport" @decode="form.url = $event" />
+              </div>
             </template>
             <nut-textarea
               class="textarea-wrapper"
               @blur="customerBlurValidate('url')"
               @change="strTrim('url')"
               v-model="form.url"
+              @paste="qrImport?.paste($event)"
               :autosize="{ maxHeight: 110, minHeight: 50 }"
               :placeholder="$t(`editorPage.subConfig.basic.url.placeholder`)"
               type="text"
@@ -289,6 +293,7 @@
 <script lang="ts" setup>
 import { useSubsApi } from "@/api/subs";
 import QuotaFields from "@/components/studio/QuotaFields.vue";
+import QrImport from "@/components/studio/QrImport.vue";
 import {
   getQuotaErrors,
   toQuota,
@@ -337,6 +342,7 @@ import { createGithubProxyUrlRewriter } from "@/utils/githubProxy";
 import { normalizeOptionalImageFit, resolveImageFit } from "@/utils/iconFit";
 const cmStore = useCodeStore();
 const { t } = useI18n();
+const qrImport = ref<InstanceType<typeof QrImport>>();
 const route = useRoute();
 const router = useRouter();
 const SUB_EDITOR_TAB_STORAGE_KEY = "sub-editor-active-tab";
