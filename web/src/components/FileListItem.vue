@@ -78,6 +78,7 @@ const nodesRequested = ref(false);
 const nodePanel = ref<InstanceType<typeof NodePanel>>();
 const nodeTestDisabled = ref(false);
 const testNodes = async () => {
+  nodesOpen.value = true;
   nodesRequested.value = true;
   await nextTick();
   await nodePanel.value?.testAll();
