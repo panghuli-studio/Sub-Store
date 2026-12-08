@@ -2,7 +2,6 @@
   <section :id="id" class="studio-node-panel" :aria-label="t('studio.nodeList')" :aria-busy="loading">
     <div class="studio-node-toolbar">
       <span class="studio-node-count"><span aria-hidden="true">{{ loading ? '' : tiles.length }}</span><span v-if="!loading" class="sr-only">{{ t('studio.nodeCount', { n: tiles.length }) }}</span></span>
-      <UiIconButton :label="t('studio.nodeTestAll')" icon="gauge-high" :disabled="loading || !tiles.length" @activate="testAll" />
     </div>
     <ul v-if="tiles.length" class="studio-node-grid">
       <li v-for="tile in tiles" :key="tile.key" :data-key="tile.key" class="studio-node-tile" :class="{ 'is-testing': tile.testing }" :data-level="levelOf(tile)">
@@ -20,7 +19,7 @@
   </section>
 </template>
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from "vue";
+import { nextTick, onMounted, ref, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { useSubsApi } from "@/api/subs";
@@ -32,6 +31,7 @@ type Tile = { key: string; name: string; type: string; node: any; history: Entry
 
 const props = defineProps<{ id: string; type: "sub" | "collection" | "file"; source: any }>();
 const { t } = useI18n();
+const emit = defineEmits<{ (event: "testDisabled", disabled: boolean): void }>();
 const subsApi = useSubsApi();
 const { showNotify } = useAppNotifyStore();
 
@@ -41,6 +41,7 @@ const HISTORY_SIZE = 7;
 const tiles = ref<Tile[]>([]);
 const loading = ref(true);
 const status = ref("");
+watchEffect(() => emit("testDisabled", loading.value || !tiles.value.length || tiles.value.some(tile => tile.testing)));
 
 const lastMs = (tile: Tile) => tile.history.at(-1)?.ms ?? null;
 const byLatency = (list: Tile[]) =>
@@ -77,7 +78,7 @@ const loadNodes = async (): Promise<any[]> => {
   return parsed.data.data.par_res || [];
 };
 
-onMounted(async () => {
+const initialize = async () => {
   status.value = t("studio.nodeLoading");
   try {
     const [nodes, history] = await Promise.all([
@@ -103,7 +104,9 @@ onMounted(async () => {
   } finally {
     loading.value = false;
   }
-});
+};
+let initialized: Promise<void>;
+onMounted(() => { initialized = initialize(); });
 
 const testBatch = async (batch: Tile[]) => {
   const refocus = new Set(batch.filter((tile) => document.activeElement?.closest(`[data-key="${CSS.escape(tile.key)}"]`)).map((tile) => tile.key));
@@ -134,6 +137,8 @@ const testOne = (tile: Tile) => {
 };
 
 const testAll = async () => {
+  await initialized;
+  if (loading.value || !tiles.value.length) return;
   if (tiles.value.some((tile) => tile.testing)) return;
   status.value = "";
   const targets = [...tiles.value];
@@ -141,5 +146,6 @@ const testAll = async () => {
   tiles.value = byLatency(tiles.value);
   status.value = t("studio.nodeTestDone", { n: targets.length });
 };
+defineExpose({ testAll });
 </script>
 <style src="@/assets/styles/studio-nodes.scss" lang="scss"></style>

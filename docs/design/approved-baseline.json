@@ -1,9 +1,9 @@
 {
-  "designCommit": "84f0bb38a8bc89b1de8bd3ee36116600390e0099",
+  "designCommit": "32b45bc9",
   "approvedAt": "2026-12-08",
   "approval": "开发者：删除设置，不支持主题和语言切换；设计稿通过，开始改代码；移除显示信息页签；移除请求与输出页签，沿用已有值或默认值。 修正用户反馈的提示文字裁切，恢复完整显示，不改变已批准的卡片布局。 开发者确认后端初始化状态方案：请求未完成时保持加载，成功后继续初始化，失败沿用现有处理；删除独立的三秒计时器。 订阅编辑和组合订阅编辑去掉加工链页签，订阅只剩来源与内容、额度，组合订阅只剩来源与内容；文件编辑不变。 开发者：订阅卡片折叠箭头、节点列表和节点测速设计稿通过，开始开发；节点默认按延迟从小到大排序。 开发者：订阅和组合订阅编辑弹窗去掉只放关闭按钮的空头部，关闭按钮浮在右上角，保存栏上边距收到 16px；设计稿通过，开始改代码。 开发者：远程订阅卡片在名称下方显示最近一次更新时间（小字，相对时间，如“12分钟前更新”，悬停显示精确时间）；设计稿通过，开始改代码。 开发者以标注截图确认：批量测速按钮移到卡片顶部二维码之后、删除之前，收起时也直接显示。",
   "files": {
-    "DESIGN.md": "6de86e59f3bc0a4f92b59cf4bc2642f41f57264166883ce14520d54732b7c6e0",
+    "DESIGN.md": "ad020d5ab3984e06203e510509c26ba0ad569c873c5fa46d4aa09899cf634be9",
     "docs/design/mockups/BACKEND-INITIALIZATION.md": "8b002109c3029fbd23e6dec7014b2a8a617d4d19f0db2edd5c468d6001892f49",
     "docs/design/mockups/DESIGN-COMMENTS.md": "f8f5ee55e9d27a49ee8d328711df5c9fcdac967a19bec7e24878ac8470cbb46e",
     "docs/design/mockups/site/AboutView.vue": "089989aeb8e54b25643ad12ed6dcc82b93181acd97fb1138d0a180ee62343255",
@@ -26,6 +26,6 @@
     "docs/design/mockups/site/icons.js": "f4a49e74611b43d8aa4beee2103ef923778091e4d6a3448751697b2563902983",
     "docs/design/mockups/site/main.js": "2e89ebac1a7bc11fb95592223ba3d2415934f3cc062c9242e7acf518afc59267",
     "docs/design/mockups/site/nodes.js": "aafe77ea58d6ecd7034351a3362a42e0f3b8bfe9cb801a4653811d4ec79e3fbf",
-    "docs/design/mockups/site/proto.css": "eb3f154ce0ad4e6dcfa785e310941d8eaadc5c84829d2b2d98955e3b0e1f2304"
+    "docs/design/mockups/site/proto.css": "29302a45cdebaad633fdee8e2dfea9aa6c0a7c4992f39f0d1510cded501a5ca1"
   }
 }

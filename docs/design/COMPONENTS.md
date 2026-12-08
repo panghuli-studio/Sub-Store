@@ -9,7 +9,7 @@ The approved prototype and review are pinned in `approved-baseline.json`. Do not
 | Search/management toolbar | StudioToolbar | Reka UI Input/Button + NutUI Popup |
 | Subscription/file cards | ListCard + shared card actions | Reka UI buttons, dropdown menus and checkbox; existing API/store actions |
 | Card "more" menu on phone widths (CardMenu) | card action menu | Reka UI DropdownMenu |
-| Node list with speed test (NodePanel) and the card arrow | components/studio/NodePanel and the card toggle in CardActions | UiIconButton (Reka UI Primitive + Floating Vue tooltip); backend `/api/speed` |
+| Node list, persistent header batch speed test, and the card arrow | components/studio/NodePanel and the card toggle in CardActions | UiIconButton (Reka UI Primitive + Floating Vue tooltip); backend `/api/speed` |
 | Subscription quota tab (QuotaFields) | components/studio/QuotaFields | Reka UI Label + existing UiInput/UiSelect |
 | Subscription QR (SubQrPanel) | components/studio/SubQrDialog | NutUI Popup + UiSelect/UiIconButton/UiInput, `qrcode` |
 | Settings groups/details | shared group definitions, StudioNavigation, My.vue and existing forms | Vue Router, Reka UI buttons and existing NutUI forms |
@@ -25,3 +25,5 @@ Active source/tag filters appear inside the existing search field as a condition
 Default cards show one row with icon, name and actions. Type, remark and status description rows are omitted as approved; detailed resource information remains in editors, preview and management. Resource tags appear in management without changing the default card action layout. There is no settings page or theme/language switch. The application uses the approved dark design and Simplified Chinese. Resource editors omit the display-information tab while preserving existing metadata. About describes the retained subscription/file features and links this fork and upstream. Collapsed sections register restore actions with the shared toolbar; no status is rendered when all sections are expanded.
 
 Tooltips mount outside card and draggable-list clipping containers using Floating Vue. Production mounts to `body`; the prototype mounts to the nearest native `dialog` when inside its top layer, otherwise `body`. Hover and keyboard focus retain the same labels and positioning.
+
+The batch speed action stays visible in card headers on desktop and mobile, between QR/preview and delete. NodePanel loads lazily on expand or the first batch test; a collapsed card stays collapsed during testing. NodePanel exposes its existing batch operation and reports disabled state to the header action. Sortable excludes all controls, card actions and node panels while allowing noninteractive card space to initiate sorting.

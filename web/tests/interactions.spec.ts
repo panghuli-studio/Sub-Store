@@ -11,7 +11,7 @@ test("search and management preserve the approved default card layout", async ({
   await expect(cards).toHaveCount(3);
   await expect(
     cards.first().locator(".studio-card-actions button"),
-  ).toHaveCount(6);
+  ).toHaveCount(7);
   await expect(cards.first().getByRole("checkbox")).toHaveCount(0);
   await page.getByRole("searchbox").fill("ByWave");
   await expect(cards).toHaveCount(1);
