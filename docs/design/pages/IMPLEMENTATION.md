@@ -73,6 +73,8 @@ UI_BACKEND_DATA="$(mktemp -d)" UI_BACKEND_PORT=4323 sh tests/check-live.sh
 - `POST /api/subs/flow-preview` 返回一份订阅草稿自身能提供的值，供编辑页占位和必填判断，不保存任何内容。
 - 流量接口返回 JSON 时，可在自定义流量链接的 `#` 参数里指定字段路径：`jsonDownload`（必填）、`jsonTotal`、`jsonUpload`、`jsonExpire`、`jsonResetDayOfMonth`。
 
+额度下拉控件的值与箭头间距使用 `--s1`（4px）；在 143.5px 控件宽度和 16px 字号下，六字重置选项保持单行，控件高度保持 48px。
+
 ## 订阅更新方式
 
 远程单订阅可带两个可选字段，未设置时行为不变，上游版本读取同一份数据时忽略它们。

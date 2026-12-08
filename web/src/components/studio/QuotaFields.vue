@@ -163,6 +163,7 @@ function update(name: QuotaField, value: string) {
 }
 .quota-plan, .quota-hint {grid-column: 1 / -1;}
 .quota-plan :deep(.studio-select) {width: fit-content;}
+.quota-fields :deep(.studio-select) {gap: var(--s1);}
 .quota-reset, .quota-expiry {grid-column: 1;}
 .quota-reset:has(~ .quota-startDate) {grid-column:1 / -1;}
 .quota-field :deep(input), .quota-field :deep(button) {min-width:0; width:100%;}
