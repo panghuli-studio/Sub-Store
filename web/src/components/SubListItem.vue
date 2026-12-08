@@ -50,7 +50,7 @@
       </CardActions>
     </template>
     <template #panel>
-      <NodePanel v-if="nodesOpen" :id="nodesId" :type="props.type" :source="props[props.type]" />
+      <NodePanel v-if="nodesOpen || nodesRequested" v-show="nodesOpen" ref="nodePanel" @test-disabled="nodeTestDisabled = $event" :id="nodesId" :type="props.type" :source="props[props.type]" />
     </template>
   </ListCard>
 
@@ -76,7 +76,7 @@ import service from "@/api";
 import { Toast } from "@nutui/nutui";
 import dayjs from "dayjs";
 import { storeToRefs } from "pinia";
-import { computed, ref, toRaw, useId, watch } from "vue";
+import { computed, nextTick, ref, toRaw, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 
@@ -113,6 +113,14 @@ const { t } = useI18n();
 let scrollTop = 0;
 
 const nodesOpen = ref(false);
+const nodesRequested = ref(false);
+const nodePanel = ref<InstanceType<typeof NodePanel>>();
+const nodeTestDisabled = ref(false);
+const testNodes = async () => {
+  nodesRequested.value = true;
+  await nextTick();
+  await nodePanel.value?.testAll();
+};
 const nodesId = "nodes-" + useId();
 const qrIsVisible = ref(false);
 const compareTableIsVisible = ref(false);
@@ -560,6 +568,7 @@ const refreshCard = async () => {
 const cardActions = computed<CardAction[]>(() => [
   { key: 'preview', label: t('studio.preview'), icon: 'eye', run: compareSub },
   ...(props.type === 'sub' ? [{ key: 'qr', label: t(props.sub.source === 'local' ? 'studio.nodeQr' : 'studio.subQr'), icon: 'qrcode', run: () => qrIsVisible.value = true }] : []),
+  { key: 'speed', label: t('studio.nodeTestAll'), icon: 'gauge-high', primary: true, disabled: nodeTestDisabled.value, run: testNodes },
   { key: 'delete', label: t('studio.deleteSub'), icon: 'trash-can', danger: true, run: onClickDelete },
 ]);
 </script>

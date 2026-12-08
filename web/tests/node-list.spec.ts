@@ -187,3 +187,75 @@ test("clicking inside the node list does not open the editor", async ({ page }) 
   await item.locator(".studio-node-panel").click({ position: { x: 2, y: 2 } });
   await expect(page).toHaveURL(/\/subs$/);
 });
+
+for (const target of [".studio-node-name", ".studio-card-actions"]) {
+  test(`pressing and moving inside ${target} does not drag the card`, async ({ page }) => {
+    await backend(page);
+    await page.goto("/subs");
+    const item = card(page, REMOTE);
+    await item.getByRole("button", { name: "展开节点列表" }).click();
+    await expect(item.locator(".studio-node-tile")).toHaveCount(4);
+    const box = await item.locator(target).first().boundingBox();
+    await page.mouse.move(box!.x + 6, box!.y + 6);
+    await page.mouse.down();
+    await page.waitForTimeout(300);
+    await page.mouse.move(box!.x + 60, box!.y + 40, { steps: 5 });
+    await page.waitForTimeout(100);
+    await expect(page.locator(".sortable-fallback")).toHaveCount(0);
+    await expect(page.locator(".chosensub")).toHaveCount(0);
+    await page.mouse.up();
+  });
+}
+
+for (const width of [1280, 375]) {
+  for (const resource of [
+    { path: "/subs", name: REMOTE, type: "sub", source: "JMS-demo" },
+    { path: "/subs", name: COLLECTION, type: "collection", source: "all" },
+    { path: "/files", name: "Stash nodes", type: "file", source: "Stash nodes" },
+  ]) {
+    test(`collapsed ${resource.type} can test all nodes from the header (${width})`, async ({ page }) => {
+      const { speedPosts } = await backend(page, { count: 25 });
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(resource.path);
+      const item = card(page, resource.name);
+      const testAll = item.locator(".studio-card-actions").getByRole("button", { name: "测试全部节点" });
+      await expect(testAll).toBeVisible();
+      await expect(item.locator(".studio-node-panel")).toHaveCount(0);
+      await testAll.click();
+      await expect.poll(() => speedPosts.length).toBe(3);
+      expect(speedPosts.map(post => post.names.length)).toEqual([10, 10, 5]);
+      expect(speedPosts.every(post => post.type === resource.type && post.name === resource.source)).toBe(true);
+      await expect(item.getByRole("button", { name: "展开节点列表" })).toHaveAttribute("aria-expanded", "false");
+      await expect(item.locator(".studio-node-panel")).toBeHidden();
+      await item.getByRole("button", { name: "展开节点列表" }).click();
+      await expect(item.locator(".studio-node-ms").first()).toHaveText("100");
+      await expect(item.getByRole("button", { name: "测试全部节点" })).toHaveCount(1);
+      await expect(item.locator(".studio-node-panel").getByRole("button", { name: "测试全部节点" })).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+      const box = await testAll.boundingBox();
+      expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(40);
+      await preparePageForReview(page, "dark");
+      await page.screenshot({ path: `/tmp/sub-store-speed-${resource.type}-${width}.png` });
+    });
+  }
+}
+
+test("batch test stays disabled while its response is pending", async ({ page }) => {
+  await backend(page);
+  let finish!: () => void;
+  const pending = new Promise<void>(resolve => { finish = resolve; });
+  await page.route("**/api/speed", async route => {
+    if (route.request().method() !== "POST") return route.fallback();
+    await pending;
+    return route.fallback();
+  });
+  await page.goto("/subs");
+  const item = card(page, REMOTE);
+  const testAll = item.getByRole("button", { name: "测试全部节点" });
+  await testAll.click();
+  await expect(testAll).toBeDisabled();
+  await item.getByRole("button", { name: "展开节点列表" }).click();
+  await expect(item.locator(".studio-node-tile.is-testing")).toHaveCount(4);
+  finish();
+  await expect(testAll).toBeEnabled();
+});

@@ -17,7 +17,7 @@
       <CardActions :actions="cardActions" :disabled="props.disabled" :toggle="hasNodes ? { expanded: nodesOpen, controls: nodesId } : undefined" @toggle="nodesOpen = !nodesOpen" />
     </template>
     <template #panel>
-      <NodePanel v-if="hasNodes && nodesOpen" :id="nodesId" type="file" :source="props.file" />
+      <NodePanel v-if="hasNodes && (nodesOpen || nodesRequested)" v-show="nodesOpen" ref="nodePanel" @test-disabled="nodeTestDisabled = $event" :id="nodesId" type="file" :source="props.file" />
     </template>
   </ListCard>
 
@@ -54,7 +54,7 @@ import CardActions from "@/components/studio/CardActions.vue";
 import type { CardAction } from "@/components/studio/cardActions";
 import { Toast } from "@nutui/nutui";
 import { storeToRefs } from "pinia";
-import { computed, ref, toRaw, useId } from "vue";
+import { computed, nextTick, ref, toRaw, useId } from "vue";
 import { copyText } from "@/utils/clipboard";
 import { useI18n } from "vue-i18n";
 import { useRouter, useRoute } from "vue-router";
@@ -74,6 +74,14 @@ const props = defineProps<{
   disabled?: boolean;
 }>();
 const nodesOpen = ref(false);
+const nodesRequested = ref(false);
+const nodePanel = ref<InstanceType<typeof NodePanel>>();
+const nodeTestDisabled = ref(false);
+const testNodes = async () => {
+  nodesRequested.value = true;
+  await nextTick();
+  await nodePanel.value?.testAll();
+};
 const nodesId = "nodes-" + useId();
 const hasNodes = computed(() => getFileCategory(props.file) !== "config");
 let scrollTop = 0;
@@ -291,6 +299,7 @@ const cardActions = computed<CardAction[]>(() => [
   { key: 'preview', label: t('studio.preview'), icon: 'eye', run: previewFile },
   { key: 'duplicate', label: t('studio.duplicate'), icon: 'paste', run: onClickCopyConfig },
   { key: 'export', label: t('studio.export'), icon: 'file-export', run: () => onClickExportFile(name) },
+  ...(hasNodes.value ? [{ key: 'speed', label: t('studio.nodeTestAll'), icon: 'gauge-high', primary: true, disabled: nodeTestDisabled.value, run: testNodes }] : []),
   { key: 'delete', label: t('studio.delete'), icon: 'trash-can', danger: true, run: onClickDelete },
 ]);
 </script>

@@ -136,7 +136,9 @@
               disabled: false,
               delay: 200,
               chosenClass: 'chosensub',
-              handle: 'div',
+              handle: '.studio-card',
+              filter: 'button, a, input, select, textarea, [role=button], .studio-card-actions, .studio-node-panel',
+              preventOnFilter: false,
             }"
             @change="changeSort('subs', subs)"
             @start="handleDragStart(subs)"
@@ -177,7 +179,9 @@
               disabled: false,
               delay: 200,
               chosenClass: 'chosensub',
-              handle: 'div',
+              handle: '.studio-card',
+              filter: 'button, a, input, select, textarea, [role=button], .studio-card-actions, .studio-node-panel',
+              preventOnFilter: false,
             }"
             @change="changeSort('collections', collections)"
             @start="handleDragStart(collections)"

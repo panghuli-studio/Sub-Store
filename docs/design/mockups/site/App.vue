@@ -51,6 +51,15 @@ const notify=key=>{toast.value=t(key);clearTimeout(toastTimer);toastTimer=setTim
 function navigateFromChild(key){page.value=key;location.hash='/'+key}
 function navigate(key){selectedIds.value=[];typeFilter.value='';tagFilter.value='';workspace.value?.navigate('/'+key);page.value=key;location.hash='/'+key;filter.value='all';query.value='';window.scrollTo(0,0)}
 window.addEventListener('hashchange',()=>{if(readHash()){filter.value='all';query.value=''}});
+const nodePanels = new Map();
+const testedIds = ref(new Set());
+const testingIds = ref(new Set());
+async function testNodes(item) {
+ testedIds.value = new Set([...testedIds.value, item.id]);
+ await nextTick();
+ await nodePanels.get(item.id)?.testAll();
+}
+function nodeBusy(id, busy) { const next = new Set(testingIds.value); busy ? next.add(id) : next.delete(id); testingIds.value = next; }
 const openIds=ref(new Set((params.get('expand')||'').split(',').filter(Boolean)));
 watch(theme,value=>{document.documentElement.dataset.theme=value;updateUrl()},{immediate:true});
 watch(state,()=>updateUrl());
@@ -64,8 +73,8 @@ async function shareDetails(item){shareLink.value='https://demo.example.invalid/
 function add(){show(page.value==='shares'?'share':page.value==='subs'?'sub':'editor')}
 function refresh(){const before=state.value;state.value='loading';setTimeout(()=>{state.value=before==='disconnected'?'disconnected':'ready';notify('refreshed')},550)}
 const cardActions=item=>{const d=disabled.value;const A=(label,icon,run,o={})=>({label,icon,run,disabled:d,...o});
- if(page.value==='subs')return [A('preview','faEye',()=>perform('preview',item)),...(item.type!=='collection'?[A(item.type==='local'?'nodeQr':'subQr','faQrcode',()=>show('qr',item))]:[]),A('subDelete','faTrashCan',()=>perform('subDelete',item),{danger:true})];
- if(page.value==='files')return [A('fileCopy','faClone',()=>perform('fileCopy',item)),A('fileEdit','faPenNib',()=>perform('fileEdit',item),{primary:true}),A('preview','faEye',()=>perform('preview',item)),A('duplicate','faPaste',()=>perform('duplicate',item)),A('export','faFileExport',()=>perform('export',item)),A('delete','faTrashCan',()=>perform('delete',item),{danger:true})];
+ if(page.value==='subs')return [A('preview','faEye',()=>perform('preview',item)),...(item.type!=='collection'?[A(item.type==='local'?'nodeQr':'subQr','faQrcode',()=>show('qr',item))]:[]),A('nodeTestAll','faGaugeHigh',()=>testNodes(item),{primary:true,disabled:d||testingIds.value.has(item.id)}),A('subDelete','faTrashCan',()=>perform('subDelete',item),{danger:true})];
+ if(page.value==='files')return [A('fileCopy','faClone',()=>perform('fileCopy',item)),A('fileEdit','faPenNib',()=>perform('fileEdit',item),{primary:true}),A('preview','faEye',()=>perform('preview',item)),A('duplicate','faPaste',()=>perform('duplicate',item)),A('export','faFileExport',()=>perform('export',item)),...(nodeCapable(item)?[A('nodeTestAll','faGaugeHigh',()=>testNodes(item),{primary:true,disabled:d||testingIds.value.has(item.id)})]:[]),A('delete','faTrashCan',()=>perform('delete',item),{danger:true})];
  if(page.value==='shares')return [A('shareSource','faLink',()=>perform('shareSource',item)),A('shareCopy','faClone',()=>perform('shareCopy',item),{primary:true}),A('shareEdit','faPenNib',()=>perform('shareEdit',item)),A('shareDelete','faTrashCan',()=>perform('shareDelete',item),{danger:true})];
  return []};
 const nodeCapable=item=>page.value==='subs'||(page.value==='files'&&item.type!=='config');
@@ -136,7 +145,7 @@ onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
         <RefreshSplit v-if="page==='subs'" :item="item" :busy="updating===item.id" :disabled="disabled" @refresh="refreshSub(item)" @update="patch=>Object.assign(item,patch)" /><IconButton v-for="action in cardActions(item)" :key="action.label" :class="{'card-secondary':!action.primary}" :label="action.label" :icon="action.icon" :danger="action.danger" :disabled="action.disabled" @activate="action.run()" /><CardMenu class="card-more" :items="cardActions(item).filter(action=>!action.primary)" @select="action=>action.run()" /><IconButton v-if="nodeCapable(item)" class="card-toggle" :label="openIds.has(item.id)?'nodeCollapse':'nodeExpand'" icon="faChevronDown" :expanded="openIds.has(item.id)" :controls="'nodes-'+item.id" @activate="toggleNodes(item)" />
        </div>
       </div>
-      <NodePanel v-if="nodeCapable(item)&&openIds.has(item.id)" :id="'nodes-'+item.id" :item-id="item.id" />
+      <NodePanel v-if="nodeCapable(item)&&(openIds.has(item.id)||testedIds.has(item.id))" v-show="openIds.has(item.id)" :ref="panel=>panel?nodePanels.set(item.id,panel):nodePanels.delete(item.id)" @busy="busy=>nodeBusy(item.id,busy)" :id="'nodes-'+item.id" :item-id="item.id" />
      </article>
     </section>
     <section v-else class="state-panel"><h2>{{ t('noSearch') }}</h2><p>{{ t('noSearchBody') }}</p></section>
