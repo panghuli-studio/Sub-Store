@@ -1,28 +1,7 @@
 <template>
-  <div class="page-wrapper"><div class="studio-editor-name"><span>{{t('editorPage.subConfig.basic.name.label')}}</span><UiInput v-model="form.name" :aria-label="t('editorPage.subConfig.basic.name.label')"/></div>
-    <div
-      v-if="editorTabsEnabled && SUB_EDITOR_TABS.length > 1"
-      class="editor-section-tabs"
-      :style="{ top: navBarHeight }"
-    >
-      <div class="editor-section-tab-list" role="tablist" v-editor-tabs>
-        <button
-          v-for="tab in SUB_EDITOR_TABS"
-          :key="tab"
-          type="button"
-          class="editor-section-tab"
-          :class="{ current: activeEditorTab === tab }"
-          role="tab"
-          :aria-selected="activeEditorTab === tab" :tabindex="activeEditorTab===tab?0:-1"
-          @click="activeEditorTab = tab"
-        >
-          {{ $t(`editorPage.subConfig.editorTabs.${tab}`) }}
-        </button>
-      </div>
-    </div>
+  <div class="page-wrapper" :class="{'studio-compact-sub-editor':editType==='subs'}"><div class="studio-editor-name"><span>{{t('editorPage.subConfig.basic.name.label')}}</span><UiInput v-model="form.name" :aria-label="t('editorPage.subConfig.basic.name.label')"/></div>
     <!-- 基础表单 -->
     <div
-      v-show="isSubFormTabActive"
       class="form-block-wrapper"
     >
 
@@ -54,24 +33,21 @@
             type="text"
           />
         </nut-form-item></div>
-        <div v-if="editType === 'subs' && form.quota" v-show="!editorTabsEnabled || activeEditorTab === 'quota'" class="editor-tab-content">
-          <QuotaFields :quota="form.quota" :returned="returned" :errors="quotaErrors" :loading="previewLoading" />
-        </div>
-        <div v-show="!editorTabsEnabled || activeEditorTab === 'content'" class="editor-tab-content">
+        <div class="editor-tab-content">
         <template v-if="editType === 'subs'">
           <!-- source -->
-          <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='content'"
+          <nut-form-item
             required
             :label="$t(`editorPage.subConfig.basic.source.label`)"
             prop="source"
           >
             <div class="radio-wrapper">
-              <UiSelect v-model="form.source" :label="t('editorPage.subConfig.basic.source.label')" :options="{remote:t('studio.remote'),local:t('studio.local')}"/>
+              <RadioGroupRoot v-model="form.source" class="studio-source-options" :aria-label="t('editorPage.subConfig.basic.source.label')"><RadioGroupItem v-for="value in ['remote','local']" :key="value" :value="value" class="studio-source-option">{{t('studio.'+value)}}</RadioGroupItem></RadioGroupRoot>
             </div>
           </nut-form-item>
           <!-- url / content -->
           <!-- :label="$t(`editorPage.subConfig.basic.url.label`)" -->
-          <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='content'"
+          <nut-form-item
             required
 
             v-if="form.source === 'remote'"
@@ -88,16 +64,7 @@
             ]"
           >
             <template v-slot:label>
-              <div class="studio-url-label">
-                <span class="label-tips" @click="urlTips">
-                <p>{{$t(`editorPage.subConfig.basic.url.label`)}}</p>
-                <span class="tips">
-                  <span>{{$t(`editorPage.subConfig.basic.url.tips.label`)}}</span>
-                  <!-- <nut-icon name="tips"></nut-icon> -->
-                </span>
-              </span>
-                <QrImport ref="qrImport" @decode="form.url = $event" />
-              </div>
+              <div class="studio-url-label"><span>{{t('studio.subscriptionUrl')}}</span><div class="studio-url-tools"><Primitive v-if="siteOrigin" as="a" :href="siteOrigin" target="_blank" rel="noopener noreferrer" class="studio-icon-button" :aria-label="t('studio.openSite')" v-tooltip="{content:t('studio.openSite')}"><font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"/></Primitive><QrImport ref="qrImport" @decode="form.url = $event" /></div></div>
             </template>
             <nut-textarea
               class="textarea-wrapper"
@@ -109,16 +76,8 @@
               :placeholder="$t(`editorPage.subConfig.basic.url.placeholder`)"
               type="text"
             />
-            <a
-              v-if="siteOrigin"
-              class="studio-site-link"
-              :href="siteOrigin"
-              target="_blank"
-              rel="noopener noreferrer"
-              >{{ t("studio.openSite") }} ↗</a
-            >
           </nut-form-item>
-          <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='content'"
+          <nut-form-item
             v-else-if="form.source === 'local'"
             :label="undefined"
             prop="content"
@@ -159,7 +118,7 @@
 
         <template v-else-if="editType === 'collections'">
           <!-- subscriptionTags -->
-          <nut-form-item v-show="!editorTabsEnabled||activeEditorTab==='content'"
+          <nut-form-item
             :label="$t(`editorPage.subConfig.basic.subscriptionTags.label`)"
             prop="subscriptionTags"
           >
@@ -267,12 +226,14 @@
 
 
         </div>
+        <CollapsibleRoot v-if="editType === 'subs' && form.quota" v-model:open="quotaOpen" class="studio-quota-section"><CollapsibleTrigger class="studio-quota-trigger"><font-awesome-icon :icon="quotaOpen?'fa-solid fa-chevron-down':'fa-solid fa-chevron-right'" aria-hidden="true"/><span>{{t('studio.quotaSection')}}</span><span class="studio-quota-toggle-note">{{t(quotaOpen?'studio.collapseEdit':'studio.expandEdit')}}</span></CollapsibleTrigger><CollapsibleContent force-mount v-show="quotaOpen"><QuotaFields ref="quotaFields" :quota="form.quota" :returned="returned" :errors="quotaErrors" :loading="previewLoading"/></CollapsibleContent></CollapsibleRoot>
       </nut-form>
     </div>
   </div>
 
-  <div class="bottom-btn-wrapper">
-    <nut-button v-ui-action v-tooltip="{content: $t('studio.save')}" :aria-label="$t('studio.save')"
+  <div class="bottom-btn-wrapper" :class="{'studio-compact-sub-actions':editType==='subs'}">
+    <template v-if="editType==='subs'"><UiButton @click="router.push('/subs')">{{t('studio.cancel')}}</UiButton><UiButton class="submit-btn" :disabled="isget" @click="submit">{{t('studio.subSave')}}</UiButton></template>
+    <nut-button v-else v-ui-action v-tooltip="{content: $t('studio.save')}" :aria-label="$t('studio.save')"
       @click="submit"
       class="submit-btn btn"
       type="primary"
@@ -307,7 +268,7 @@ import { useAppNotifyStore } from "@/store/appNotify";
 import { useGlobalStore } from "@/store/global";
 import { useSettingsStore } from '@/store/settings';
 import { useSubsStore } from "@/store/subs";
-import { useSystemStore } from "@/store/system";
+
 import {
   getEditorFoldState,
   getEditorIsFolded,
@@ -315,11 +276,8 @@ import {
   setEditorFoldState,
   setEditorRouteValue,
 } from "@/utils/editorFoldState";
-import {
-  getEditorActiveTab,
-  setEditorActiveTab,
-} from "@/utils/editorTabState";
-import { getEditorTabForValidationErrors } from "@/utils/editorTabValidation";
+import { Primitive, RadioGroupRoot, RadioGroupItem, CollapsibleRoot, CollapsibleTrigger, CollapsibleContent } from 'reka-ui';
+import UiButton from '@/components/studio/UiButton.vue';
 import { initStores } from "@/utils/initApp";
 import draggable from "vuedraggable";
 import TagPopup from "@/components/TagPopup.vue";
@@ -327,6 +285,7 @@ import { Dialog, Toast } from "@nutui/nutui";
 import { storeToRefs } from "pinia";
 import {
   computed,
+  nextTick,
   provide,
   reactive,
   ref,
@@ -345,7 +304,7 @@ const { t } = useI18n();
 const qrImport = ref<InstanceType<typeof QrImport>>();
 const route = useRoute();
 const router = useRouter();
-const SUB_EDITOR_TAB_STORAGE_KEY = "sub-editor-active-tab";
+
 const MANUAL_SUBSCRIPTIONS_FOLD_STORAGE_KEY = "manual-subscriptions-fold";
 const MANUAL_SUBSCRIPTIONS_GROUP_STORAGE_KEY = "manual-subscriptions-group";
 const subsApi = useSubsApi();
@@ -355,10 +314,10 @@ const subsStore = useSubsStore();
 const { showNotify } = useAppNotifyStore();
 
 const globalStore = useGlobalStore();
-const systemStore = useSystemStore();
+
 const settingsStore = useSettingsStore();
 const { appearanceSetting, githubProxy, githubProxyRegex } = storeToRefs(settingsStore);
-const { navBarHeight } = storeToRefs(systemStore);
+
 
 const {
     bottomSafeArea,
@@ -373,73 +332,8 @@ const githubUrlRewriter = computed(() => {
 const rewriteGithubUrl = (url?: string | null) => {
   return githubUrlRewriter.value(url);
 };
-const routeConfigName = computed(() => route.params.id as string);
-const isEditMode = computed(() => routeConfigName.value !== "UNTITLED");
-const editorGroupingMode = computed<EditorGroupingMode>(() => appearanceSetting.value.editorGroupingMode || "edit-only");
-const editorTabsEnabled = computed(() => {
-  if (editorGroupingMode.value === "disabled") return false;
-  if (editorGroupingMode.value === "always") return true;
-  return isEditMode.value;
-});
-type SubEditorTab = "content" | "quota";
-const SUB_EDITOR_TABS: readonly SubEditorTab[] =
-  editType === "subs"
-    ? ["content", "quota"]
-    : ["content"];
-const SUB_EDITOR_PROP_TO_TAB: Partial<Record<string, SubEditorTab>> = {
-  name: "content",
-  source: "content",
-  url: "content",
-  updateMode: "content",
-  updateInterval: "content",
-  content: "content",
-  subscriptionTags: "content",
-};
-const availableEditorTabs = computed(() => [...SUB_EDITOR_TABS]);
-const getSubEditorActiveTab = (
-  path: string,
-  tabs: readonly SubEditorTab[],
-) => {
-  const defaultTab = tabs[0] || "content";
-
-  if (!isEditMode.value) {
-    return defaultTab;
-  }
-
-  return getEditorActiveTab(
-    SUB_EDITOR_TAB_STORAGE_KEY,
-    path,
-    tabs,
-    defaultTab,
-  );
-};
-const activeEditorTab = ref(getSubEditorActiveTab(route.path, availableEditorTabs.value));
-const isSubFormTabActive = computed(() => {
-  return !editorTabsEnabled.value || ["content", "quota"].includes(activeEditorTab.value);
-});
-watch(
-  [() => route.path, availableEditorTabs, isEditMode],
-  ([path, tabs]) => {
-    activeEditorTab.value = getSubEditorActiveTab(path, tabs);
-  },
-  { immediate: true },
-);
-watch(activeEditorTab, (tab) => {
-  if (!isEditMode.value) return;
-
-  setEditorActiveTab(SUB_EDITOR_TAB_STORAGE_KEY, route.path, tab);
-});
-const setActiveSubEditorTab = (tab: SubEditorTab) => {
-  if (!editorTabsEnabled.value) return;
-
-  activeEditorTab.value = tab;
-};
-const focusValidationErrorTab = (errors: unknown) => {
-  const tab = getEditorTabForValidationErrors(errors, SUB_EDITOR_PROP_TO_TAB);
-  if (tab) {
-    setActiveSubEditorTab(tab);
-  }
-};
+const quotaOpen = ref(false);
+const quotaFields = ref<InstanceType<typeof QuotaFields>>();
 const manualSubscriptionsDefaultFolded = computed(() => {
   return (appearanceSetting.value.manualSubscriptionsDisplayMode || "collapsed") === "collapsed";
 });
@@ -689,7 +583,7 @@ const quotaErrors = computed(() =>
     ? getQuotaErrors(form.quota, returned.value, form.noFlow)
     : {},
 );
-// What the subscription itself reports; the quota tab offers it behind blank inputs.
+// Blank overrides retain values reported by the subscription.
 const loadPreview = () => {
   const data = {
     name: form.name,
@@ -721,9 +615,9 @@ const loadPreview = () => {
   return previewRequest;
 };
 watch(
-  [activeEditorTab, editorTabsEnabled, isInit],
-  ([tab, tabs, ready]) => {
-    if (editType === "subs" && ready && (!tabs || tab === "quota")) loadPreview();
+  [quotaOpen, isInit],
+  ([open, ready]) => {
+    if (editType === "subs" && ready && open) loadPreview();
   },
   { immediate: true },
 );
@@ -761,7 +655,7 @@ const submit = () => {
     // 如果验证失败
     if (!valid) {
       isget.value = false;
-      focusValidationErrorTab(errors);
+
       Dialog({
         title: t(`editorPage.subConfig.pop.errorTitle`),
         content: errors[0].message,
@@ -778,10 +672,11 @@ const submit = () => {
       if (Object.keys(getQuotaErrors(form.quota, returned.value, form.noFlow)).length) {
         isget.value = false;
         showQuotaErrors.value = true;
-        setActiveSubEditorTab("quota");
+        quotaOpen.value = true;
         Dialog({
           title: t(`editorPage.subConfig.pop.errorTitle`),
           content: t("studio.quotaIncomplete"),
+          onOk: async () => { await nextTick(); quotaFields.value?.focusError(); },
           popClass: "auto-dialog",
           noCancelBtn: true,
           okText: t(`editorPage.subConfig.pop.errorBtn`),
@@ -943,18 +838,6 @@ const urlValidator = (val: string): Promise<boolean> => {
     Dialog({
         title: '组合订阅与单条订阅',
         content: '组合订阅中将包含\n\n1. 含有关联订阅标签的单条订阅\n\n2. 手动选择的单条订阅\n\n举例: 设置了关联订阅标签为 "A, B" 后\n包含标签 "A" 或 "B" 的单条订阅将自动关联到此组合订阅',
-        popClass: 'auto-dialog',
-        textAlign: 'left',
-        okText: 'OK',
-        noCancelBtn: true,
-        closeOnPopstate: true,
-        lockScroll: false,
-      });
-  };
-  const urlTips = () => {
-    Dialog({
-        title: t('editorPage.subConfig.basic.url.tips.title'),
-        content: t('editorPage.subConfig.basic.url.tips.content'),
         popClass: 'auto-dialog',
         textAlign: 'left',
         okText: 'OK',

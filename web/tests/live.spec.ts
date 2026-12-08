@@ -67,7 +67,7 @@ test.describe("isolated real backend", () => {
     const open = () => card.getByRole("button", { name, exact: true }).click();
     const popup = page.locator(".studio-route-dialog");
     await open();
-    await popup.getByRole("tab", { name: "额度", exact: true }).click();
+    await popup.getByRole("button", { name: /额度与重置/ }).click();
     await popup.getByRole("spinbutton", { name: "总流量（GB）" }).fill("10");
     await popup.getByRole("spinbutton", { name: "已用流量（GB）" }).fill("4");
     await popup.getByRole("spinbutton", { name: "每月几号重置" }).fill("11");
@@ -82,7 +82,7 @@ test.describe("isolated real backend", () => {
     expect(flow.data.quota.usedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     await expect(card.locator('.studio-card-detail')).toHaveCount(0);
     await open();
-    await popup.getByRole('tab', { name: '额度', exact: true }).click();
+    await popup.getByRole('button', { name: /额度与重置/ }).click();
     await expect(popup.getByRole('spinbutton', { name: '总流量（GB）', exact: true })).toHaveValue('10');
     await expect(popup.getByRole('spinbutton', { name: '已用流量（GB）', exact: true })).toHaveValue('4');
     await page.goto('/subs');

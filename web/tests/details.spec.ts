@@ -25,7 +25,7 @@ for (const path of [
         });
         const box = await dialog.boundingBox();
         if (inlineSettings) expect(box!.width).toBeLessThanOrEqual(width === 375 ? 343 : 992);
-        else expect(box!.width).toBe(width === 375 ? 343 : 520);
+        else expect(box!.width).toBe(width === 375 ? 351 : 440);
         expect(box!.x).toBeGreaterThanOrEqual(0);
         expect(errors).toEqual([]);
       });

@@ -30,7 +30,7 @@ test("a computer without a camera picks an image and saves a new subscription", 
   await expect(url(page)).toHaveValue(VALID);
   await expect(page.getByRole("dialog", { name: "扫一扫", exact: true })).toHaveCount(0);
   expect(db.subs.some((sub: any) => sub.name === "qr-new")).toBe(false);
-  await page.getByRole("tab", { name: "额度", exact: true }).click();
+  await page.getByRole("button", { name: /额度与重置/ }).click();
   await page.getByRole("combobox", { name: "计费方式", exact: true }).click();
   await page.getByRole("option", { name: "不限量", exact: true }).click();
   await page.getByRole("combobox", { name: "有效期", exact: true }).click();

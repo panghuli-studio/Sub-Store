@@ -1,9 +1,9 @@
 {
   "designCommit": "d58dd745",
   "approvedAt": "2026-12-08",
-  "approval": "开发者：删除设置，不支持主题和语言切换；设计稿通过，开始改代码；移除显示信息页签；移除请求与输出页签，沿用已有值或默认值。 修正用户反馈的提示文字裁切，恢复完整显示，不改变已批准的卡片布局。 开发者确认后端初始化状态方案：请求未完成时保持加载，成功后继续初始化，失败沿用现有处理；删除独立的三秒计时器。 订阅编辑和组合订阅编辑去掉加工链页签，订阅只剩来源与内容、额度，组合订阅只剩来源与内容；文件编辑不变。 开发者：订阅卡片折叠箭头、节点列表和节点测速设计稿通过，开始开发；节点默认按延迟从小到大排序。 开发者：订阅和组合订阅编辑弹窗去掉只放关闭按钮的空头部，关闭按钮浮在右上角，保存栏上边距收到 16px；设计稿通过，开始改代码。 开发者：远程订阅卡片在名称下方显示最近一次更新时间（小字，相对时间，如“12分钟前更新”，悬停显示精确时间）；设计稿通过，开始改代码。 开发者以标注截图确认：批量测速按钮移到卡片顶部二维码之后、删除之前，收起时也直接显示。 开发者确认二维码导入同时支持新建和更新，入口在链接标签右侧；摄像头可用时进入带相册入口的扫码页，不可用时直接选择二维码图片，并回复「你说的没错，就是这个意思」。 开发者于 2026-12-08 以测速按钮标注截图要求：点击测试时自动展开下方节点面板，直接展示进度和结果。",
+  "approval": "开发者：删除设置，不支持主题和语言切换；设计稿通过，开始改代码；移除显示信息页签；移除请求与输出页签，沿用已有值或默认值。 修正用户反馈的提示文字裁切，恢复完整显示，不改变已批准的卡片布局。 开发者确认后端初始化状态方案：请求未完成时保持加载，成功后继续初始化，失败沿用现有处理；删除独立的三秒计时器。 订阅编辑和组合订阅编辑去掉加工链页签，订阅只剩来源与内容、额度，组合订阅只剩来源与内容；文件编辑不变。 开发者：订阅卡片折叠箭头、节点列表和节点测速设计稿通过，开始开发；节点默认按延迟从小到大排序。 开发者：订阅和组合订阅编辑弹窗去掉只放关闭按钮的空头部，关闭按钮浮在右上角，保存栏上边距收到 16px；设计稿通过，开始改代码。 开发者：远程订阅卡片在名称下方显示最近一次更新时间（小字，相对时间，如“12分钟前更新”，悬停显示精确时间）；设计稿通过，开始改代码。 开发者以标注截图确认：批量测速按钮移到卡片顶部二维码之后、删除之前，收起时也直接显示。 开发者确认二维码导入同时支持新建和更新，入口在链接标签右侧；摄像头可用时进入带相册入口的扫码页，不可用时直接选择二维码图片，并回复「你说的没错，就是这个意思」。 开发者于 2026-12-08 以测速按钮标注截图要求：点击测试时自动展开下方节点面板，直接展示进度和结果。 开发者于 2026-12-08 回复“设计稿通过”，确认 docs/design/mockups/subscription-dialog/ 的单订阅编辑弹窗：440px 宽、隐藏可见标题、移除问号说明，网站与二维码导入位于链接标签行；额度默认折叠，重置方式与日期、有效期与到期日同排。此确认仅为设计定稿，正式实现仍须保持真实业务能力。",
   "files": {
-    "DESIGN.md": "4898fa2a0f7d583fe12d8bb5ad02ae8cd4da5701042fa8649b971842604ef580",
+    "DESIGN.md": "0c7bd3cfc73e5a5d4d5ccca630c134d512785119755b828018b485f72a0a70df",
     "docs/design/mockups/BACKEND-INITIALIZATION.md": "8b002109c3029fbd23e6dec7014b2a8a617d4d19f0db2edd5c468d6001892f49",
     "docs/design/mockups/DESIGN-COMMENTS.md": "9159a3adf38151420cf5fa915ec81c467677b6c473bfe5009f8be53bb65f29cc",
     "docs/design/mockups/site/AboutView.vue": "089989aeb8e54b25643ad12ed6dcc82b93181acd97fb1138d0a180ee62343255",
@@ -28,6 +28,12 @@
     "docs/design/mockups/site/nodes.js": "aafe77ea58d6ecd7034351a3362a42e0f3b8bfe9cb801a4653811d4ec79e3fbf",
     "docs/design/mockups/site/proto.css": "29302a45cdebaad633fdee8e2dfea9aa6c0a7c4992f39f0d1510cded501a5ca1",
     "docs/design/mockups/site/QrImport.vue": "8ee841acf7bcab574e6c01781205819d05f46a2fdd4903ed111c5f973d84f24f",
-    "docs/design/mockups/QR-IMPORT.md": "906196aa00418930f16e376bc8360d61545c67af144d6e62e5de221846172678"
+    "docs/design/mockups/QR-IMPORT.md": "906196aa00418930f16e376bc8360d61545c67af144d6e62e5de221846172678",
+    "docs/design/mockups/subscription-dialog/index.html": "809448fcf34395825377ea936bd21313ac44d250ca976fb7364611ffbede49fa",
+    "docs/design/mockups/subscription-dialog/README.md": "b15a0637ef317611e044f358af4a992318e74265aa7f474d1fccffd5499da64b",
+    "docs/design/mockups/subscription-dialog/proto.js": "12783ea37e8fab478bf5aed23eb4083176f7a6fee74ce9eecdfd44e1151b01b6",
+    "docs/design/mockups/subscription-dialog/ux.html": "27748564e27acd006536c32e6da123a66d4b2cc714f63fec4c799408d750753a",
+    "docs/design/mockups/subscription-dialog/i18n.js": "7db54116dbdde2dbe8e59e4187f4d15b66847aa1a476bc8116eecbe3333d6a7f",
+    "docs/design/mockups/subscription-dialog/proto.css": "c7baab676df4430021b28585242abe5d48a7c6ba9b9915297101c922db656046"
   }
 }

@@ -38,7 +38,8 @@ test("subscription editor retains URL, request fields and saving", async ({
   await popup
     .locator("textarea:visible")
     .fill("https://example.invalid/updated");
-  await expect(popup.getByRole("tab")).toHaveText(["来源与内容", "额度"]);
+  await expect(popup.getByRole("tab")).toHaveCount(0);
+  await expect(popup.getByRole("button", {name:/额度与重置/})).toHaveAttribute("aria-expanded","false");
   await popup.locator(".submit-btn").click();
   await expect
     .poll(

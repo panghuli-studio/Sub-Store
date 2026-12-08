@@ -16,7 +16,7 @@
         :visible="true"
         position="center"
         :pop-class="
-          'studio-route-dialog studio-dialog' + (hideTitle ? ' is-untitled' : '')
+          'studio-route-dialog studio-dialog' + (hideTitle ? ' is-untitled' : '') + (route.path.startsWith('/edit/subs/') ? ' studio-sub-dialog' : '')
         "
         :lock-scroll="true"
         role="dialog"

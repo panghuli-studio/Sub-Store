@@ -10,7 +10,7 @@ The approved prototype and review are pinned in `approved-baseline.json`. Do not
 | Subscription/file cards | ListCard + shared card actions | Reka UI buttons, dropdown menus and checkbox; existing API/store actions |
 | Card "more" menu on phone widths (CardMenu) | card action menu | Reka UI DropdownMenu |
 | Node list, persistent header batch speed test, and the card arrow | components/studio/NodePanel and the card toggle in CardActions | UiIconButton (Reka UI Primitive + Floating Vue tooltip); backend `/api/speed` |
-| Subscription quota tab (QuotaFields) | components/studio/QuotaFields | Reka UI Label + existing UiInput/UiSelect |
+| Subscription quota disclosure (subscription-dialog/ and QuotaFields) | components/studio/QuotaFields | Reka UI Collapsible + Label + existing UiInput/UiSelect |
 | Subscription QR import (QrImport) | components/studio/QrImport | Reka UI Dialog/Button/Input, Floating Vue, ZXing browser scanner |
 | Subscription QR (SubQrPanel) | components/studio/SubQrDialog | NutUI Popup + UiSelect/UiIconButton/UiInput, `qrcode` |
 | Settings groups/details | shared group definitions, StudioNavigation, My.vue and existing forms | Vue Router, Reka UI buttons and existing NutUI forms |
@@ -30,3 +30,5 @@ Tooltips mount outside card and draggable-list clipping containers using Floatin
 The batch speed action stays visible in card headers on desktop and mobile, between QR/preview and delete. NodePanel loads lazily on expand or the first batch test; a collapsed card stays collapsed during testing. NodePanel exposes its existing batch operation and reports disabled state to the header action. Sortable excludes all controls, card actions and node panels while allowing noninteractive card space to initiate sorting.
 
 Subscription QR import lives beside the remote subscription URL label. Actual camera capability determines whether it opens the scan dialog or the native image picker. The mobile dialog fills the viewport and includes an album action. The decoder loads on demand and processes images locally; imports update only the draft URL. Saving continues through the existing editor/API. Closing, successful decoding and unmount release all camera tracks.
+
+The single-subscription editor follows `mockups/subscription-dialog/`: Reka RadioGroup selects the source; Collapsible retains quota controls while folded; Cancel/Save use UiButton. URL actions share the label row. Quota fields preserve the existing API values and validation while pairing reset and expiry controls.
