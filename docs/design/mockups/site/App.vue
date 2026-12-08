@@ -55,6 +55,7 @@ const nodePanels = new Map();
 const testedIds = ref(new Set());
 const testingIds = ref(new Set());
 async function testNodes(item) {
+ openIds.value = new Set([...openIds.value, item.id]);
  testedIds.value = new Set([...testedIds.value, item.id]);
  await nextTick();
  await nodePanels.get(item.id)?.testAll();
