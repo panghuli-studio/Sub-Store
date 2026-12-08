@@ -41,3 +41,19 @@ for(const width of [375,1280])test(`approved compact editor layout at ${width}`,
   await expect(page).toHaveURL(/\/subs$/);
   expect(requests.filter(r=>r.method==='PATCH')).toHaveLength(0);
 });
+
+test('quota reset labels stay on one line at the production mobile control width',async({page})=>{
+  const {db}=await installBackend(page);
+  db.subs[0].quota={plan:'cycle',total:200,used:38.5,reset:'monthly',resetDay:1,expiry:'date',expire:'2027-12-01'};
+  await page.setViewportSize({width:375,height:900});
+  await page.goto('/edit/subs/JMS-demo');
+  await page.getByRole('button',{name:/额度与重置/}).click();
+  const reset=page.getByRole('combobox',{name:'重置方式',exact:true});
+  await page.evaluate(()=>document.fonts.ready);
+  await reset.evaluate(el=>{el.style.setProperty('width','143.5px','important');el.style.setProperty('min-width','0','important');el.style.boxSizing='border-box';el.style.fontSize='16px';el.style.lineHeight='24px';const value=el.querySelector('span')!;value.style.fontSize='16px';value.style.lineHeight='24px';});
+  await expect.poll(()=>reset.evaluate(el=>el.getBoundingClientRect().width)).toBe(143.5);
+  await expect.poll(()=>reset.evaluate(el=>el.getBoundingClientRect().height)).toBe(48);
+  await reset.click();
+  await page.getByRole('option',{name:'每隔固定天数',exact:true}).click();
+  await expect.poll(()=>reset.evaluate(el=>el.getBoundingClientRect().height)).toBe(48);
+});
