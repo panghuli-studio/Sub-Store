@@ -13,8 +13,8 @@ function fixture(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const [name, content] of Object.entries({
     'backend/dist/sub-store.bundle.js': 'console.log("backend");',
-    'frontend/index.html': '<script type="module" src="/index.js"></script>',
-    'frontend/index.js': 'import("./chunks/page.js");',
+    'frontend/index.html': '<script type="module" src="/index-a1b2c3d4.js"></script>',
+    'frontend/index-a1b2c3d4.js': 'import("./chunks/page.js");',
     'frontend/chunks/page.js': 'export default "page";',
   })) {
     const path = join(root, name);
@@ -44,7 +44,15 @@ test('release attachments contain the compiled frontend and valid checksums', t 
 
 test('missing frontend entry rejects the release before producing attachments', t => {
   const root = fixture(t);
-  rmSync(join(root, 'frontend/index.js'));
+  rmSync(join(root, 'frontend/index-a1b2c3d4.js'));
+  const result = spawnSync('sh', [script], { cwd: root, encoding: 'utf8' });
+  assert.notEqual(result.status, 0);
+});
+
+test('unversioned frontend entry rejects cache-unsafe release attachments', t => {
+  const root = fixture(t);
+  writeFileSync(join(root, 'frontend/index.html'), '<script type="module" src="/index.js"></script>');
+  writeFileSync(join(root, 'frontend/index.js'), 'export {};');
   const result = spawnSync('sh', [script], { cwd: root, encoding: 'utf8' });
   assert.notEqual(result.status, 0);
 });
