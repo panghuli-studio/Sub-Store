@@ -161,7 +161,7 @@ test("the editor has only a save action, whatever the subscription", async ({ pa
   for (const path of ["/edit/subs/JMS-demo", "/edit/collections/all"]) {
     await page.goto(path);
     await expect(editor(page).locator(".bottom-btn-wrapper .nut-button")).toHaveCount(1);
-    for (const name of ["删除订阅", "预览处理结果", /二维码/])
+    for (const name of ["删除订阅", "预览处理结果", "订阅二维码", "节点二维码"])
       await expect(editor(page).getByRole("button", { name })).toHaveCount(0);
   }
 });

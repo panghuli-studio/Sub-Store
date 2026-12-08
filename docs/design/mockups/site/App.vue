@@ -63,7 +63,7 @@ function nodeBusy(id, busy) { const next = new Set(testingIds.value); busy ? nex
 const openIds=ref(new Set((params.get('expand')||'').split(',').filter(Boolean)));
 watch(theme,value=>{document.documentElement.dataset.theme=value;updateUrl()},{immediate:true});
 watch(state,()=>updateUrl());
-function updateUrl(){const q=new URLSearchParams({theme:theme.value,state:state.value});if(openIds.value.size)q.set('expand',[...openIds.value].join(','));if(reference)q.set('reference','1');history.replaceState({},'',location.pathname+'?'+q.toString()+'#/'+pageHash())}
+function updateUrl(){const q=new URLSearchParams({theme:theme.value,state:state.value});if(openIds.value.size)q.set('expand',[...openIds.value].join(','));if(reference)q.set('reference','1');if(params.get('qr'))q.set('qr',params.get('qr'));history.replaceState({},'',location.pathname+'?'+q.toString()+'#/'+pageHash())}
 function show(kind,item=null){toast.value='';activeItem.value=item;dialogKind.value=kind;nameInput.value=item?t(item.name):'';activePreview.value='processed';subUrl.value=item?(item.url||'https://example.com/subscription'):'';subContent.value=item?.content||'vless://example-node';subMembers.value=[...(item?.members||['jms','bywave'])];nextTick(()=>dialog.value.showModal())}
 function close(){dialog.value?.close();dialogKind.value='';returnEditor.value=null}
 async function copyLink(item,action){const url='https://demo.example.invalid/'+(action==='shareCopy'?'share/':'download/')+encodeURIComponent(action==='shareCopy'?(item.token||item.id):t(item.name));try{await navigator.clipboard.writeText(url);notify('已复制示例链接')}catch{notify('无法复制，请在分享详情中手动选择链接')}}
@@ -106,7 +106,7 @@ function bulk(action){const targets=currentSource.value.filter(item=>selectedIds
 function reorder(from,to){if(from===null||from===to)return;const array=currentSource.value;array.splice(to,0,array.splice(from,1)[0]);dragIndex.value=null}
 const fileKinds={config:'完整配置',nodes:'节点文件',local:'普通文件'}; const fileIcons={config:'faCode',nodes:'faShareNodes',local:'faFileLines'}; function labelForIcon(type){if(page.value==='files')return fileKinds[type];return type==='remote'?'groupRemote':type==='collection'?'groupCollection':'groupLocal'}
 const dialogTitle=computed(()=>({listTools:'筛选与批量管理',editor:'editorTitle',preview:'previewTitle',share:'shareTitle',shareDetails:'shareTitle',flow:'流量详情',qr:(activeItem.value?.type==='local'||activeItem.value?.source==='local')?'nodeQr':'subQr',sub:'subTitle',delete:'deleteTitle',connection:'connectionTitle'})[dialogKind.value]||'editorTitle');
-onMounted(()=>{document.title=t('app')+' · '+t('prototype')});
+onMounted(()=>{document.title=t('app')+' · '+t('prototype');if(params.has('qr'))show('sub',params.get('qr')==='edit'?subscriptions.value.find(item=>item.type==='remote'):null)});
 </script>
 
 <template>

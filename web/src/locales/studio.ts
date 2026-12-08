@@ -1,5 +1,15 @@
 export const studioMessages = {
   zh: {
+    qrImport: "通过二维码填写订阅地址",
+    qrImage: "二维码图片",
+    qrBack: "返回订阅编辑",
+    qrScan: "扫一扫",
+    qrView: "扫码取景",
+    qrAlbum: "从相册选择二维码",
+    qrAlbumShort: "相册",
+    qrImportInvalid: "二维码中不是有效的 HTTP/HTTPS 订阅链接",
+    qrImportReading: "正在识别二维码",
+    qrImportUnreadable: "未识别到二维码，请选择清晰完整的图片",
     moreActions: "更多操作",
     nodeExpand: "展开节点列表",
     nodeCollapse: "收起节点列表",
