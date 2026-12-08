@@ -1,14 +1,14 @@
 {
   "designCommit": "32b45bc9",
   "approvedAt": "2026-12-08",
-  "approval": "开发者：删除设置，不支持主题和语言切换；设计稿通过，开始改代码；移除显示信息页签；移除请求与输出页签，沿用已有值或默认值。 修正用户反馈的提示文字裁切，恢复完整显示，不改变已批准的卡片布局。 开发者确认后端初始化状态方案：请求未完成时保持加载，成功后继续初始化，失败沿用现有处理；删除独立的三秒计时器。 订阅编辑和组合订阅编辑去掉加工链页签，订阅只剩来源与内容、额度，组合订阅只剩来源与内容；文件编辑不变。 开发者：订阅卡片折叠箭头、节点列表和节点测速设计稿通过，开始开发；节点默认按延迟从小到大排序。 开发者：订阅和组合订阅编辑弹窗去掉只放关闭按钮的空头部，关闭按钮浮在右上角，保存栏上边距收到 16px；设计稿通过，开始改代码。 开发者：远程订阅卡片在名称下方显示最近一次更新时间（小字，相对时间，如“12分钟前更新”，悬停显示精确时间）；设计稿通过，开始改代码。 开发者以标注截图确认：批量测速按钮移到卡片顶部二维码之后、删除之前，收起时也直接显示。",
+  "approval": "开发者：删除设置，不支持主题和语言切换；设计稿通过，开始改代码；移除显示信息页签；移除请求与输出页签，沿用已有值或默认值。 修正用户反馈的提示文字裁切，恢复完整显示，不改变已批准的卡片布局。 开发者确认后端初始化状态方案：请求未完成时保持加载，成功后继续初始化，失败沿用现有处理；删除独立的三秒计时器。 订阅编辑和组合订阅编辑去掉加工链页签，订阅只剩来源与内容、额度，组合订阅只剩来源与内容；文件编辑不变。 开发者：订阅卡片折叠箭头、节点列表和节点测速设计稿通过，开始开发；节点默认按延迟从小到大排序。 开发者：订阅和组合订阅编辑弹窗去掉只放关闭按钮的空头部，关闭按钮浮在右上角，保存栏上边距收到 16px；设计稿通过，开始改代码。 开发者：远程订阅卡片在名称下方显示最近一次更新时间（小字，相对时间，如“12分钟前更新”，悬停显示精确时间）；设计稿通过，开始改代码。 开发者以标注截图确认：批量测速按钮移到卡片顶部二维码之后、删除之前，收起时也直接显示。 开发者确认二维码导入同时支持新建和更新，入口在链接标签右侧；摄像头可用时进入带相册入口的扫码页，不可用时直接选择二维码图片，并回复「你说的没错，就是这个意思」。",
   "files": {
-    "DESIGN.md": "ad020d5ab3984e06203e510509c26ba0ad569c873c5fa46d4aa09899cf634be9",
+    "DESIGN.md": "9c4b935b7cdf858c591e85abc561cf248674a5fe681e44808d5ca5584820771d",
     "docs/design/mockups/BACKEND-INITIALIZATION.md": "8b002109c3029fbd23e6dec7014b2a8a617d4d19f0db2edd5c468d6001892f49",
     "docs/design/mockups/DESIGN-COMMENTS.md": "f8f5ee55e9d27a49ee8d328711df5c9fcdac967a19bec7e24878ac8470cbb46e",
     "docs/design/mockups/site/AboutView.vue": "089989aeb8e54b25643ad12ed6dcc82b93181acd97fb1138d0a180ee62343255",
     "docs/design/mockups/site/AgeKeyField.vue": "75277fd1f9adf49ccf7bf2dbd1e0803fee133f7f3958ac8985fb0c6a651854cb",
-    "docs/design/mockups/site/App.vue": "dd8bb330331c294eabf57cb3cf5dc37219f9ca63f266bea2cf6ee2182c1ea39a",
+    "docs/design/mockups/site/App.vue": "d59d7970957f18412932d98cd2f360c45733be7f5d415f445b78e81c2fcd6e91",
     "docs/design/mockups/site/CardMenu.vue": "3b8c9272877dc2311e3950a129bf0c0b4b20bc9f7faece5658f75e720e520f77",
     "docs/design/mockups/site/CodeEditor.vue": "43443d4b4b41c364c33635dbc57b1519fdafc833aa27df67daf0a5e79bb7ba9e",
     "docs/design/mockups/site/IconButton.vue": "fe993292a5860ba695a27f96dc67c1d51746eeb27accebc7219090e2ccfb09c8",
@@ -16,16 +16,18 @@
     "docs/design/mockups/site/ProcessorEditor.vue": "d56da7e40d2015b38315813ae731e36fd835cc77c4afbb1beb697f757594a219",
     "docs/design/mockups/site/QuotaFields.vue": "2e8a80eed747b76e4307e7a8ad6d5df3ac8db58572bdd926cd92fcbdc1750b24",
     "docs/design/mockups/site/RefreshSplit.vue": "ab5a38c0607b676fa0d390c1ce17104ad05a74ab735e9390c5a5a37481f2df08",
-    "docs/design/mockups/site/ResourceEditor.vue": "17c644ac6b80a401107515e8b3300337530e0e07149cd598de092aa92b6798ca",
+    "docs/design/mockups/site/ResourceEditor.vue": "1cb3e9de970f2af41e5a43fa0d7e0ff91b5ec45ab6d9e96304d2fa7213ef781d",
     "docs/design/mockups/site/ResourcePreview.vue": "b710877547baa15de5754b484f0faef226983619880c2501f4423fae255b2337",
     "docs/design/mockups/site/SubQrPanel.vue": "28bff6b09df093f1103a2701914c2e18a77787453732565e62a5888c388f81a5",
     "docs/design/mockups/site/about-data.js": "e2feeececfc9d2ab8118f726b9ee12b64bda7a49eeb71d6f2a8c878943d58978",
     "docs/design/mockups/site/ago.js": "1dd2b88e589fbe96048009ac96a934bb92189535d386d90d8db2df3815c62944",
     "docs/design/mockups/site/data.js": "9f1d813ba83d256b9096d006e44092d2543f07acb803947ab1f541ce221e12e6",
     "docs/design/mockups/site/i18n.js": "406dd89aeaa0c08da17aed92f9898e01defd0015e91e238e87f54b9efad7216c",
-    "docs/design/mockups/site/icons.js": "f4a49e74611b43d8aa4beee2103ef923778091e4d6a3448751697b2563902983",
+    "docs/design/mockups/site/icons.js": "1f228060205f8b1da7533b1cdcbf701168c042f185583cd507b57d94212b4c04",
     "docs/design/mockups/site/main.js": "2e89ebac1a7bc11fb95592223ba3d2415934f3cc062c9242e7acf518afc59267",
     "docs/design/mockups/site/nodes.js": "aafe77ea58d6ecd7034351a3362a42e0f3b8bfe9cb801a4653811d4ec79e3fbf",
-    "docs/design/mockups/site/proto.css": "29302a45cdebaad633fdee8e2dfea9aa6c0a7c4992f39f0d1510cded501a5ca1"
+    "docs/design/mockups/site/proto.css": "29302a45cdebaad633fdee8e2dfea9aa6c0a7c4992f39f0d1510cded501a5ca1",
+    "docs/design/mockups/site/QrImport.vue": "0151dd65a1b9733187d5710167b5a4ec255d5ebc15a6e16e40a72d3c4dfda9de",
+    "docs/design/mockups/QR-IMPORT.md": "82b9b2588ac249c6e5b552a1c8ea26277c552a6731e7bb9bc22c513a8e456b0d"
   }
 }
