@@ -1,6 +1,6 @@
 <template>
-  <div class="quota-fields">
-    <div class="quota-field">
+  <div ref="root" class="quota-fields">
+    <div class="quota-field quota-plan">
       <span>{{ t("studio.quotaPlan") }}</span>
       <UiSelect
         :model-value="quota.plan"
@@ -17,7 +17,7 @@
       {{ t("studio.quotaLoading") }}
     </p>
     <template v-for="field in inputs" :key="field.name">
-      <div v-if="field.name === 'resetDay' || field.name === 'startDate'" class="quota-field">
+      <div v-if="field.name === 'resetDay' || field.name === 'startDate'" class="quota-field quota-reset">
         <span>{{ t("studio.quotaReset") }}</span>
         <UiSelect
           :model-value="quota.reset"
@@ -29,7 +29,7 @@
           @update:model-value="quota.reset = $event"
         />
       </div>
-      <div v-if="field.name === 'expire'" class="quota-field">
+      <div v-if="field.name === 'expire'" class="quota-field quota-expiry">
         <span>{{ t("studio.quotaExpiry") }}</span>
         <UiSelect
           :model-value="quota.expiry"
@@ -41,7 +41,7 @@
           @update:model-value="quota.expiry = $event"
         />
       </div>
-      <div v-if="!field.hidden" class="quota-field">
+      <div v-if="!field.hidden" class="quota-field" :class="'quota-'+field.name">
         <Label :for="'quota-' + field.name">{{ field.label }}</Label>
         <UiInput
           :id="'quota-' + field.name"
@@ -71,7 +71,7 @@
 </template>
 <script setup lang="ts">
 import { Label } from "reka-ui";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type {
   QuotaErrors,
@@ -87,6 +87,8 @@ const props = defineProps<{
   loading?: boolean;
 }>();
 const { t } = useI18n();
+const root = ref<HTMLElement>();
+defineExpose({ focusError: () => root.value?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus() });
 
 const returnedText = (value: unknown, unit = "") =>
   value === undefined ? "" : t("studio.quotaReturned", { value: value + unit });
@@ -156,8 +158,14 @@ function update(name: QuotaField, value: string) {
 <style scoped lang="scss">
 .quota-fields {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
+.quota-plan, .quota-hint {grid-column: 1 / -1;}
+.quota-plan :deep(.studio-select) {width: fit-content;}
+.quota-reset, .quota-expiry {grid-column: 1;}
+.quota-reset:has(~ .quota-startDate) {grid-column:1 / -1;}
+.quota-field :deep(input), .quota-field :deep(button) {min-width:0; width:100%;}
 .quota-field {
   display: grid;
   gap: 8px;

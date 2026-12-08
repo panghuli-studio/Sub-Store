@@ -15,7 +15,7 @@ async function choose(page: Page, label: string, option: string) {
 }
 async function openQuota(page: Page, name: string) {
   await card(page, name).getByRole("button", { name, exact: true }).click();
-  await editor(page).getByRole("tab", { name: "额度", exact: true }).click();
+  await editor(page).getByRole("button", { name: /额度与重置/ }).click();
 }
 
 test("subscription cards list their actions, and open the editor elsewhere", async ({ page }) => {
@@ -47,13 +47,13 @@ test("subscription cards list their actions, and open the editor elsewhere", asy
   await expect(page).toHaveURL(/\/edit\/collections\/all$/);
 });
 
-test("quota tab exists only for single subscriptions, and collections show no tab bar and replaces the free-text field", async ({ page }) => {
+test("quota disclosure exists only for single subscriptions and replaces the tab bar", async ({ page }) => {
   await installBackend(page);
   await page.goto("/edit/collections/all");
   await expect(editor(page).getByRole("tab")).toHaveCount(0);
   await expect(page.getByText("自定义流量信息")).toHaveCount(0);
   await page.goto("/edit/subs/JMS-demo");
-  await expect(editor(page).getByRole("tab", { name: "额度", exact: true })).toBeVisible();
+  await expect(editor(page).getByRole("button", { name: /额度与重置/ })).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByText("自定义流量信息")).toHaveCount(0);
 });
 
@@ -68,7 +68,7 @@ test("values the subscription returns may stay blank; the rest block saving", as
 
   const dialog = page.getByText("请补全额度与重置信息").last();
   await expect(dialog).toBeVisible();
-  await expect(editor(page).getByRole("tab", { name: "额度", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(editor(page).getByRole("button", { name: /额度与重置/ })).toHaveAttribute("aria-expanded", "true");
   expect(patched(requests)).toBeUndefined();
   await page.locator(".nut-dialog__footer-ok").filter({ hasText: "去修改" }).click();
 
@@ -77,6 +77,7 @@ test("values the subscription returns may stay blank; the rest block saving", as
   await expect(quota(page)).toContainText("订阅返回 2030-01-01");
   const resetDay = quota(page).getByRole("spinbutton", { name: "每月几号重置" });
   await expect(resetDay).toHaveAttribute("aria-invalid", "true");
+  await expect(resetDay).toBeFocused();
   await resetDay.fill("11");
   await editor(page).locator(".submit-btn").click();
   await expect.poll(() => patched(requests)?.quota).toEqual({ plan: "cycle", reset: "monthly", resetDay: 11, expiry: "date" });
@@ -153,14 +154,14 @@ for (const [kind, name, path, display] of [
   });
 }
 
-test("the editor has only a save action, whatever the subscription", async ({ page }) => {
+test("single subscriptions have cancel and save, while collections keep save", async ({ page }) => {
   await installBackend(page);
   await page.goto("/edit/subs/UNTITLED");
   await expect(editor(page).locator(".submit-btn")).toBeVisible();
   await expect(editor(page).getByRole("button", { name: "删除订阅" })).toHaveCount(0);
   for (const path of ["/edit/subs/JMS-demo", "/edit/collections/all"]) {
     await page.goto(path);
-    await expect(editor(page).locator(".bottom-btn-wrapper .nut-button")).toHaveCount(1);
+    await expect(editor(page).locator(".bottom-btn-wrapper .studio-button, .bottom-btn-wrapper .nut-button")).toHaveCount(path.includes("/subs/") ? 2 : 1);
     for (const name of ["删除订阅", "预览处理结果", "订阅二维码", "节点二维码"])
       await expect(editor(page).getByRole("button", { name })).toHaveCount(0);
   }
@@ -176,8 +177,8 @@ for (const width of [375, 1280]) {
       .poll(() =>
         editor(page).evaluate((dialog) => {
           const outer = dialog.getBoundingClientRect();
-          const buttons = [...dialog.querySelectorAll(".bottom-btn-wrapper .nut-button")];
-          return buttons.length === 1 && buttons.every((button) => {
+          const buttons = [...dialog.querySelectorAll(".bottom-btn-wrapper .studio-button, .bottom-btn-wrapper .nut-button")];
+          return buttons.length === 2 && buttons.every((button) => {
             const r = button.getBoundingClientRect();
             return r.left >= outer.left && r.right <= outer.right && r.height >= 44;
           });
