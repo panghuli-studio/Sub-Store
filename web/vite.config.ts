@@ -176,13 +176,13 @@ const viteConfig = defineConfig((mode: ConfigEnv) => {
       },
       rollupOptions: {
         output: {
-          entryFileNames: "[name].js",
+          entryFileNames: "[name]-[hash].js",
           chunkFileNames: "chunks/[name]-[hash].js",
           assetFileNames: (assetInfo) => {
             const ext = assetInfo.name?.split(".").pop()?.toLowerCase() ?? "";
             if (/^(png|jpe?g|svg|webp|avif|gif|ico)$/.test(ext)) return "images/[name].[ext]";
             if (/^(woff2?|ttf|eot|otf)$/.test(ext)) return "fonts/[name].[ext]";
-            if (ext === "css") return "css/[name].[ext]";
+            if (ext === "css") return "css/[name]-[hash].[ext]";
             return "[name].[ext]";
           },
           manualChunks(id) {
